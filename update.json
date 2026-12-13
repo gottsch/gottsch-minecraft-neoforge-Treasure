@@ -1,10 +1,11 @@
 {
     "homepage": "https://minecraft.curseforge.com/projects/treasure2",
     "promos": {
-    "26.1.2-latest": "5.2.0",
-    "26.1.2-recommended": "5.2.0"
+    "26.1.2-latest": "5.2.1",
+    "26.1.2-recommended": "5.2.1"
   },
     "26.1.2": {
+      "5.2.1": "See https://raw.githubusercontent.com/gottsch/gottsch-minecraft-neoforge-Treasure/26.1.2-main/CHANGELOG.md",
       "5.2.0": "See https://raw.githubusercontent.com/gottsch/gottsch-minecraft-neoforge-Treasure/26.1.2-main/CHANGELOG.md"
     }
 }

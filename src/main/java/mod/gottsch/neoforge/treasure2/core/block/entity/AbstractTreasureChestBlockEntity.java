@@ -17,6 +17,7 @@ package mod.gottsch.neoforge.treasure2.core.block.entity;
 
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import mod.gottsch.neoforge.treasure2.core.inventory.TreasureInventory;
 import mod.gottsch.neoforge.treasure2.core.attachment.LegacyAttachments;
@@ -101,6 +102,44 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * the transient inventory of the chest
 	 */
 	public final TreasureInventory itemHandler = createHandler();
+
+	private final ResourceHandler<ItemResource> automationHandler = new DelegatingResourceHandler<>(itemHandler) {
+
+		@Override
+		public ItemResource getResource(int slot) {
+			return isClosedToAutomation() ? ItemResource.EMPTY : super.getResource(slot);
+		}
+
+		@Override
+		public long getAmountAsLong(int slot) {
+			return isClosedToAutomation() ? 0 : super.getAmountAsLong(slot);
+		}
+
+		@Override
+		public boolean isValid(int slot, ItemResource resource) {
+			return !isClosedToAutomation() && super.isValid(slot, resource);
+		}
+
+		@Override
+		public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+			return isClosedToAutomation() ? 0 : super.insert(slot, resource, amount, transaction);
+		}
+
+		@Override
+		public int insert(ItemResource resource, int amount, TransactionContext transaction) {
+			return isClosedToAutomation() ? 0 : super.insert(resource, amount, transaction);
+		}
+
+		@Override
+		public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+			return isClosedToAutomation() ? 0 : super.extract(slot, resource, amount, transaction);
+		}
+
+		@Override
+		public int extract(ItemResource resource, int amount, TransactionContext transaction) {
+			return isClosedToAutomation() ? 0 : super.extract(resource, amount, transaction);
+		}
+	};
 
 	/*
 	 * A list of lockStates the chest has. The list should be the size of the max
@@ -333,7 +372,15 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * This method is called during capability lookup.
 	 */
 	public ResourceHandler<ItemResource> getInventoryHandler() {
-		return this.itemHandler;
+		return this.automationHandler;
+	}
+
+	/**
+	 * Hoppers and pipes get nothing from, and put nothing into, a chest that is locked, still sealed or a mimic.
+	 * A player has to open it first.
+	 */
+	private boolean isClosedToAutomation() {
+		return isLocked() || isSealed() || (getMimic() != null && !getMimic().getPath().isEmpty());
 	}
 
 	/**

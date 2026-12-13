@@ -60,7 +60,7 @@ public class ProximityMobSetSpawnerBlockEntity extends AbstractProximityBlockEnt
 
     private Identifier mobSetName;
     private List<Identifier> mobSetNames;
-    private IntegerRange mobSizeRange;
+    private IntegerRange mobSizeRange = new IntegerRange(1, 1);
 
     /**
      * @param pos

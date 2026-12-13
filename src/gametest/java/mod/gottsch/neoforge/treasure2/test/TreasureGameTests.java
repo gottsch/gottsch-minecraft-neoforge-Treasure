@@ -15,6 +15,22 @@
  */
 package mod.gottsch.neoforge.treasure2.test;
 
+import mod.gottsch.neo.gottschcore.spatial.Coords;
+import mod.gottsch.neoforge.treasure2.core.block.entity.ProximityMobSetSpawnerBlockEntity;
+import mod.gottsch.neoforge.treasure2.core.block.entity.TreasureBlockEntities;
+import mod.gottsch.neoforge.treasure2.core.component.TreasureComponents;
+import mod.gottsch.neoforge.treasure2.core.entity.TreasureEntities;
+import mod.gottsch.neoforge.treasure2.core.entity.monster.Mimic;
+import mod.gottsch.neoforge.treasure2.core.inventory.ItemInventory;
+import mod.gottsch.neoforge.treasure2.core.item.KeyRingItem;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.TreasureBlocks;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
@@ -103,6 +119,12 @@ public final class TreasureGameTests {
         TESTS.put("every_template_loads", TreasureGameTests::templates);
         TESTS.put("every_structure_places", TreasureGameTests::structures);
         TESTS.put("every_mob_survives_a_reload", TreasureGameTests::mobs);
+        TESTS.put("hoppers_leave_closed_chests_alone", TreasureGameTests::hoppers);
+        TESTS.put("a_used_up_key_is_gone", TreasureGameTests::keyWear);
+        TESTS.put("a_mimic_remembers_its_loot", TreasureGameTests::mimicLoot);
+        TESTS.put("vanilla_chests_get_treasure", TreasureGameTests::vanillaChests);
+        TESTS.put("a_bare_mob_set_spawner_is_harmless", TreasureGameTests::bareSpawner);
+        TESTS.put("a_hanging_sign_is_a_hanging_sign", TreasureGameTests::hangingSign);
     }
 
     private TreasureGameTests() {}
@@ -216,6 +238,7 @@ public final class TreasureGameTests {
         TreasureSavedData.load(saved, h.getLevel().registryAccess());
         check(h, TreasureChestCache.getCache().stream().anyMatch(chest -> chest != data && chest.isDiscovered()
                 && chest.getCoords().toPos().equals(new BlockPos(123, 45, -678)) && id("wood_chest").equals(chest.getChestName()) && chest.getRarity() == TreasureRarities.EPIC.get()), "the chest was forgotten");
+        check(h, TreasureChestCache.getCache().stream().anyMatch(chest -> chest.getFeatureType() == TreasureFeatureTypes.TERRANEAN.get()), "the feature type was forgotten");
     }
 
     // -------------------------------------------------------------------------
@@ -297,7 +320,7 @@ public final class TreasureGameTests {
             }
             String name = structure.key().identifier().getPath();
             Treasure.LOGGER.info("TEST {}: placed {}, {} blocks, {} chests, {} filled", name, placed, blocks, chests, filled);
-            if (placed == 0 || blocks == 0 || filled < chests) {
+            if (placed == 0 || blocks == 0 || filled < chests || (name.startsWith("well/desert") && chests == 0)) {
                 failed.add(name);
             }
         }
@@ -373,5 +396,148 @@ public final class TreasureGameTests {
 
     private static void check(GameTestHelper h, boolean ok, String message) {
         h.assertTrue(ok, message);
+    }
+
+    // -------------------------------------------------------------------------
+    // Fixed in 5.2.1
+    // -------------------------------------------------------------------------
+
+    private static void hoppers(GameTestHelper h) {
+        AbstractTreasureChestBlockEntity chest = placeChest(h);
+        chest.itemHandler.setStackInSlot(0, new ItemStack(Items.DIRT, 5));
+        lock(chest);
+        h.assertValueEqual(hopperBelow(h), 0, "taken from a locked chest");
+        h.assertValueEqual(hopperAbove(h), 0, "put in a locked chest");
+        chest.setLockStates(List.of());
+        chest.setSealed(true);
+        h.assertValueEqual(hopperBelow(h), 0, "taken from a sealed chest");
+        h.assertValueEqual(hopperAbove(h), 0, "put in a sealed chest");
+        chest.setSealed(false);
+        chest.setMimic(id("wood_chest_mimic"));
+        h.assertValueEqual(hopperAbove(h), 0, "put in a mimic");
+        h.setBlock(POS, Blocks.AIR);
+        chest = placeChest(h);
+        chest.itemHandler.setStackInSlot(0, new ItemStack(Items.DIRT, 5));
+        check(h, hopperBelow(h) > 0, "a hopper can't empty an open chest");
+        check(h, hopperAbove(h) > 0, "a hopper can't fill an open chest");
+    }
+
+    private static int hopperBelow(GameTestHelper h) {
+        BlockPos pos = POS.below();
+        BlockState before = h.getBlockState(pos);
+        h.setBlock(pos, Blocks.HOPPER);
+        HopperBlockEntity hopper = h.getBlockEntity(pos, HopperBlockEntity.class);
+        runHopper(h, pos, hopper);
+        int taken = hopper.countItem(Items.DIRT);
+        hopper.clearContent();
+        h.setBlock(pos, before);
+        return taken;
+    }
+
+    private static int hopperAbove(GameTestHelper h) {
+        BlockPos pos = POS.above();
+        h.setBlock(pos, Blocks.HOPPER);
+        HopperBlockEntity hopper = h.getBlockEntity(pos, HopperBlockEntity.class);
+        hopper.setItem(0, new ItemStack(Items.STONE, 10));
+        runHopper(h, pos, hopper);
+        int left = hopper.countItem(Items.STONE);
+        hopper.clearContent();
+        h.setBlock(pos, Blocks.AIR);
+        return 10 - left;
+    }
+
+    private static void runHopper(GameTestHelper h, BlockPos pos, HopperBlockEntity hopper) {
+        for (int tick = 0; tick < 30; tick++) {
+            HopperBlockEntity.pushItemsTick(h.getLevel(), h.absolutePos(pos), h.getBlockState(pos), hopper);
+        }
+    }
+
+    private static void keyWear(GameTestHelper h) {
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack key = new ItemStack(TreasureItems.WOOD_KEY.get());
+        key.setDamageValue(key.getMaxDamage() - 1);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, key.copy());
+        useOnLockedChest(h, player);
+        check(h, player.getMainHandItem().isEmpty(), "a used-up key is still in the hand");
+
+        ItemStack ring = new ItemStack(TreasureItems.KEY_RING.get());
+        new ItemInventory(ring, TreasureComponents.KEY_RING_INVENTORY.get(), KeyRingItem.INVENTORY_SIZE).setStackInSlot(0, key.copy());
+        player.setItemInHand(InteractionHand.MAIN_HAND, ring);
+        useOnLockedChest(h, player);
+        check(h, new ItemInventory(ring, TreasureComponents.KEY_RING_INVENTORY.get(), KeyRingItem.INVENTORY_SIZE).getStackInSlot(0).isEmpty(),
+                "a used-up key is still on the ring");
+
+        // opening a lock doesn't cost a new key, though a key can break at random
+        boolean kept = false;
+        for (int i = 0; i < 50 && !kept; i++) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TreasureItems.WOOD_KEY.get()));
+            useOnLockedChest(h, player);
+            kept = player.getMainHandItem().getDamageValue() == 1;
+        }
+        check(h, kept, "a new key never lasts");
+    }
+
+    private static void useOnLockedChest(GameTestHelper h, Player player) {
+        lock(placeChest(h));
+        BlockPos pos = h.absolutePos(POS);
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false)));
+    }
+
+    private static void mimicLoot(GameTestHelper h) {
+        Mimic mimic = (Mimic) TreasureEntities.WOOD_CHEST_MIMIC_ENTITY_TYPE.get().create(h.getLevel(), EntitySpawnReason.COMMAND);
+        mimic.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/igloo_chest")));
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, h.getLevel().registryAccess());
+        mimic.saveWithoutId(saved);
+        Mimic loaded = (Mimic) TreasureEntities.WOOD_CHEST_MIMIC_ENTITY_TYPE.get().create(h.getLevel(), EntitySpawnReason.COMMAND);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, h.getLevel().registryAccess(), saved.buildResult()));
+        TagValueOutput again = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, h.getLevel().registryAccess());
+        loaded.saveWithoutId(again);
+        h.assertValueEqual(again.buildResult().getStringOr("chestLootTable", ""), "minecraft:chests/igloo_chest", "loot table");
+    }
+
+    private static void vanillaChests(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        List<String> without = new ArrayList<>();
+        for (String name : List.of("desert_pyramid", "igloo_chest", "jungle_temple", "shipwreck_treasure", "underwater_ruin_big",
+                "bastion_treasure", "stronghold_library", "stronghold_crossing", "end_city_treasure", "woodland_mansion", "bastion_bridge",
+                "bastion_other", "buried_treasure", "nether_bridge", "pillager_outpost", "simple_dungeon", "underwater_ruin_small",
+                "abandoned_mineshaft", "village/village_armorer", "village/village_butcher", "village/village_cartographer",
+                "village/village_desert_house", "village/village_fisher", "village/village_fletcher", "village/village_mason",
+                "village/village_plains_house", "village/village_savanna_house", "village/village_shepherd", "village/village_snowy_house",
+                "village/village_taiga_house", "village/village_tannery", "village/village_toolsmith", "village/village_weaponsmith")) {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(
+                    ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/" + name)));
+            check(h, table != LootTable.EMPTY, "no loot table " + name);
+            LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+            int treasure = 0;
+            for (int i = 0; i < 400; i++) {
+                if (table.getRandomItems(params).stream().anyMatch(stack ->
+                        BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(Treasure.MODID))) {
+                    treasure++;
+                }
+            }
+            Treasure.LOGGER.info("TEST {}: {} of 400 chests had treasure", name, treasure);
+            if (treasure == 0) {
+                without.add(name);
+            }
+        }
+        check(h, without.isEmpty(), "no treasure in " + without);
+    }
+
+    private static void bareSpawner(GameTestHelper h) {
+        h.setBlock(POS, TreasureBlocks.PROXIMITY_MOBSET_SPAWNER.get());
+        ProximityMobSetSpawnerBlockEntity spawner = h.getBlockEntity(POS, ProximityMobSetSpawnerBlockEntity.class);
+        spawner.saveWithFullMetadata(h.getLevel().registryAccess());
+        Coords coords = new Coords(h.absolutePos(POS));
+        spawner.execute(h.getLevel(), h.getLevel().getRandom(), coords, coords);
+        check(h, h.getBlockState(POS).isAir(), "the spawner is still there");
+    }
+
+    private static void hangingSign(GameTestHelper h) {
+        h.setBlock(POS, TreasureBlocks.WITHERWOOD_HANGING_SIGN.get());
+        HangingSignBlockEntity sign = h.getBlockEntity(POS, HangingSignBlockEntity.class);
+        check(h, sign.getType() == TreasureBlockEntities.TREASURE_HANGING_SIGN.get(), "wrong block entity type");
     }
 }

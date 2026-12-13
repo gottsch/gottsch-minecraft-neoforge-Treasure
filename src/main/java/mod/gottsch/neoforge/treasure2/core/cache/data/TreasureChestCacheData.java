@@ -118,8 +118,9 @@ public class TreasureChestCacheData {
 //            TreasureFeatureTypes.getFeatureTypeByName()
 //            this.featureType = TreasureApi.getFeatureType(tag.getString(FEATURE_TYPE).toUpperCase()).orElse(TreasureFeatureTypes.UNKNOWN);
 //        }
+        // saved without a namespace, which would otherwise be read as minecraft's
         this.featureType = tag.getString(FEATURE_TYPE)
-                .flatMap(ModUtil::asLocation)
+                .map(name -> name.contains(":") ? Identifier.tryParse(name) : Identifier.tryBuild(Treasure.MODID, name))
                 .flatMap(TreasureFeatureTypes::getFeatureTypeByName)
                 .orElse(TreasureFeatureTypes.UNKNOWN.get());
 

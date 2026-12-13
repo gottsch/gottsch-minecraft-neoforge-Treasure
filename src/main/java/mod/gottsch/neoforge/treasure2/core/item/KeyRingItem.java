@@ -156,6 +156,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 									int durability = key.getDurability();
 									int damage = keyStack.getDamageValue() + (durability - (keyStack.getDamageValue() % durability));
 									keyStack.setDamageValue(damage);
+									removeIfWornOut(keyStack);
 
 									// write the modified key stack back to the component-backed handler
 									handler.setStackInSlot(i, keyStack);
@@ -174,6 +175,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 							}
 							if (!context.getPlayer().isCreative() && key.isDamageable(keyStack) && !isKeyBroken) {
 								keyStack.setDamageValue(keyStack.getDamageValue() + 1);
+								removeIfWornOut(keyStack);
 								// write back to the component-backed handler
 								handler.setStackInSlot(i, keyStack);
 							}
@@ -193,6 +195,12 @@ public class KeyRingItem extends Item implements MenuProvider {
 
 		// this should prevent the onItemRightClick from happening./
 		return InteractionResult.PASS;
+	}
+
+	private static void removeIfWornOut(ItemStack keyStack) {
+		if (keyStack.getDamageValue() >= keyStack.getMaxDamage()) {
+			keyStack.shrink(1);
+		}
 	}
 
 	@Override

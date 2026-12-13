@@ -17,6 +17,7 @@ package mod.gottsch.neoforge.treasure2.core.event;
 
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.Treasure;
+import mod.gottsch.neoforge.treasure2.core.cache.TreasureChestCache;
 import mod.gottsch.neoforge.treasure2.core.persistence.TreasureSavedData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -25,6 +26,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * @author Mark Gottschling
@@ -57,6 +59,16 @@ public class WorldEventHandler {
                 isClientLoaded = true;
             }
         }
+    }
+
+    /**
+     * The chest record is static, so without this the next world opened in the same session would start with
+     * this world's chests.
+     */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        TreasureChestCache.clear();
+        isLoaded = false;
     }
 
     public static boolean isServerLoaded() {
