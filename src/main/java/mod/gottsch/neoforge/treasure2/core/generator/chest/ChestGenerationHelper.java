@@ -58,6 +58,7 @@ import net.minecraft.world.phys.Vec3;
 import mod.gottsch.neoforge.treasure2.core.inventory.TreasureInventory;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
@@ -462,7 +463,18 @@ public class ChestGenerationHelper {
         List<Integer> emptySlots = getEmptySlotsRandomized(inventory, random);
         if (emptySlots.isEmpty()) return;
 
-        for (ItemStack itemstack : items) {
+        // what is over the stack limit goes last, so it only takes slots nothing else needs
+        List<ItemStack> stacks = new ArrayList<>();
+        List<ItemStack> extras = new ArrayList<>();
+        for (ItemStack itemStack : items) {
+            List<ItemStack> pieces = new ArrayList<>();
+            splitToStackLimit(itemStack, pieces::add);
+            stacks.add(pieces.get(0));
+            extras.addAll(pieces.subList(1, pieces.size()));
+        }
+        stacks.addAll(extras);
+
+        for (ItemStack itemstack : stacks) {
             if (emptySlots.isEmpty()) {
                 Treasure.LOGGER.warn("ran out of inventory space while filling chest.");
                 return;
@@ -471,6 +483,17 @@ public class ChestGenerationHelper {
                 inventory.setStackInSlot(emptySlots.remove(emptySlots.size() - 1), itemstack);
             }
         }
+    }
+
+    /**
+     * Loot pools ignore an item's stack limit. Adds the stack in pieces no larger than the limit, so that two keys
+     * are two items.
+     */
+    public static void splitToStackLimit(ItemStack itemStack, Consumer<ItemStack> output) {
+        while (itemStack.getCount() > itemStack.getMaxStackSize()) {
+            output.accept(itemStack.split(itemStack.getMaxStackSize()));
+        }
+        output.accept(itemStack);
     }
 
     /**
