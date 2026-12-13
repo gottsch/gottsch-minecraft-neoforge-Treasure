@@ -70,6 +70,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -130,6 +131,7 @@ public final class TreasureGameTests {
         TESTS.put("a_hanging_sign_is_a_hanging_sign", TreasureGameTests::hangingSign);
         TESTS.put("keys_do_not_stack_in_chests", TreasureGameTests::stackLimits);
         TESTS.put("keys_do_not_stack_from_wells", TreasureGameTests::wellStackLimits);
+        TESTS.put("chests_are_drawn_once", TreasureGameTests::chestModels);
     }
 
     private TreasureGameTests() {}
@@ -602,5 +604,40 @@ public final class TreasureGameTests {
         Treasure.LOGGER.info("TEST {} keys from wells; over the limit: {}", keys, tooBig);
         check(h, keys > 0, "no keys from any well");
         check(h, tooBig.isEmpty(), "over the stack limit: " + tooBig);
+    }
+
+    /**
+     * The chest renderer draws the whole chest, and Minecraft draws the block's own model as well. So the model in the
+     * world may only name the break particles, or the chest is drawn twice.
+     */
+    private static void chestModels(GameTestHelper h) {
+        java.util.Set<String> drawnTwice = new java.util.TreeSet<>();
+        int chests = 0;
+        for (Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (!(block instanceof mod.gottsch.neoforge.treasure2.core.block.AbstractTreasureChestBlock)) {
+                continue;
+            }
+            chests++;
+            String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+            var models = java.util.regex.Pattern.compile("treasure2:(block/\\w+)").matcher(asset("blockstates/" + name));
+            check(h, models.find(), "no model for " + name);
+            do {
+                String model = asset("models/" + models.group(1));
+                check(h, model.contains("\"particle\""), "no particles for " + name);
+                if (model.contains("\"elements\"") || model.contains("\"parent\"")) {
+                    drawnTwice.add(name);
+                }
+            } while (models.find());
+        }
+        Treasure.LOGGER.info("TEST {} chests, drawn twice: {}", chests, drawnTwice);
+        check(h, chests > 0 && drawnTwice.isEmpty(), "drawn twice: " + drawnTwice);
+    }
+
+    private static String asset(String path) {
+        try (var in = Treasure.class.getResourceAsStream("/assets/treasure2/" + path + ".json")) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 }

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A mimic dropped the wrong loot if you left the area and came back before killing it. Mimics already in your world aren't changed.
 - The record of chests in your world could be mixed up with another world's if you opened both without restarting the game, or with a copy from another dimension. The record also forgot whether a chest was on land or under water.
 - The witherwood hanging sign opened the editor for a standing sign, with the wrong text width. It now has its own.
+- Every chest was drawn twice, which made the textures flicker, most of all on the safe. Open chests also showed a closed lid, and the spider chest had a wood chest over it.
 - Mimics have their creaking sound again, with a subtitle in English and Japanese.
 - Mimics are easier to hear: their creak and footsteps are louder.
 - Keys and lock picks in chests could come as a stack of two, though keys don't stack. Each one now has its own slot. This also goes for Treasure2 loot in Minecraft's chests, and wishing wells now drop two separate keys. Keys you have already found aren't changed.
