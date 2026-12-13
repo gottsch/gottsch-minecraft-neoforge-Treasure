@@ -261,6 +261,9 @@ public class LanguageGen extends LanguageProvider {
         add(TreasureEntities.BARREL_MIMIC_ENTITY_TYPE.get(), "Barrel Mimic");
         add(TreasureEntities.VANILLA_CHEST_MIMIC_ENTITY_TYPE.get(), "Chest Mimic");
 
+        // subtitles
+        add("sounds.treasure2.ambient_mimic", "Mimic creaks");
+
         /*
          * tooltips
          */

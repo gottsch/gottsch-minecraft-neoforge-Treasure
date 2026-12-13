@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.loot.modifier;
 
+import mod.gottsch.neoforge.treasure2.core.generator.chest.ChestGenerationHelper;
 import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -89,7 +90,7 @@ public class TreasureLootModifier extends LootModifier {
 
             if (lootStacks != null) {
                 for (int index = 0; index < Math.min(count, lootStacks.getLeft().size()); index++) {
-                    generatedLoot.add(lootStacks.getLeft().get(index));
+                    ChestGenerationHelper.splitToStackLimit(lootStacks.getLeft().get(index), generatedLoot::add);
                 }
             }
         }

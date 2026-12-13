@@ -17,17 +17,17 @@ package mod.gottsch.neoforge.treasure2.core.block.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * @author Mark Gottschling on Aug 25, 2024
  *
  */
-public class TreasureHangingSignBlockEntity extends SignBlockEntity {
+public class TreasureHangingSignBlockEntity extends HangingSignBlockEntity {
 
     public TreasureHangingSignBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(TreasureBlockEntities.TREASURE_HANGING_SIGN.get(), blockPos, blockState);
+        super(blockPos, blockState);
     }
 
     @Override

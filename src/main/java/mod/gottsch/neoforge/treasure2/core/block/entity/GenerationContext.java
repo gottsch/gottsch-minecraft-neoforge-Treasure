@@ -7,6 +7,8 @@ import mod.gottsch.neoforge.treasure2.core.world.feature.IFeatureType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
+import java.util.Objects;
+
 /**
  * @author by Mark Gottschling on 11/30/2025
  */
@@ -58,5 +60,18 @@ public class GenerationContext {
 
     public void setFeatureType(IFeatureType type) {
         this.featureType = type;
+    }
+
+    // item components are compared by value
+    @Override
+    public boolean equals(Object other) {
+        return this == other || (other instanceof GenerationContext context
+                && Objects.equals(lootRarity, context.lootRarity)
+                && Objects.equals(featureType, context.featureType));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(lootRarity, featureType);
     }
 }

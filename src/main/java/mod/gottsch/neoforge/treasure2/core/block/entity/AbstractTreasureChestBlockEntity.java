@@ -98,6 +98,39 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 */
 	public final ItemStackHandler itemHandler = createHandler();
 
+	private final IItemHandler automationHandler = new IItemHandler() {
+
+		@Override
+		public int getSlots() {
+			return itemHandler.getSlots();
+		}
+
+		@Override
+		public ItemStack getStackInSlot(int slot) {
+			return isClosedToAutomation() ? ItemStack.EMPTY : itemHandler.getStackInSlot(slot);
+		}
+
+		@Override
+		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+			return isClosedToAutomation() ? stack : itemHandler.insertItem(slot, stack, simulate);
+		}
+
+		@Override
+		public ItemStack extractItem(int slot, int amount, boolean simulate) {
+			return isClosedToAutomation() ? ItemStack.EMPTY : itemHandler.extractItem(slot, amount, simulate);
+		}
+
+		@Override
+		public int getSlotLimit(int slot) {
+			return itemHandler.getSlotLimit(slot);
+		}
+
+		@Override
+		public boolean isItemValid(int slot, ItemStack stack) {
+			return !isClosedToAutomation() && itemHandler.isItemValid(slot, stack);
+		}
+	};
+
 	/*
 	 * A list of lockStates the chest has. The list should be the size of the max
 	 * allowed for the chestType.
@@ -190,7 +223,8 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 			@Override
 			public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
 				if (isLocked()) {
-					return ItemStack.EMPTY;
+					// nothing was taken
+					return stack;
 				}
 				return super.insertItem(slot, stack, simulate);
 			}
@@ -334,7 +368,15 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * This method is called during capability lookup.
 	 */
 	public IItemHandler getInventoryHandler() {
-		return this.itemHandler;
+		return this.automationHandler;
+	}
+
+	/**
+	 * Hoppers and pipes get nothing from, and put nothing into, a chest that is locked, still sealed or a mimic.
+	 * A player has to open it first.
+	 */
+	private boolean isClosedToAutomation() {
+		return isLocked() || isSealed() || (getMimic() != null && !getMimic().getPath().isEmpty());
 	}
 
 	/**

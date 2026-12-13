@@ -24,6 +24,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -48,6 +49,8 @@ public abstract class Mimic extends Monster {
     private static final EntityDataAccessor<Boolean> ACTIVE = SynchedEntityData.defineId(Mimic.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_AMOUNT = SynchedEntityData.defineId(Mimic.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> TARGET = SynchedEntityData.defineId(Mimic.class, EntityDataSerializers.BOOLEAN);
+
+    private static final String CHEST_LOOT_TABLE = "chestLootTable";
 
     private float amount;
     public boolean isOpening = true;
@@ -97,6 +100,9 @@ public abstract class Mimic extends Monster {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("active", this.entityData.get(ACTIVE));
         tag.putFloat("amount", getAmount());
+        if (this.lootTableOverride != null) {
+            tag.putString(CHEST_LOOT_TABLE, this.lootTableOverride.location().toString());
+        }
     }
 
     @Override
@@ -107,6 +113,12 @@ public abstract class Mimic extends Monster {
         }
         if (tag.contains("amount")) {
             this.setAmount(tag.getFloat("amount"));
+        }
+        if (tag.contains(CHEST_LOOT_TABLE)) {
+            ResourceLocation table = ResourceLocation.tryParse(tag.getString(CHEST_LOOT_TABLE));
+            if (table != null) {
+                setLootTable(ResourceKey.create(Registries.LOOT_TABLE, table));
+            }
         }
     }
 
@@ -127,7 +139,7 @@ public abstract class Mimic extends Monster {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.CHEST_LOCKED, 0.15F, 1.0F);
+        this.playSound(SoundEvents.CHEST_LOCKED, 0.30F, 1.0F);
     }
 
     @Override
@@ -136,7 +148,7 @@ public abstract class Mimic extends Monster {
         if (!isActive()) {
             return;
         }
-        this.playSound(getAmbientSound(), 0.10F, 0.80F);
+        this.playSound(getAmbientSound(), 0.40F, 0.80F);
     }
 
     /**

@@ -62,7 +62,12 @@ public class TreasureSavedData extends SavedData {
 		return tag;
 	}
 
-	public static TreasureSavedData get(ServerLevel level) {
+	/**
+	 * There is one record for the whole world, kept with the overworld. Loading one from another dimension
+	 * would replace the chests in {@link TreasureChestCache}.
+	 */
+	public static TreasureSavedData get(ServerLevel anyLevel) {
+		ServerLevel level = anyLevel.getServer().overworld();
 		return level.getDataStorage().computeIfAbsent(
 				new SavedData.Factory<>(TreasureSavedData::create, TreasureSavedData::load, null),
 				TREASURE);
