@@ -26,7 +26,6 @@ import mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -81,6 +80,9 @@ public class Treasure {
         // register network payload handlers
         modEventBus.addListener(TreasureNetworking::register);
 
+        // let hoppers and pipes use chests
+        modEventBus.addListener(Treasure::registerBlockCapabilities);
+
         // register mimic chest -> mimic-entity associations (after registries are populated)
         modEventBus.addListener(this::commonSetup);
     }
@@ -108,7 +110,6 @@ public class Treasure {
     /**
      * This method is called by NeoForge during mod loading to register all Block Capabilities.
      */
-    @SubscribeEvent
     public static void registerBlockCapabilities(RegisterCapabilitiesEvent event) {
 
         // --- define the common accessor logic once ---

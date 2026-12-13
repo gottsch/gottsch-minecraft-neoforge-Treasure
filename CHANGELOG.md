@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.2.1] - Unreleased
+
+### ⚙️ Changed
+- **Minecraft's own chests now hold Treasure2 loot.** This was always meant to happen, but the wrong names were used, so it only worked in one kind of chest. About 1 in 5 chests in Minecraft's structures (temples, mineshafts, strongholds, bastions, shipwrecks and so on) and 1 in 10 in villages now have something from Treasure2. Set `enableVanillaLootModifiers` to `false` in the config to turn it off.
+- **Desert wishing wells can have treasure rooms.** The rooms were in the mod but never appeared. About half of the wells are the kind with a room, and a chest, on each side. Wells that have already generated don't change.
+- Hoppers and pipes can fill and empty Treasure2 chests, as they were meant to. They can't touch a chest that is locked, one that hasn't been opened yet, or a mimic.
+
+### 🛠 Fixed
+- Keys never wore out in your hand, and a used-up key stayed on the key ring and kept working. A key now breaks once it is used up.
+- A mimic dropped the wrong loot if you left the area and came back before killing it. Mimics already in your world aren't changed.
+- The record of chests in your world could be mixed up with another world's if you opened both without restarting the game, or with a copy from another dimension. The record also forgot whether a chest was on land or under water.
+- The witherwood hanging sign opened the editor for a standing sign, with the wrong text width. It now has its own.
+- Mimics have their creaking sound again, with a subtitle in English and Japanese.
+- A mob set spawner with no settings, such as one placed by hand, crashed the game when a player came near.
+- Cleared up log messages about untextured models, unknown mob attributes and, in development, item data without `equals`.
+
 ## [5.2.0] - 2026-11-14
 
 ### ➕ Added

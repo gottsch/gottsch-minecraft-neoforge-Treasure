@@ -296,9 +296,10 @@ public class KeyItem extends Item implements IKeyEffects {
 					heldItemStack.setDamageValue(heldItemStack.getDamageValue() + 1);
 					Treasure.LOGGER.debug("damaging key -> {}", heldItemStack.getDamageValue());
 
-//					if (heldItemStack.getDamageValue() >= cap.durability(heldItemStack.getItem())) {
-//						heldItemStack.shrink(1);
-//					}
+					if (heldItemStack.getDamageValue() >= heldItemStack.getMaxDamage()) {
+						// key is worn out
+						heldItemStack.shrink(1);
+					}
 				}
 			} catch (Exception e) {
 				Treasure.LOGGER.error("error: ", e);
