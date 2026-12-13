@@ -15,22 +15,20 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import mod.gottsch.neoforge.treasure2.client.renderer.TreasureRenderTypes;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.HumanlikeRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 
-public class BoundSoulModel<T extends Entity> extends EntityModel<T> implements IHumanlikeModel {
+public class BoundSoulModel extends EntityModel<HumanlikeRenderState> implements IHumanlikeModel {
 
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "bound_soul_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "bound_soul_model"), "main");
 
     private final ModelPart head;
     private final ModelPart body_legs;
@@ -44,7 +42,7 @@ public class BoundSoulModel<T extends Entity> extends EntityModel<T> implements 
     private float rightArmX;
 
     public BoundSoulModel(ModelPart root) {
-        super(RenderType::entityTranslucentCull);
+        super(root, TreasureRenderTypes::entityTranslucentCull);
         this.head = root.getChild("head");
         this.body_legs = root.getChild("body_legs");
         this.body = body_legs.getChild("body");
@@ -73,31 +71,32 @@ public class BoundSoulModel<T extends Entity> extends EntityModel<T> implements 
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.yRot = netHeadYaw * ((float)Math.PI / 180F);
-        this.head.xRot = headPitch * ((float)Math.PI / 180F);
+    public void setupAnim(HumanlikeRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * ((float)Math.PI / 180F);
+        this.head.xRot = state.xRot * ((float)Math.PI / 180F);
 
         float radians = 0.3490659F;
         float walkSpeed = 0.5F;
-        this.rightLeg.xRot = Mth.cos(limbSwing * walkSpeed) * radians * 1.4F * limbSwingAmount;
-        this.leftLeg.xRot = Mth.cos(limbSwing * walkSpeed + (float)Math.PI) * radians * 1.4F * limbSwingAmount;
+        this.rightLeg.xRot = Mth.cos(state.walkAnimationPos * walkSpeed) * radians * 1.4F * state.walkAnimationSpeed;
+        this.leftLeg.xRot = Mth.cos(state.walkAnimationPos * walkSpeed + (float)Math.PI) * radians * 1.4F * state.walkAnimationSpeed;
 
-        setupAttackAnimation(entity, ageInTicks);
+        setupAttackAnimation(state);
 
         this.leftArm.zRot = 0F;
         this.leftArm.xRot = -0.8726646F;
         this.rightArm.zRot = 0F;
         this.rightArm.xRot = -0.9599311F;
 
-        bobModelPart(this.rightArm, ageInTicks, 1.0F);
-        bobModelPart(this.leftArm, ageInTicks, -1.0F);
+        bobModelPart(this.rightArm, state.ageInTicks, 1.0F);
+        bobModelPart(this.leftArm, state.ageInTicks, -1.0F);
     }
 
     public static void bobModelPart(ModelPart part, float age, float direction) {
         part.xRot += direction * (Mth.cos(age * 0.15F) * 0.15F + 0.05F);
     }
 
-    public void resetSwing(T entity, ModelPart body, ModelPart rightArm, ModelPart leftArm) {
+    public void resetSwing(ModelPart body, ModelPart rightArm, ModelPart leftArm) {
         body.yRot = 0;
         rightArm.x = rightArmX;
         rightArm.xRot = -0.9599311F;
@@ -109,23 +108,16 @@ public class BoundSoulModel<T extends Entity> extends EntityModel<T> implements 
         leftArm.zRot = 0;
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        head.render(poseStack, buffer, packedLight, packedOverlay, color);
-        body_legs.render(poseStack, buffer, packedLight, packedOverlay, color);
-        leftArm.render(poseStack, buffer, packedLight, packedOverlay, color);
-        rightArm.render(poseStack, buffer, packedLight, packedOverlay, color);
-    }
 
     public ModelPart getAttackArm() {
         return getRightArm();
     }
 
-    protected void setupAttackAnimation(T entity, float age) {
-        resetSwing(entity, getBody(), getRightArm(), getLeftArm());
-        if (!(this.attackTime <= 0.0F)) {
+    protected void setupAttackAnimation(HumanlikeRenderState state) {
+        resetSwing(getBody(), getRightArm(), getLeftArm());
+        if (!(state.attackTime <= 0.0F)) {
             ModelPart attackArm = getAttackArm();
-            float f = this.attackTime;
+            float f = state.attackTime;
             getBody().yRot = Mth.sin(Mth.sqrt(f) * ((float)Math.PI * 2F)) * 0.2F;
             if (attackArm == getLeftArm()) {
                 getBody().yRot *= -1.0F;
@@ -139,15 +131,15 @@ public class BoundSoulModel<T extends Entity> extends EntityModel<T> implements 
             getLeftArm().yRot += getBody().yRot;
             getLeftArm().xRot += getBody().yRot;
 
-            f = 1.0F - this.attackTime;
+            f = 1.0F - state.attackTime;
             f *= f;
             f *= f;
             f = 1.0F - f;
             float f1 = Mth.sin(f * (float)Math.PI);
-            float f2 = Mth.sin(this.attackTime * (float)Math.PI) * -(getHead().xRot - 0.7F) * 0.75F;
+            float f2 = Mth.sin(state.attackTime * (float)Math.PI) * -(getHead().xRot - 0.7F) * 0.75F;
             attackArm.xRot = (float)((double)attackArm.xRot - ((double)f1 * 1.2D + (double)f2));
             attackArm.yRot += getBody().yRot * 2.0F;
-            attackArm.zRot += Mth.sin(this.attackTime * (float)Math.PI) * -0.4F;
+            attackArm.zRot += Mth.sin(state.attackTime * (float)Math.PI) * -0.4F;
         }
     }
 

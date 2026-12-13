@@ -16,7 +16,6 @@
 package mod.gottsch.neoforge.treasure2.client.screen;
 
 import mod.gottsch.neoforge.treasure2.core.inventory.CelestialChestContainerMenu;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -24,10 +23,5 @@ public class CelestialChestScreen extends AbstractChestScreen<CelestialChestCont
 
 	public CelestialChestScreen(CelestialChestContainerMenu containerMenu, Inventory inventory, Component name) {
 		super(containerMenu, inventory, name);
-	}
-
-	@Override
-	protected void renderLabels(GuiGraphics matrixStack, int mouseX, int mouseY) {
-		super.renderLabels(matrixStack, mouseX, mouseY);
 	}
 }

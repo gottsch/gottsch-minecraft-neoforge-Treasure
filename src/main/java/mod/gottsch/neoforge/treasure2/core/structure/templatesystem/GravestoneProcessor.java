@@ -106,7 +106,7 @@ public class GravestoneProcessor extends StructureProcessor {
         BlockState groundState = levelReader.getBlockState(newPos);
 
         // 1. check the current pos if viable location
-        if (groundState.isSolidRender(levelReader, newPos) && groundState.getFluidState().isEmpty()) {
+        if (groundState.isSolidRender() && groundState.getFluidState().isEmpty()) {
             // check above, and if clear, move the pos up
             if (levelReader.getBlockState(newPos.above()).canBeReplaced()) {
                 newPos = newPos.above();

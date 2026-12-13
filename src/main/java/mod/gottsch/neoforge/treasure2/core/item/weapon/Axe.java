@@ -15,19 +15,19 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item.weapon;
 
-import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 
 /**
  * Extends AxeItem so it behaves like a vanilla axe elsewhere (breaks shields, strips logs, etc.).
- * Float attack damage is applied via {@link TreasureWeapons#createAttributes(Tier, float, float)}.
  *
  * @author Mark Gottschling May 24, 2023
  */
@@ -35,12 +35,12 @@ public class Axe extends AxeItem implements IWeapon {
 	private float criticalChance;
 	private float criticalDamage;
 
-	public Axe(Tier tier, float damageModifier, float speedModifier, Item.Properties properties) {
+	public Axe(ToolMaterial tier, float damageModifier, float speedModifier, Item.Properties properties) {
 		this(tier, damageModifier, speedModifier, 0f, 0f, properties);
 	}
 
-	public Axe(Tier tier, float damageModifier, float speedModifier, float criticalChance, float criticalDamage, Item.Properties properties) {
-		super(tier, properties.attributes(TreasureWeapons.createAttributes(tier, damageModifier, speedModifier)));
+	public Axe(ToolMaterial tier, float damageModifier, float speedModifier, float criticalChance, float criticalDamage, Item.Properties properties) {
+		super(tier, damageModifier, speedModifier, properties);
 		this.criticalChance = criticalChance;
 		this.criticalDamage = criticalDamage;
 	}
@@ -48,14 +48,14 @@ public class Axe extends AxeItem implements IWeapon {
 	@Override
 	public Component getName(ItemStack itemStack) {
 		if (isUnique()) {
-			return Component.translatable(this.getDescriptionId(itemStack)).withStyle(ChatFormatting.YELLOW);
+			return Component.translatable(this.getDescriptionId()).withStyle(ChatFormatting.YELLOW);
 		} else {
-			return Component.translatable(this.getDescriptionId(itemStack));
+			return Component.translatable(this.getDescriptionId());
 		}
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		appendStats(stack, context.level(), tooltip, flag);
 		appendHoverExtras(stack, context.level(), tooltip, flag);
 	}

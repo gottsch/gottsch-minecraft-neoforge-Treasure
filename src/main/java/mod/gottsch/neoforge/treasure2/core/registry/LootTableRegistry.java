@@ -24,7 +24,7 @@ import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -47,22 +47,22 @@ public enum LootTableRegistry {
     INSTANCE;
 
     /*
-     * Guava Table of LootTables by Top-Level(Type) ex chests | wishables | injects, IRarity, List<ResourceLocation>
+     * Guava Table of LootTables by Top-Level(Type) ex chests | wishables | injects, IRarity, List<Identifier>
      */
-    private final static Table<ILootTableTypes, IRarity, List<ResourceLocation>> REGISTRY = HashBasedTable.create();
+    private final static Table<ILootTableTypes, IRarity, List<Identifier>> REGISTRY = HashBasedTable.create();
 
-    public static synchronized void register(ILootTableTypes type, IRarity rarity, ResourceLocation lootTable) {
+    public static synchronized void register(ILootTableTypes type, IRarity rarity, Identifier lootTable) {
         if(!REGISTRY.contains(type, rarity)) {
             REGISTRY.put(type, rarity, new ArrayList<>());
         }
         REGISTRY.get(type, rarity).add(lootTable);
     }
 
-    public static synchronized List<ResourceLocation> getLootTableIds(ILootTableTypes type, IRarity rarity) {
+    public static synchronized List<Identifier> getLootTableIds(ILootTableTypes type, IRarity rarity) {
         return Optional.ofNullable(REGISTRY.get(type, rarity)).orElse(new ArrayList<>());
     }
 
-    public static LootTable getLootTable(ServerLevel level, ResourceLocation lootTableName) {
+    public static LootTable getLootTable(ServerLevel level, Identifier lootTableName) {
         ResourceKey<LootTable> lootTableKey = ResourceKey.create(Registries.LOOT_TABLE, lootTableName);
         return level.getServer().reloadableRegistries().getLootTable(lootTableKey);
     }
@@ -72,11 +72,11 @@ public enum LootTableRegistry {
         // The event gives you the MinecraftServer instance directly.
         MinecraftServer server = event.getServer();
 
-        Collection<ResourceLocation> allLootTables = getAllLootTableLocations(event.getServer());
+        Collection<Identifier> allLootTables = getAllLootTableLocations(event.getServer());
         Treasure.LOGGER.debug("found " + allLootTables.size() + " loot tables on server start.");
 
         // step 1: filter the initial list of loot tables once to create a smaller subset
-        List<ResourceLocation> treasureLootTables = allLootTables.stream()
+        List<Identifier> treasureLootTables = allLootTables.stream()
                 .filter(location -> location.getNamespace().equals(Treasure.MODID))
                 .toList();
 
@@ -87,7 +87,7 @@ public enum LootTableRegistry {
             treasureLootTables.stream()
                     .filter(lootTable -> Paths.get(lootTable.getPath()).getParent() != null)
                     .filter(lootTable -> {
-                        ResourceLocation parentPath = ResourceLocation.fromNamespaceAndPath(lootTable.getNamespace(), Paths.get(lootTable.getPath()).getParent().toString().replace("\\", "/"));
+                        Identifier parentPath = Identifier.fromNamespaceAndPath(lootTable.getNamespace(), Paths.get(lootTable.getPath()).getParent().toString().replace("\\", "/"));
                         return association.lootTableId().equals(parentPath);
                     })
                     .forEach(matchingLootTable -> {
@@ -101,10 +101,8 @@ public enum LootTableRegistry {
         });
     }
 
-    public static Collection<ResourceLocation> getAllLootTableLocations(MinecraftServer server) {
-        Collection<ResourceLocation> allLootTableIds = server.reloadableRegistries()
-                .getKeys(Registries.LOOT_TABLE);
-
-        return allLootTableIds;
+    public static Collection<Identifier> getAllLootTableLocations(MinecraftServer server) {
+        return server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE)
+                .listElementIds().map(ResourceKey::identifier).toList();
     }
 }

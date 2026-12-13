@@ -17,7 +17,7 @@ package mod.gottsch.neoforge.treasure2.core.rarity;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  *
@@ -25,12 +25,12 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @author by Mark Gottschling on 8/31/2025
  */
-public record RarityLootTableAssociation(ResourceLocation rarityId, ResourceLocation lootTableId, ResourceLocation typeId) {
+public record RarityLootTableAssociation(Identifier rarityId, Identifier lootTableId, Identifier typeId) {
 
     // a Codec to parse this data from a JSON file.
     public static final Codec<RarityLootTableAssociation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("rarity").forGetter(RarityLootTableAssociation::rarityId),
-            ResourceLocation.CODEC.fieldOf("loot_table").forGetter(RarityLootTableAssociation::lootTableId),
-            ResourceLocation.CODEC.fieldOf("type").forGetter(RarityLootTableAssociation::typeId)
+            Identifier.CODEC.fieldOf("rarity").forGetter(RarityLootTableAssociation::rarityId),
+            Identifier.CODEC.fieldOf("loot_table").forGetter(RarityLootTableAssociation::lootTableId),
+            Identifier.CODEC.fieldOf("type").forGetter(RarityLootTableAssociation::typeId)
     ).apply(instance, RarityLootTableAssociation::new));
 }

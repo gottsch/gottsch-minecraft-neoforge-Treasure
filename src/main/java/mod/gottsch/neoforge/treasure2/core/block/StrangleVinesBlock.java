@@ -83,7 +83,7 @@ public class StrangleVinesBlock extends GrowingPlantHeadBlock {
         SimpleParticleType particle = ParticleTypes.SPORE_BLOSSOM_AIR;
 
         try {
-            world.addParticle(particle, false, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
+            world.addParticle(particle, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
         }
         catch(Exception e) {
             Treasure.LOGGER.error("error with particle:", e);
@@ -100,7 +100,7 @@ public class StrangleVinesBlock extends GrowingPlantHeadBlock {
             }
             BlockPos belowPos = pos.relative(this.growthDirection);
             if (this.canGrowInto(level.getBlockState(belowPos))) {
-                level.setBlockAndUpdate(belowPos, this.getGrowIntoState(state, level.random));
+                level.setBlockAndUpdate(belowPos, this.getGrowIntoState(state, level.getRandom()));
             }
         }
     }

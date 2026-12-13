@@ -15,11 +15,9 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -28,7 +26,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 
@@ -36,7 +34,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class CompressorChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "compressor_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "compressor_chest"), "main");
 	private final ModelPart base;
 	private final ModelPart lid;
 	private final ModelPart lid1;
@@ -79,33 +77,14 @@ public class CompressorChestModel extends AbstractTreasureChestModel {
 	}
 
 	@Override
-	public void updateModelLidRotation(AbstractTreasureChestBlockEntity tileEntity, float partialTicks) {
-		float lidRotation = tileEntity.prevLidAngle + (tileEntity.lidAngle - tileEntity.prevLidAngle) * partialTicks;
-		lidRotation = 1.0F - lidRotation;
-		lidRotation = 1.0F - lidRotation * lidRotation * lidRotation;
-		getLid().xRot = (lidRotation * (float)Math.PI / 2.0F);  
+	public void setupAnim(TreasureChestRenderState state) {
+		resetPose();
+		getLid().xRot = turn(state.lidAngle);
 		getLid2().zRot = -getLid().xRot;
 		getLid3().xRot = -getLid().xRot;
 		getLid4().zRot = getLid().xRot;
 	}
 		
-	/**
-	 * 
-	 */
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-//		float originalAngle = lid1.xRot;
-
-		// reverse the angle direction
-//		lid1.xRot = -(lid1.xRot);
-//		lid2.zRot = originalAngle;
-//		lid3.xRot = originalAngle;
-//		lid4.zRot = lid1.xRot;
-
-
-		base.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 
 	/**
 	 * @return the lid

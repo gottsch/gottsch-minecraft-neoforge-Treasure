@@ -23,7 +23,7 @@ import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
 import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
 import mod.gottsch.neoforge.treasure2.core.registry.LootTableRegistry;
 import mod.gottsch.neoforge.treasure2.core.registry.RarityTagAssociationRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -60,13 +60,13 @@ public abstract class LootGenerator implements ILootGenerator {
 		List<ItemStack> itemStacks = new ArrayList<>();
 
 		// 1. select a loot table by the given rarity
-		Optional<ResourceLocation> lootTableIdOpt = randomLootTable(random, lootTableType, rarity);
+		Optional<Identifier> lootTableIdOpt = randomLootTable(random, lootTableType, rarity);
 		if (lootTableIdOpt.isEmpty()) {
 			Treasure.LOGGER.warn("could not determine a loot table for rarity -> {}", rarity);
 			treasureStacks.add(getDefaultLootItem(level, random, rarity));
 			return Pair.of(treasureStacks, itemStacks);
 		}
-		ResourceLocation lootTableId = lootTableIdOpt.get();
+		Identifier lootTableId = lootTableIdOpt.get();
 
 		// 2. get the vanilla table from shell
 		LootTable lootTable = LootTableRegistry.getLootTable((ServerLevel) level, lootTableId);
@@ -141,10 +141,10 @@ public abstract class LootGenerator implements ILootGenerator {
 	 *
 	 * @param random the random source.
 	 * @param rarity the rarity entry to filter loot tables by.
-	 * @return an Optional containing the ResourceLocation, or empty if none are found.
+	 * @return an Optional containing the Identifier, or empty if none are found.
 	 */
-	public static Optional<ResourceLocation> randomLootTable(RandomSource random, ILootTableTypes lootTableType, IRarity rarity) {
-		List<ResourceLocation> lootTables = LootTableRegistry.getLootTableIds(lootTableType, rarity);
+	public static Optional<Identifier> randomLootTable(RandomSource random, ILootTableTypes lootTableType, IRarity rarity) {
+		List<Identifier> lootTables = LootTableRegistry.getLootTableIds(lootTableType, rarity);
 		if (lootTables.isEmpty()) {
 			return Optional.empty();
 		}

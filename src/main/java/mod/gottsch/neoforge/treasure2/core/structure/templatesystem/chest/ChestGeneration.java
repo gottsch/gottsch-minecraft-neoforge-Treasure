@@ -37,7 +37,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -97,7 +97,7 @@ public class ChestGeneration {
      */
     public static StructureTemplate.StructureBlockInfo generate(LevelReader level, BlockPos pos,
             RandomSource random, Direction facing, IFeatureType featureType,
-            Optional<IRarity> rarity, Optional<ResourceLocation> lootTable) {
+            Optional<IRarity> rarity, Optional<Identifier> lootTable) {
 
         return generate(level, pos, random, facing, featureType, rarity, lootTable, Optional.empty());
     }
@@ -107,8 +107,8 @@ public class ChestGeneration {
      */
     public static StructureTemplate.StructureBlockInfo generate(LevelReader level, BlockPos pos,
             RandomSource random, Direction facing, IFeatureType featureType,
-            Optional<IRarity> rarity, Optional<ResourceLocation> lootTable,
-            Optional<ResourceLocation> supplementalLootTable) {
+            Optional<IRarity> rarity, Optional<Identifier> lootTable,
+            Optional<Identifier> supplementalLootTable) {
 
         return generate(level, pos, random, facing, featureType, rarity, lootTable, supplementalLootTable, Optional.empty());
     }
@@ -138,8 +138,8 @@ public class ChestGeneration {
      */
     public static StructureTemplate.StructureBlockInfo generate(LevelReader level, BlockPos pos,
             RandomSource random, Direction facing, IFeatureType featureType,
-            Optional<IRarity> rarity, Optional<ResourceLocation> lootTable,
-            Optional<ResourceLocation> supplementalLootTable, Optional<ResourceLocation> altLootTable) {
+            Optional<IRarity> rarity, Optional<Identifier> lootTable,
+            Optional<Identifier> supplementalLootTable, Optional<Identifier> altLootTable) {
 
         // 1. map feature type to either TERRANEAN or AQUATIC.
         IFeatureType aquatic = TreasureFeatureTypes.AQUATIC.get();
@@ -235,11 +235,11 @@ public class ChestGeneration {
      * seal, mimic &mdash; stands. Only the table changes, because that is the one part of a chest a
      * foreign feature has a legitimate opinion about.</p>
      */
-    private static void putGenerationData(StructureTemplate.StructureBlockInfo info, String key, ResourceLocation table) {
+    private static void putGenerationData(StructureTemplate.StructureBlockInfo info, String key, Identifier table) {
         if (info.nbt() == null) {
             return;
         }
-        CompoundTag genData = info.nbt().getCompound(AbstractTreasureChestBlockEntity.GENERATION_DATA_TAG);
+        CompoundTag genData = info.nbt().getCompoundOrEmpty(AbstractTreasureChestBlockEntity.GENERATION_DATA_TAG);
         genData.putString(key, table.toString());
         info.nbt().put(AbstractTreasureChestBlockEntity.GENERATION_DATA_TAG, genData);
     }
@@ -273,13 +273,13 @@ public class ChestGeneration {
      * from its own {@code finalizeProcessing} or its chests stay dimensionless in the cache.</p>
      */
     public static void finalizeChest(ServerLevelAccessor levelAccessor, BlockPos pos) {
-        ResourceLocation biomeName = getBiomeName(levelAccessor, pos);
+        Identifier biomeName = getBiomeName(levelAccessor, pos);
         TreasureChestCache.getCache().stream()
                 .filter(chest -> chest.getCoords().equals(Coords.of(pos)))
                 .filter(chest -> chest.getBiomeName() != null && chest.getBiomeName().equals(biomeName))
                 .filter(chest -> chest.getDimensionName() == null)
                 .findFirst().ifPresent(chest -> {
-                    chest.setDimensionName(levelAccessor.dimensionType().effectsLocation());
+                    chest.setDimensionName(levelAccessor.getLevel().dimension().identifier());
                     // mark the persistence data as dirty
                     TreasureSavedData.get(levelAccessor.getLevel()).setDirty();
                 });
@@ -293,7 +293,7 @@ public class ChestGeneration {
     /**
      * @return the registry name of the biome at the given position, or null if it cannot be resolved.
      */
-    private static ResourceLocation getBiomeName(LevelReader level, BlockPos pos) {
-        return level.getBiome(pos).unwrapKey().map(ResourceKey::location).orElse(null);
+    private static Identifier getBiomeName(LevelReader level, BlockPos pos) {
+        return level.getBiome(pos).unwrapKey().map(ResourceKey::identifier).orElse(null);
     }
 }

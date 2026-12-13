@@ -15,14 +15,14 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.SyntheticBlockPlaceContext;
 import mod.gottsch.neoforge.treasure2.core.util.ModUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -41,7 +41,7 @@ import java.util.Optional;
 public class StructureNeighborDependentStateMarkerBlockEntity extends BlockEntity {
     public static final String TARGET_BLOCK = "targetBlock";
 
-    private ResourceLocation targetBlock;
+    private Identifier targetBlock;
     private boolean processed = false;
 
     public StructureNeighborDependentStateMarkerBlockEntity(BlockPos pos, BlockState state) {
@@ -70,29 +70,27 @@ public class StructureNeighborDependentStateMarkerBlockEntity extends BlockEntit
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         try {
-            if (tag.contains(TARGET_BLOCK)) {
-                this.targetBlock = ModUtil.asLocation(tag.getString(TARGET_BLOCK));
-            }
+            tag.getString(TARGET_BLOCK).ifPresent(name -> this.targetBlock = ModUtil.asLocation(name));
         } catch (Exception e) {
             Treasure.LOGGER.error("error reading StructureNeighborDependentStateMarkerBlockEntity properties from tag:", e);
         }
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         Optional.ofNullable(getTargetBlock())
                 .ifPresent(block -> tag.putString(TARGET_BLOCK, block.toString()));
     }
 
-    public ResourceLocation getTargetBlock() {
+    public Identifier getTargetBlock() {
         return targetBlock;
     }
 
-    public void setTargetBlock(ResourceLocation targetBlock) {
+    public void setTargetBlock(Identifier targetBlock) {
         this.targetBlock = targetBlock;
     }
 }

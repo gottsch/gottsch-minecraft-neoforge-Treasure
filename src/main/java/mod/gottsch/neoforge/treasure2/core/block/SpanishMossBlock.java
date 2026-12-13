@@ -26,7 +26,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -41,19 +41,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * TODO: restore poison-fog/spanish-moss particle effects in animateTick once
  *   SpanishMossParticle.Provider and CollidingParticleType (+ POISON_MIST_PARTICLE) are ported.
  */
-public class SpanishMossBlock extends BushBlock implements ITreasureBlock {
+public class SpanishMossBlock extends VegetationBlock implements ITreasureBlock {
     public static final MapCodec<SpanishMossBlock> CODEC = simpleCodec(SpanishMossBlock::new);
     public static final BooleanProperty ACTIVATED = BooleanProperty.create("activated");
 
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 16, 13);
 
     public SpanishMossBlock(Block.Properties properties) {
-        super(properties.strength(0.6F).noCollission().instabreak().sound(SoundType.WET_GRASS));
+        super(properties.strength(0.6F).noCollision().instabreak().sound(SoundType.WET_GRASS));
         registerDefaultState(stateDefinition.any().setValue(ACTIVATED, Boolean.FALSE));
     }
 
     @Override
-    protected MapCodec<? extends BushBlock> codec() {
+    protected MapCodec<? extends VegetationBlock> codec() {
         return CODEC;
     }
 
@@ -92,11 +92,11 @@ public class SpanishMossBlock extends BushBlock implements ITreasureBlock {
         double velocityZ = 0;
 
         try {
-            if (world.random.nextInt(10) < 8) {
-                world.addParticle(TreasureParticles.SPANISH_MOSS_PARTICLE.get(), false, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
+            if (world.getRandom().nextInt(10) < 8) {
+                world.addParticle(TreasureParticles.SPANISH_MOSS_PARTICLE.get(), xPos, yPos, zPos, velocityX, velocityY, velocityZ);
             } else {
                 CollidingParticleType mistType = TreasureParticles.POISON_MIST_PARTICLE.get();
-                world.addParticle(mistType, false, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
+                world.addParticle(mistType, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
             }
         }
         catch(Exception e) {

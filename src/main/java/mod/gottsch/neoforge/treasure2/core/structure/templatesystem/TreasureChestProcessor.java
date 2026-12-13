@@ -29,7 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -51,7 +51,7 @@ public class TreasureChestProcessor extends VanillaChestProcessor {
     // NOTE feature type / dimension come from the JSON definition (cannot be passed via a custom PlaceSettings).
     protected IFeatureType featureType;
     @Deprecated
-    protected ResourceLocation dimension;
+    protected Identifier dimension;
 
     // property to capture the size of the current piece
     private Vec3i size;
@@ -62,27 +62,27 @@ public class TreasureChestProcessor extends VanillaChestProcessor {
 
     public static final MapCodec<TreasureChestProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             IFeatureType.BY_NAME_CODEC.fieldOf("feature_type").forGetter(TreasureChestProcessor::getFeatureType),
-            ResourceLocation.CODEC.optionalFieldOf("dimension", ModUtil.asLocation("minecraft:overworld")).forGetter(TreasureChestProcessor::getDimension),
-            ResourceLocation.CODEC.optionalFieldOf("loot_table").forGetter(VanillaChestProcessor::getLootTable),
-            ResourceLocation.CODEC.optionalFieldOf("alt_loot_table").forGetter(TreasureChestProcessor::getAltLootTable)
+            Identifier.CODEC.optionalFieldOf("dimension", ModUtil.asLocation("minecraft:overworld")).forGetter(TreasureChestProcessor::getDimension),
+            Identifier.CODEC.optionalFieldOf("loot_table").forGetter(VanillaChestProcessor::getLootTable),
+            Identifier.CODEC.optionalFieldOf("alt_loot_table").forGetter(TreasureChestProcessor::getAltLootTable)
     ).apply(instance, TreasureChestProcessor::new));
 
     // fallback loot table, used when no rarity loot table can be found for a chest
-    protected Optional<ResourceLocation> altLootTable;
+    protected Optional<Identifier> altLootTable;
 
     public TreasureChestProcessor(IFeatureType featureType) {
         this(featureType, ModUtil.asLocation("minecraft:overworld"), Optional.empty());
     }
 
-    public TreasureChestProcessor(IFeatureType featureType, ResourceLocation dimension, Optional<ResourceLocation> lootTable) {
+    public TreasureChestProcessor(IFeatureType featureType, Identifier dimension, Optional<Identifier> lootTable) {
         this(featureType, dimension, lootTable, Optional.empty());
     }
 
     /**
      * @param altLootTable the fallback table, rolled when no rarity loot table can be found for a chest
      */
-    public TreasureChestProcessor(IFeatureType featureType, ResourceLocation dimension, Optional<ResourceLocation> lootTable,
-            Optional<ResourceLocation> altLootTable) {
+    public TreasureChestProcessor(IFeatureType featureType, Identifier dimension, Optional<Identifier> lootTable,
+            Optional<Identifier> altLootTable) {
         super(lootTable);
         this.featureType = featureType;
         this.dimension = dimension;
@@ -163,22 +163,22 @@ public class TreasureChestProcessor extends VanillaChestProcessor {
                 this.featureType, Optional.empty(), getLootTable(), Optional.empty(), getAltLootTable());
     }
 
-    public Optional<ResourceLocation> getAltLootTable() {
+    public Optional<Identifier> getAltLootTable() {
         return altLootTable;
     }
 
     /**
      * @return the registry name of the biome at the given position, or null if it cannot be resolved.
      */
-    protected static ResourceLocation getBiomeName(LevelReader level, BlockPos pos) {
-        return level.getBiome(pos).unwrapKey().map(ResourceKey::location).orElse(null);
+    protected static Identifier getBiomeName(LevelReader level, BlockPos pos) {
+        return level.getBiome(pos).unwrapKey().map(ResourceKey::identifier).orElse(null);
     }
 
     public IFeatureType getFeatureType() {
         return featureType;
     }
 
-    public ResourceLocation getDimension() {
+    public Identifier getDimension() {
         return dimension;
     }
 }

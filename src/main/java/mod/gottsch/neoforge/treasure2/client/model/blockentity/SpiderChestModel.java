@@ -15,11 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -29,7 +26,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 
@@ -38,7 +35,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class SpiderChestModel extends AbstractTreasureChestModel {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "spider_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "spider_chest"), "main");
 	private final ModelPart chest;
 	private final ModelPart lid;
 
@@ -68,11 +65,6 @@ public class SpiderChestModel extends AbstractTreasureChestModel {
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		chest.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 	
 	@Override
 	public ModelPart getLid() {

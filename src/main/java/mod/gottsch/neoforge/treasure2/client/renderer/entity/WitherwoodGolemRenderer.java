@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity;
 
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.HumanlikeRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import mod.gottsch.neoforge.treasure2.Treasure;
@@ -23,26 +24,37 @@ import mod.gottsch.neoforge.treasure2.client.renderer.entity.layer.WitherwoodGol
 import mod.gottsch.neoforge.treasure2.core.entity.monster.WitherwoodGolem;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class WitherwoodGolemRenderer extends MobRenderer<WitherwoodGolem, WitherwoodGolemModel<WitherwoodGolem>> {
-    private static final ResourceLocation GOLEM_LOCATION = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/witherwood_golem.png");
+public class WitherwoodGolemRenderer extends MobRenderer<WitherwoodGolem, HumanlikeRenderState, WitherwoodGolemModel> {
+    private static final Identifier GOLEM_LOCATION = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/witherwood_golem.png");
 
     public WitherwoodGolemRenderer(EntityRendererProvider.Context context) {
-        super(context, new WitherwoodGolemModel<>(context.bakeLayer(WitherwoodGolemModel.LAYER_LOCATION)), 0.7F);
-        this.addLayer(new WitherwoodGolemLayer<>(this));
+        super(context, new WitherwoodGolemModel(context.bakeLayer(WitherwoodGolemModel.LAYER_LOCATION)), 0.7F);
+        this.addLayer(new WitherwoodGolemLayer(this));
     }
 
     @Override
-    public ResourceLocation getTextureLocation(WitherwoodGolem golem) {
+    public HumanlikeRenderState createRenderState() {
+        return new HumanlikeRenderState();
+    }
+
+    @Override
+    public void extractRenderState(WitherwoodGolem entity, HumanlikeRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.attackTime = entity.getAttackAnim(partialTicks);
+    }
+
+    @Override
+    public Identifier getTextureLocation(HumanlikeRenderState state) {
         return GOLEM_LOCATION;
     }
 
     @Override
-    protected void setupRotations(WitherwoodGolem golem, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks, float scale) {
-        super.setupRotations(golem, poseStack, ageInTicks, rotationYaw, partialTicks, scale);
-        if (!((double)golem.walkAnimation.speed() < 0.01D)) {
-            float f1 = golem.walkAnimation.position(partialTicks) + 6.0F;
+    protected void setupRotations(HumanlikeRenderState state, PoseStack poseStack, float rotationYaw, float scale) {
+        super.setupRotations(state, poseStack, rotationYaw, scale);
+        if (!((double)state.walkAnimationSpeed < 0.01D)) {
+            float f1 = state.walkAnimationPos + 6.0F;
             float f2 = (Math.abs(f1 % 13.0F - 6.5F) - 3.25F) / 3.25F;
             poseStack.mulPose(Axis.ZP.rotationDegrees(6.5F * f2));
         }

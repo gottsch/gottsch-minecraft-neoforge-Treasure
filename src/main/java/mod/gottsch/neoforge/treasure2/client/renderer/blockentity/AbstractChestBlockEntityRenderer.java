@@ -15,191 +15,146 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.blockentity;
 
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import mod.gottsch.neoforge.treasure2.client.model.blockentity.ITreasureChestModel;
+import com.mojang.math.Axis;
+
+import mod.gottsch.neoforge.treasure2.client.model.blockentity.AbstractTreasureChestModel;
 import mod.gottsch.neoforge.treasure2.core.block.StandardChestBlock;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
+import mod.gottsch.neoforge.treasure2.core.lock.LockSlot;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
+ * Draws a chest and its locks.
+ *
  * @author Mark Gottschling onJan 9, 2018
  *
  */
-public abstract class AbstractChestBlockEntityRenderer implements BlockEntityRenderer<AbstractTreasureChestBlockEntity>, ITreasureChestBlockEntityRenderer {
-	private ResourceLocation texture;
-	private ITreasureChestModel model;
-	private Material material;
-	
+public abstract class AbstractChestBlockEntityRenderer implements BlockEntityRenderer<AbstractTreasureChestBlockEntity, TreasureChestRenderState> {
+	private final AbstractTreasureChestModel model;
+	private final SpriteId texture;
+	private final SpriteGetter sprites;
+	private final ItemModelResolver itemModelResolver;
+
 	/**
-	 * render the tile entity - called every frame while the tileentity is in view of the player
-	 *
-	 * @param blockEntity the associated block entity
-	 * @param partialTicks    the fraction of a tick that this frame is being rendered at - used to interpolate frames between
-	 *                        ticks, to make animations smoother.  For example - if the frame rate is steady at 80 frames per second,
-	 *                        this method will be called four times per tick, with partialTicks spaced 0.25 apart, (eg) 0, 0.25, 0.5, 0.75
-	 * @param poseStack     the PoseStack is used to track the current view transformations that have been applied - i.e translation, rotation, scaling
-	 *                        it is needed for you to render the view properly.
-	 * @param bufferSource    the buffer that you should render your model to
-	 * @param combinedLight   the blocklight + skylight value for the tileEntity.  see http://greyminecraftcoder.blogspot.com/2014/12/lighting-18.html (outdated, but the concepts are still valid)
-	 * @param combinedOverlay value for the "combined overlay" which changes the render based on an overlay texture (see OverlayTexture class).
-	 *                        Used by vanilla for (1) red tint when a living entity takes damage, and (2) "flash" effect for creeper when ignited
-	 *                        CreeperRenderer.getOverlayProgress()
+	 * @param texture the chest's texture, without textures/ or .png. Everything in textures/entity/chest is on
+	 *                Minecraft's chest atlas.
 	 */
+	protected AbstractChestBlockEntityRenderer(BlockEntityRendererProvider.Context context, AbstractTreasureChestModel model, Identifier texture) {
+		this.model = model;
+		this.texture = new SpriteId(Sheets.CHEST_SHEET, texture);
+		this.sprites = context.sprites();
+		this.itemModelResolver = context.itemModelResolver();
+	}
+
 	@Override
-	public void render(AbstractTreasureChestBlockEntity blockEntity, float partialTicks, PoseStack poseStack,
-			MultiBufferSource bufferSource, int combinedLight, int combinedOverlay) {
+	public TreasureChestRenderState createRenderState() {
+		return new TreasureChestRenderState();
+	}
 
-		if (!(blockEntity instanceof AbstractTreasureChestBlockEntity)) {
-			return; // should never happen
+	@Override
+	public void extractRenderState(AbstractTreasureChestBlockEntity blockEntity, TreasureChestRenderState state, float partialTicks,
+			Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+		BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+		Level level = blockEntity.getLevel();
+		state.facing = level != null ? blockEntity.getBlockState().getValue(StandardChestBlock.FACING) : Direction.NORTH;
+		state.ageInTicks = level != null ? level.getGameTime() + partialTicks : 0F;
+		model.extractAngles(blockEntity, state, partialTicks);
+
+		state.locks.clear();
+		for (LockState lockState : blockEntity.getLockStates()) {
+			lockState.getLock().ifPresent(lock -> {
+				ItemStackRenderState item = new ItemStackRenderState();
+				itemModelResolver.updateForTopItem(item, new ItemStack(lock), ItemDisplayContext.NONE, level, null, 0);
+				state.locks.add(new TreasureChestRenderState.Lock(lockState.getSlot(), item));
+			});
 		}
+	}
 
-		Level world = blockEntity.getLevel();
-		boolean hasWorld = (world != null);
-		BlockState state = blockEntity.getBlockState();
-		Direction facing = Direction.NORTH;
-		if (hasWorld) {
-			facing = state.getValue(StandardChestBlock.FACING);
-		}
-
-		// push the current transformation matrix + normals matrix
+	@Override
+	public void submit(TreasureChestRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
-
 		// initial position (centered moved up)
 		updateTranslation(poseStack);
-
-		// setup scale
 		// scaling by -1 flips the model horizontally and vertically
 		poseStack.scale(-1, -1, 1);
-
 		// adjust the scale of the model
 		updateScale(poseStack);
-		
-		updateRotation(poseStack, facing);
-		// float f = getHorizontalAngle(facing);
-		// PoseStack.mulPose(Vector3f.YP.rotationDegrees(-f));
-
-		// update the lid rotation
-		 getModel().updateModelLidRotation(blockEntity, partialTicks);
-
-		 // update other rotations
-		updateAdditionalRotation(poseStack, getModel(), blockEntity, partialTicks);
-
-		VertexConsumer renderBuffer = material.buffer(bufferSource, getModel().getRenderType()); //RenderType::entitySolid);
-
-		model.renderToBuffer(poseStack, renderBuffer, combinedLight, combinedOverlay, 1.0F, 1.0F, 1.0F, 1.0F, blockEntity);
+		poseStack.mulPose(Axis.YP.rotationDegrees(-getHorizontalAngle(state.facing)));
+		collector.submitModel(model, state, poseStack, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, texture, sprites, 0, state.breakProgress);
 		poseStack.popPose();
 
-		renderAdditional(blockEntity, poseStack, bufferSource, combinedLight, combinedOverlay);
-	}
-
-	@Override
-	public void updateAdditionalRotation(PoseStack poseStack, ITreasureChestModel model, AbstractTreasureChestBlockEntity blockEntity, float partialTicks) {
-
+		submitLocks(state, poseStack, collector);
 	}
 
 	/**
-	 * a method to be overridden if needing additional rendering without changing the base chest rendering
+	 * Override to draw no locks.
 	 */
-	private void renderAdditional(AbstractTreasureChestBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay) {
-		//	////////////// render the locks //////////////////////////////////////////////
-		renderLocks(blockEntity, poseStack, bufferSource, combinedLight, combinedOverlay);
-		//	////////////// end of render the locks //////////////////////////////////////
-	}
-
-	/**
-	 * 
-	 * @param blockEntity
-	 * @param combinedOverlay 
-	 * @param combinedLight 
-	 * @param renderBuffer 
-	 * @param poseStack 
-	 */
-	@Override
-	public void renderLocks(AbstractTreasureChestBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource renderBuffer, int combinedLight, int combinedOverlay) {
-		if (blockEntity.getLockStates().isEmpty()) {
-			return;
-		}
-
-		// render locks
-		for (LockState lockState : blockEntity.getLockStates()) {
-
-			if (lockState.getLock().isPresent()) {
-				// convert lock to an item stack
-				ItemStack lockStack = new ItemStack(lockState.getLock().get());
-				poseStack.pushPose();
-				
-				// NOTE when rotating the item to match the face of chest, must adjust the
-				// amount of offset to the x,z axises and
-				// not rotate() the item - rotate() just spins it in place, not around the axis
-				// of the block
-				poseStack.translate(lockState.getSlot().getXOffset(), lockState.getSlot().getYOffset(), lockState.getSlot().getZOffset());
-
-				updateLockRotation(poseStack, lockState);
-				// PoseStack.mulPose(Vector3f.YP.rotationDegrees(lockState.getSlot().getRotation()));
-				updateLockScale(poseStack);
-				// PoseStack.scale(getLocksScaleModifier(), getLocksScaleModifier(), getLocksScaleModifier());
-				Minecraft.getInstance().getItemRenderer().renderStatic(
-						lockStack, 
-						ItemDisplayContext.NONE,
-						combinedLight, 
-						OverlayTexture.NO_OVERLAY, 
-						poseStack, 
-						renderBuffer,
-						blockEntity.getLevel(),
-						OverlayTexture.NO_OVERLAY);
-				poseStack.popPose();
-			}
+	protected void submitLocks(TreasureChestRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
+		for (TreasureChestRenderState.Lock lock : state.locks) {
+			LockSlot slot = lock.slot();
+			poseStack.pushPose();
+			// NOTE when rotating the item to match the face of chest, must adjust the amount of offset to the x,z axes
+			// and not rotate() the item - rotate() just spins it in place, not around the axis of the block
+			poseStack.translate(slot.getXOffset(), slot.getYOffset(), slot.getZOffset());
+			updateLockRotation(poseStack, slot);
+			float scale = getLockScaleModifier();
+			poseStack.scale(scale, scale, scale);
+			lock.item().submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
 		}
 	}
 
 	/**
-	 * @return the texture
+	 * The model is defined centred on [0,0,0], so if it were drawn at the render origin, its centre would be at the
+	 * corner of the block, sunk halfway into the ground.
 	 */
-	public ResourceLocation getTexture() {
-		return texture;
+	public void updateTranslation(PoseStack poseStack) {
+		poseStack.translate(0.5, 1.5, 0.5);
+	}
+
+	public void updateScale(PoseStack poseStack) {
 	}
 
 	/**
-	 * @param texture the texture to set
+	 * Modifies the scale of the Lock item(s): 1 is full size, 0.5 half size.
 	 */
-	public void setTexture(ResourceLocation texture) {
-		this.texture = texture;
+	public float getLockScaleModifier() {
+		return 0.5F;
+	}
+
+	public void updateLockRotation(PoseStack poseStack, LockSlot slot) {
+		poseStack.mulPose(Axis.YP.rotationDegrees(slot.getRotation()));
 	}
 
 	/**
-	 * @return the model
+	 * Helper method since all my models face the opposite direction of vanilla models
 	 */
-	@Override
-	public ITreasureChestModel getModel() {
-		return model;
-	}
-
-	/**
-	 * @param model the model to set
-	 */
-	@Override
-	public void setModel(ITreasureChestModel model) {
-		this.model = model;
-	}
-	
-	public Material getMaterial() {
-		return material;
-	}
-
-	public void setMaterial(Material material) {
-		this.material = material;
+	private static int getHorizontalAngle(Direction facing) {
+		return switch (facing) {
+			case SOUTH -> 180;
+			case WEST -> 90;
+			case EAST -> -90;
+			default -> 0;
+		};
 	}
 }

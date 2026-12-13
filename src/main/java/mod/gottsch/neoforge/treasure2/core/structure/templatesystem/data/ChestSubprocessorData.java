@@ -18,7 +18,7 @@ package mod.gottsch.neoforge.treasure2.core.structure.templatesystem.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mod.gottsch.neoforge.treasure2.core.rarity.RarityWeight;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -28,31 +28,31 @@ import java.util.List;
 public class ChestSubprocessorData {
 
     // subprocessor type
-    private final ResourceLocation type;
+    private final Identifier type;
     // chest rarity
-    private final ResourceLocation rarity;
+    private final Identifier rarity;
     // probability that chest is a mimic
     private final Double mimicProbability;
     // optional list of rarity-weights for loot table rarities. mutually-exclusive with lootTables
     private final List<RarityWeight> lootTableRarities;
     // optional list of specific loot tables. mutually-exclusive with lootTableRarities
-    private final List<ResourceLocation> lootTables;
+    private final List<Identifier> lootTables;
     // optional list of lock rarities.
-    private final List<ResourceLocation> lockRarities;
+    private final List<Identifier> lockRarities;
 
     // a Codec to parse this data from a JSON file.
     public static final Codec<ChestSubprocessorData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("type").forGetter(ChestSubprocessorData::getType),
-            ResourceLocation.CODEC.fieldOf("rarity").forGetter(ChestSubprocessorData::getRarity),
+            Identifier.CODEC.fieldOf("type").forGetter(ChestSubprocessorData::getType),
+            Identifier.CODEC.fieldOf("rarity").forGetter(ChestSubprocessorData::getRarity),
             Codec.DOUBLE.optionalFieldOf("mimic", 0.0).forGetter(ChestSubprocessorData::getMimicProbability),
             RarityWeight.CODEC.listOf().optionalFieldOf("loot_table_rarities", List.of()).forGetter(ChestSubprocessorData::getLootTableRarities),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("loot_tables", List.of()).forGetter(ChestSubprocessorData::getLootTables),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("lock_rarities", List.of()).forGetter(ChestSubprocessorData::getLockRarities)
+            Identifier.CODEC.listOf().optionalFieldOf("loot_tables", List.of()).forGetter(ChestSubprocessorData::getLootTables),
+            Identifier.CODEC.listOf().optionalFieldOf("lock_rarities", List.of()).forGetter(ChestSubprocessorData::getLockRarities)
     ).apply(instance, ChestSubprocessorData::new));
 
-    public ChestSubprocessorData(ResourceLocation type, ResourceLocation rarity, Double mimic,
-                                 List<RarityWeight> lootTableRarities, List<ResourceLocation> lootTables,
-                                 List<ResourceLocation> lockRarities) {
+    public ChestSubprocessorData(Identifier type, Identifier rarity, Double mimic,
+                                 List<RarityWeight> lootTableRarities, List<Identifier> lootTables,
+                                 List<Identifier> lockRarities) {
         this.type = type;
         this.rarity = rarity;
         this.mimicProbability = mimic;
@@ -61,11 +61,11 @@ public class ChestSubprocessorData {
         this.lockRarities = lockRarities;
     }
 
-    public ResourceLocation getRarity() {
+    public Identifier getRarity() {
         return rarity;
     }
 
-    public ResourceLocation getType() {
+    public Identifier getType() {
         return type;
     }
 
@@ -77,11 +77,11 @@ public class ChestSubprocessorData {
         return lootTableRarities;
     }
 
-    public List<ResourceLocation> getLootTables() {
+    public List<Identifier> getLootTables() {
         return lootTables;
     }
 
-    public List<ResourceLocation> getLockRarities() {
+    public List<Identifier> getLockRarities() {
         return lockRarities;
     }
 }

@@ -16,7 +16,7 @@
 package mod.gottsch.neoforge.treasure2.core.world.feature;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
 
@@ -26,7 +26,7 @@ import java.util.Objects;
  *
  */
 public class FeatureType implements IFeatureType {
-	private final ResourceLocation ID;
+	private final Identifier ID;
 
 	private final String name;
 	private final int code;
@@ -34,11 +34,11 @@ public class FeatureType implements IFeatureType {
 	public FeatureType(String name, int code) {
 		this.name = name;
 		this.code = code;
-		ID = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, name);
+		ID = Identifier.fromNamespaceAndPath(Treasure.MODID, name);
 	}
 
 	@Override
-	public ResourceLocation getRegistryId() {
+	public Identifier getRegistryId() {
 		return ID;
 	}
 

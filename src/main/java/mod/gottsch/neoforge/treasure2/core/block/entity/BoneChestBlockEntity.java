@@ -15,12 +15,12 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.chest.ChestInventorySize;
 import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
@@ -59,8 +59,8 @@ public class BoneChestBlockEntity extends AbstractTreasureChestBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         try {
             tag.putBoolean("locked", isLocked());
         } catch (Exception e) {
@@ -69,12 +69,10 @@ public class BoneChestBlockEntity extends AbstractTreasureChestBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         try {
-            if (tag.contains("locked")) {
-                setLocked(tag.getBoolean("locked"));
-            }
+            setLocked(tag.getBooleanOr("locked", isLocked()));
         } catch (Exception e) {
             Treasure.LOGGER.error("error reading BoneChest properties from NBT:", e);
         }

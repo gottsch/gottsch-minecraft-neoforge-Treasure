@@ -15,25 +15,25 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.core.particles.ParticleLimit;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
-import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.Optional;
 
 /**
  * basically a copy of vanilla SuspendedParticle
  */
-public class BlackSporeParticle extends TextureSheetParticle {
+public class BlackSporeParticle extends SingleQuadParticle {
 
-   public BlackSporeParticle(ClientLevel level, SpriteSet spriteSet, double x, double y, double z) {
-        super(level, x, y - 0.125D, z);
+   public BlackSporeParticle(ClientLevel level, TextureAtlasSprite sprite, double x, double y, double z) {
+        super(level, x, y - 0.125D, z, sprite);
         this.setSize(0.01F, 0.01F);
-        this.pickSprite(spriteSet);
         this.quadSize *= this.random.nextFloat() * 0.6F + 0.2F;
         this.lifetime = (int)(16.0D / (Math.random() * 0.8D + 0.2D));
         this.hasPhysics = false;
@@ -41,10 +41,9 @@ public class BlackSporeParticle extends TextureSheetParticle {
         this.gravity = 0.0F;
     }
 
-    public BlackSporeParticle(ClientLevel level, SpriteSet spriteSet, double x, double y, double z, double xd, double yd, double zd) {
-        super(level, x, y - 0.125D, z, xd, yd, zd);
+    public BlackSporeParticle(ClientLevel level, TextureAtlasSprite sprite, double x, double y, double z, double xd, double yd, double zd) {
+        super(level, x, y - 0.125D, z, xd, yd, zd, sprite);
         this.setSize(0.01F, 0.01F);
-        this.pickSprite(spriteSet);
         this.quadSize *= this.random.nextFloat() * 0.6F + 0.6F;
         this.lifetime = (int)(16.0D / (Math.random() * 0.8D + 0.2D));
         this.hasPhysics = false;
@@ -53,11 +52,10 @@ public class BlackSporeParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
@@ -65,13 +63,13 @@ public class BlackSporeParticle extends TextureSheetParticle {
             this.sprite = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-            BlackSporeParticle particle = new BlackSporeParticle(level, this.sprite, x, y, z, 0.0D, (double)-0.8F, 0.0D) {
-                public Optional<ParticleGroup> getParticleGroup() {
-                    return Optional.of(ParticleGroup.SPORE_BLOSSOM);
+        public Particle createParticle(SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, RandomSource random) {
+            BlackSporeParticle particle = new BlackSporeParticle(level, this.sprite.get(random), x, y, z, 0.0D, (double)-0.8F, 0.0D) {
+                public Optional<ParticleLimit> getParticleLimit() {
+                    return Optional.of(ParticleLimit.SPORE_BLOSSOM);
                 }
             };
-            particle.lifetime = Mth.randomBetweenInclusive(level.random, 500, 1000);
+            particle.lifetime = Mth.randomBetweenInclusive(random, 500, 1000);
             particle.gravity = 0.01F;
             particle.setColor(0F, 0F, 0F);
             return particle;

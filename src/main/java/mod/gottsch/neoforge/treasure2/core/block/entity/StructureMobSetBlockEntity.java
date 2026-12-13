@@ -15,12 +15,12 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.util.ModUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +38,7 @@ public class StructureMobSetBlockEntity extends BlockEntity {
     public static final String MOBSETS = "mobSets";
     public static final String PROXIMITY = "proximity";
 
-    private ResourceLocation mobSet;
+    private Identifier mobSet;
     private int proximity;
 
     public StructureMobSetBlockEntity(BlockPos pos, BlockState state) {
@@ -50,33 +50,29 @@ public class StructureMobSetBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         try {
-            if (tag.contains(MOBSET)) {
-                this.mobSet = ModUtil.asLocation(tag.getString(MOBSET));
-            }
-            if (tag.contains(PROXIMITY)) {
-                this.proximity = tag.getInt(PROXIMITY);
-            }
+            tag.getString(MOBSET).ifPresent(name -> this.mobSet = ModUtil.asLocation(name));
+            this.proximity = tag.getIntOr(PROXIMITY, this.proximity);
         } catch (Exception e) {
             Treasure.LOGGER.error("error reading StructureMobSetBlockEntity properties from tag:", e);
         }
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         Optional.ofNullable(getMobSet())
                 .ifPresent(mobSet -> tag.putString(MOBSET, mobSet.toString()));
         tag.putInt(PROXIMITY, this.proximity);
     }
 
-    public ResourceLocation getMobSet() {
+    public Identifier getMobSet() {
         return mobSet;
     }
 
-    public void setMobSet(ResourceLocation mobSet) {
+    public void setMobSet(Identifier mobSet) {
         this.mobSet = mobSet;
     }
 

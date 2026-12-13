@@ -15,9 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.core.entity.monster;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -38,9 +39,9 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -91,7 +92,7 @@ public class WitherwoodGolem extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt(HOME_POS_KEY + "X", this.getHomePos().getX());
         compound.putInt(HOME_POS_KEY + "Y", this.getHomePos().getY());
@@ -99,10 +100,10 @@ public class WitherwoodGolem extends Monster {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        int i = compound.getInt(HOME_POS_KEY + "X");
-        int j = compound.getInt(HOME_POS_KEY + "Y");
-        int k = compound.getInt(HOME_POS_KEY + "Z");
+    public void readAdditionalSaveData(ValueInput compound) {
+        int i = compound.getIntOr(HOME_POS_KEY + "X", 0);
+        int j = compound.getIntOr(HOME_POS_KEY + "Y", 0);
+        int k = compound.getIntOr(HOME_POS_KEY + "Z", 0);
         this.setHomePos(new BlockPos(i, j, k));
         super.readAdditionalSaveData(compound);
     }
@@ -121,12 +122,12 @@ public class WitherwoodGolem extends Monster {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        this.level().broadcastEntityEvent(this, (byte) 4);
+    public boolean doHurtTarget(ServerLevel level, Entity entity) {
+        level.broadcastEntityEvent(this, (byte) 4);
         float attackDamage = this.getAttackDamage();
         float calculatedAttackDamage = (int) attackDamage > 0 ? attackDamage / 2.0F + (float) this.random.nextInt((int) attackDamage) : attackDamage;
         DamageSource damageSource = this.damageSources().mobAttack(this);
-        boolean isTargetEntityHurt = entity.hurt(damageSource, calculatedAttackDamage);
+        boolean isTargetEntityHurt = entity.hurtServer(level, damageSource, calculatedAttackDamage);
         if (isTargetEntityHurt) {
             double targetEntityKnockbackResistence;
             if (entity instanceof LivingEntity livingentity) {
@@ -138,9 +139,7 @@ public class WitherwoodGolem extends Monster {
             entity.setDeltaMovement(entity.getDeltaMovement().add(0.0D, (double) 0.4F * d1, 0.0D));
             // apply post-attack enchantment effects (e.g. the target's Thorns) — the 1.21 replacement
             // for Forge's LivingEntity#doEnchantDamageEffects; mirrors vanilla Mob#doHurtTarget
-            if (this.level() instanceof ServerLevel serverLevel) {
-                EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
-            }
+            EnchantmentHelper.doPostAttackEffects(level, entity, damageSource);
         }
         this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
         return isTargetEntityHurt;
@@ -155,7 +154,7 @@ public class WitherwoodGolem extends Monster {
         }
     }
 
-    public boolean hasHome() {
+    public boolean hasHomePos() {
         return getHomePos() != null && !getHomePos().equals(BlockPos.ZERO);
     }
 

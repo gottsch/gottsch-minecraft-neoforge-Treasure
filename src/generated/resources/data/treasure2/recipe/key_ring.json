@@ -3,19 +3,11 @@
   "category": "equipment",
   "key": {
     "k": [
-      {
-        "item": "treasure2:wood_key"
-      },
-      {
-        "item": "treasure2:stone_key"
-      },
-      {
-        "item": "treasure2:iron_key"
-      }
+      "treasure2:wood_key",
+      "treasure2:stone_key",
+      "treasure2:iron_key"
     ],
-    "x": {
-      "item": "minecraft:iron_ingot"
-    }
+    "x": "minecraft:iron_ingot"
   },
   "pattern": [
     "kx ",
@@ -23,7 +15,6 @@
     " x "
   ],
   "result": {
-    "count": 1,
     "id": "treasure2:key_ring"
   }
 }

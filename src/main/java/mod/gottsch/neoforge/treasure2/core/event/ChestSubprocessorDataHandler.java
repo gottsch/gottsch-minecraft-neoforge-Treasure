@@ -15,10 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.event;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.FileToIdConverter;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
@@ -27,13 +24,13 @@ import mod.gottsch.neoforge.treasure2.core.structure.templatesystem.data.ChestSu
 import mod.gottsch.neoforge.treasure2.core.util.ModUtil;
 import mod.gottsch.neoforge.treasure2.core.world.feature.IFeatureType;
 import mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -43,51 +40,44 @@ import java.util.Map;
  * Handles loading custom chest subprocessor data from data packs.
  * @author by Mark Gottschling on 8/28/2025
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
-public class ChestSubprocessorDataHandler extends SimpleJsonResourceReloadListener {
-
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+@EventBusSubscriber(modid = Treasure.MODID)
+public class ChestSubprocessorDataHandler extends SimpleJsonResourceReloadListener<ChestSubprocessorData> {
 
     private static final String DATA_DIRECTORY = "subprocessors/chest";
 
     public ChestSubprocessorDataHandler() {
-        super(GSON, DATA_DIRECTORY);
+        super(ChestSubprocessorData.CODEC, FileToIdConverter.json(DATA_DIRECTORY));
     }
 
     @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(new ChestSubprocessorDataHandler());
+    public static void onAddReloadListener(AddServerReloadListenersEvent event) {
+        event.addListener(Identifier.fromNamespaceAndPath(Treasure.MODID, DATA_DIRECTORY), new ChestSubprocessorDataHandler());
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> jsonElementMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, ChestSubprocessorData> dataMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Treasure.LOGGER.info("loading chest subprocessors from data packs...");
 
         ChestSubprocessorDataRegistry.clear();
 
-        jsonElementMap.forEach((location, jsonElement) ->
-                ChestSubprocessorData.CODEC
-                        .parse(JsonOps.INSTANCE, jsonElement)
-                        .resultOrPartial(err -> Treasure.LOGGER.error("failed to parse chest subprocessor JSON for {}: {}", location, err))
-                        .ifPresent(data -> {
-                            // extract the top-level path key [aquatic|terranean] and map it to a feature type
-                            Path path = Paths.get(location.getPath());
-                            String parent = path.getName(0).toString().trim().toLowerCase();
+        dataMap.forEach((location, data) -> {
+            // extract the top-level path key [aquatic|terranean] and map it to a feature type
+            Path path = Paths.get(location.getPath());
+            String parent = path.getName(0).toString().trim().toLowerCase();
 
-                            IFeatureType type = TreasureFeatureTypes.getFeatureTypeByName(ModUtil.asLocation(parent))
-                                    .orElseGet(() -> {
-                                        Treasure.LOGGER.warn("unable to locate feature type {}, using unknown.", parent);
-                                        return TreasureFeatureTypes.UNKNOWN.get();
-                                    });
+            IFeatureType type = TreasureFeatureTypes.getFeatureTypeByName(ModUtil.asLocation(parent))
+                    .orElseGet(() -> {
+                        Treasure.LOGGER.warn("unable to locate feature type {}, using unknown.", parent);
+                        return TreasureFeatureTypes.UNKNOWN.get();
+                    });
 
-                            IRarity rarity = TreasureRarities.getRarityByName(data.getRarity()).orElseGet(() -> {
-                                Treasure.LOGGER.warn("unable to locate rarity {}, using default common.", data.getRarity());
-                                return TreasureRarities.COMMON.get();
-                            });
+            IRarity rarity = TreasureRarities.getRarityByName(data.getRarity()).orElseGet(() -> {
+                Treasure.LOGGER.warn("unable to locate rarity {}, using default common.", data.getRarity());
+                return TreasureRarities.COMMON.get();
+            });
 
-                            ChestSubprocessorDataRegistry.register(type, rarity, data);
-                        })
-        );
-        Treasure.LOGGER.info("loaded {} chest subprocessors.", jsonElementMap.size());
+            ChestSubprocessorDataRegistry.register(type, rarity, data);
+        });
+        Treasure.LOGGER.info("loaded {} chest subprocessors.", dataMap.size());
     }
 }

@@ -18,9 +18,9 @@ package mod.gottsch.neoforge.treasure2.client.screen;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.config.Config;
 import mod.gottsch.neoforge.treasure2.core.inventory.StandardChestContainerMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.awt.*;
@@ -32,7 +32,7 @@ import java.awt.*;
  */
 public class StandardChestScreen extends AbstractChestScreen<StandardChestContainerMenu> {
 	// the resource locations for the background images of the GUI
-	private static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/wood_chest.png");
+	private static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/wood_chest.png");
 	private static final Color CHEST_LIGHT_BROWN = new Color(188, 168, 142);//161, 142, 116);
 	private static final Color CHEST_DARK_BROWN = new Color(38, 30, 14);
 
@@ -43,11 +43,9 @@ public class StandardChestScreen extends AbstractChestScreen<StandardChestContai
 	 * @param name
 	 */
 	public StandardChestScreen(StandardChestContainerMenu containerMenu, Inventory inventory, Component name) {
-		super(containerMenu, inventory, name);
+		super(containerMenu, inventory, name, DEFAULT_IMAGE_WIDTH, Config.CLIENT.gui.enableCustomChestInventoryGui.get() ? 176 : DEFAULT_CHEST_HEIGHT);
 		
 		if (Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
-			this.imageWidth = 176;
-			this.imageHeight = 176;
 			this.titleLabelY =+8;
 			this.inventoryLabelY = this.imageHeight - 102;
 			setBgTexture(BG_TEXTURE);
@@ -55,13 +53,13 @@ public class StandardChestScreen extends AbstractChestScreen<StandardChestContai
 	}
 	
     @Override
-    protected void renderLabels(GuiGraphics matrixStack, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
     	if (Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
-    		renderCustomLabels(matrixStack, mouseX, mouseY);
+    		extractCustomLabels(guiGraphics, mouseX, mouseY);
     	}
     	else {
     		// vanilla
-    		super.renderLabels(matrixStack, mouseX, mouseY);
+    		super.extractLabels(guiGraphics, mouseX, mouseY);
     	}
     }
     

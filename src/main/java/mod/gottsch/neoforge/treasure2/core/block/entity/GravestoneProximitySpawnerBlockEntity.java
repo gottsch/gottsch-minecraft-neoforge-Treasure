@@ -15,6 +15,9 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neo.gottschcore.block.entity.ProximitySpawnerBlockEntity;
 import mod.gottsch.neo.gottschcore.random.RandomHelper;
 import mod.gottsch.neo.gottschcore.size.DoubleRange;
@@ -31,7 +34,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -55,7 +58,7 @@ public class GravestoneProximitySpawnerBlockEntity extends ProximitySpawnerBlock
 	public GravestoneProximitySpawnerBlockEntity(BlockPos pos, BlockState state) {
 		super(TreasureBlockEntities.GRAVESTONE_PROXIMITY_SPAWNER_ENTITY_TYPE.get(), pos, state);
 		setProximity(10D);
-		setMobName(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "bound_soul"));
+		setMobName(Identifier.fromNamespaceAndPath(Treasure.MODID, "bound_soul"));
 		setMobNum(new DoubleRange(1, 1));
 		setHasEntity(true);
 	}
@@ -108,11 +111,11 @@ public class GravestoneProximitySpawnerBlockEntity extends ProximitySpawnerBlock
 
 		for (int i = 0; i < mobCount; i++) {
 			// create the mob entity
-			BoundSoul mob = (BoundSoul) TreasureEntities.BOUND_SOUL_ENTITY_TYPE.get().create(level);
+			BoundSoul mob = (BoundSoul) TreasureEntities.BOUND_SOUL_ENTITY_TYPE.get().create(level, EntitySpawnReason.SPAWNER);
 
 			if (mob != null) {
 				// set specific properties of the mob entity
-				mob.restrictTo(blockCoords.toPos(), 16);
+				mob.setHomeTo(blockCoords.toPos(), 16);
 				Treasure.LOGGER.debug("attempted location for bound soul spawn -> {}", blockCoords.toShortString());
 				ModUtil.SpawnEntityHelper.spawn((ServerLevel) world, random, TreasureEntities.BOUND_SOUL_ENTITY_TYPE.get(), mob, blockCoords);
 			}
@@ -139,12 +142,10 @@ public class GravestoneProximitySpawnerBlockEntity extends ProximitySpawnerBlock
 	 *
 	 */
 	@Override
-	public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
+	public void loadAdditional(ValueInput tag) {
+		super.loadAdditional(tag);
 		try {
-			if (tag.contains("hasEntity")) {
-				this.hasEntity = tag.getBoolean("hasEntity");
-			}
+			this.hasEntity = tag.getBooleanOr("hasEntity", this.hasEntity);
 		} catch (Exception e) {
 			Treasure.LOGGER.error("error reading GravestoneProximityBlockEntity properties from tag:", e);
 		}
@@ -154,8 +155,8 @@ public class GravestoneProximitySpawnerBlockEntity extends ProximitySpawnerBlock
 	 *
 	 */
 	@Override
-	public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
+	public void saveAdditional(ValueOutput tag) {
+		super.saveAdditional(tag);
 		tag.putBoolean("hasEntity", hasEntity());
 	}
 

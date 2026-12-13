@@ -18,7 +18,6 @@ package mod.gottsch.neoforge.treasure2.core.structure.grove;
 import mod.gottsch.neoforge.treasure2.core.structure.TreasureStructures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -63,15 +62,15 @@ public class WitherTreePiece extends StructurePiece implements PieceBeardifierMo
 
 	public WitherTreePiece(CompoundTag tag) {
 		super(TreasureStructures.WITHER_TREE_PIECE.get(), tag);
-		this.origin = NbtUtils.readBlockPos(tag, ORIGIN).orElseThrow();
-		this.seed = tag.getLong(SEED);
-		this.archetype = WitherTreeArchetype.byName(tag.getString(ARCHETYPE));
-		this.scale = tag.getFloat(SCALE);
+		this.origin = tag.read(ORIGIN, BlockPos.CODEC).orElseThrow();
+		this.seed = tag.getLongOr(SEED, 0L);
+		this.archetype = WitherTreeArchetype.byName(tag.getStringOr(ARCHETYPE, ""));
+		this.scale = tag.getFloatOr(SCALE, 0F);
 	}
 
 	@Override
 	protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-		tag.put(ORIGIN, NbtUtils.writeBlockPos(origin));
+		tag.store(ORIGIN, BlockPos.CODEC, origin);
 		tag.putLong(SEED, seed);
 		tag.putString(ARCHETYPE, archetype.name());
 		tag.putFloat(SCALE, scale);

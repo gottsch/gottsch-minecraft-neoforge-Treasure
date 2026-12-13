@@ -15,11 +15,11 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import mod.gottsch.neoforge.treasure2.Treasure;
+import net.minecraft.util.Mth;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
+import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.entity.CrateChestBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -29,7 +29,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 
 /**
@@ -38,8 +38,8 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class CrateChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "crate_chest"), "main");
-	public static final ModelLayerLocation MOLDY_LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "moldy_crate_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "crate_chest"), "main");
+	public static final ModelLayerLocation MOLDY_LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "moldy_crate_chest"), "main");
 		
 	private final ModelPart lid;
 	private final ModelPart main;
@@ -87,28 +87,19 @@ public class CrateChestModel extends AbstractTreasureChestModel {
 	}
 	
 	@Override
-	public void updateModelLidRotation(AbstractTreasureChestBlockEntity tileEntity, float partialTicks) {
-    	CrateChestBlockEntity cte = (CrateChestBlockEntity) tileEntity;
-        float latchRotation = cte.prevLatchAngle + (cte.latchAngle - cte.prevLatchAngle) * partialTicks;
-        latchRotation = 1.0F - latchRotation;
-        latchRotation = 1.0F - latchRotation * latchRotation * latchRotation;
-        getLatch1().xRot = -(latchRotation * (float)Math.PI / getAngleModifier());        	
-        
-        float lidRotation = cte.prevLidAngle + (cte.lidAngle - cte.prevLidAngle) * partialTicks;
-        lidRotation = 1.0F - lidRotation;
-        lidRotation = 1.0F - lidRotation * lidRotation * lidRotation;
-        getLid().yRot = -(lidRotation * (float)Math.PI / getAngleModifier());
+	public void extractAngles(AbstractTreasureChestBlockEntity blockEntity, TreasureChestRenderState state, float partialTicks) {
+		super.extractAngles(blockEntity, state, partialTicks);
+		CrateChestBlockEntity be = (CrateChestBlockEntity) blockEntity;
+		state.extraAngle = Mth.lerp(partialTicks, be.prevLatchAngle, be.latchAngle);
+	}
+
+	@Override
+	public void setupAnim(TreasureChestRenderState state) {
+		resetPose();
+		getLatch1().xRot = -turn(state.extraAngle);
+		getLid().yRot = -turn(state.lidAngle);
 	}
 	
-	/**
-	 * 
-	 */
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		main.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-
-	}
 	
 	/**
 	 * @return the lid

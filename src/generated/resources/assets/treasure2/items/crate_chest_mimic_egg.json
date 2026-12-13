@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "treasure2:item/crate_chest_mimic_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 7232608
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 4408131
+      }
+    ]
+  }
+}

@@ -15,16 +15,13 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
-import mod.gottsch.neoforge.treasure2.core.lock.LockState;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 
@@ -32,7 +29,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class StandardChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "standard_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "standard_chest"), "main");
 	private final ModelPart base;
 	private final ModelPart lid;
 	private final ModelPart latch2;
@@ -48,9 +45,6 @@ public class StandardChestModel extends AbstractTreasureChestModel {
 		this.lid = root.getChild("lid");
 		this.latch2 = lid.getChild("latch2");
 		this.latch3 = lid.getChild("latch3");
-		
-		latch2.visible = false;
-		latch3.visible = false;
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -72,34 +66,17 @@ public class StandardChestModel extends AbstractTreasureChestModel {
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 	
-	/**
-	 * 
-	 */
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		latch2.visible = false;
-		latch3.visible = false;
-		
-		for (LockState state : blockEntity.getLockStates()) {
-			if (state.getLock().isPresent()) {
-				switch(state.getSlot().getIndex()) {
-					case 1:
-						latch3.visible = true;
-						break;
-					case 2:	
-						latch2.visible = true;
-						break;
-				}
-			}
-		}		
-		base.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 
 	@Override
 	public ModelPart getLid() {
 		return lid;
 	}
 
-
+	/** the side latches only show with a lock on them */
+	@Override
+	public void setupAnim(TreasureChestRenderState state) {
+		super.setupAnim(state);
+		latch3.visible = state.hasLock(1);
+		latch2.visible = state.hasLock(2);
+	}
 }

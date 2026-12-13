@@ -29,7 +29,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -65,7 +65,7 @@ import java.util.Optional;
  */
 public class WitherGroveStructure extends ModJigsawStructure {
 	/** never in any biome source; only ever painted onto a grove */
-	public static final ResourceKey<Biome> GROVE_BIOME = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "wither_grove"));
+	public static final ResourceKey<Biome> GROVE_BIOME = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Treasure.MODID, "wither_grove"));
 	/** how far the painted biome reaches past the furthest trees */
 	private static final int PAINT_MARGIN = 3;
 	/** how far below the ground the biome is painted; the pit room, deeper under the main tree, is left alone */
@@ -108,7 +108,7 @@ public class WitherGroveStructure extends ModJigsawStructure {
 	public static final MapCodec<WitherGroveStructure> CODEC = RecordCodecBuilder.<WitherGroveStructure>mapCodec((instance) -> {
 		return instance.group(settingsCodec(instance), StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((structure) -> {
 			return structure.startPool;
-		}), ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter((structure) -> {
+		}), Identifier.CODEC.optionalFieldOf("start_jigsaw_name").forGetter((structure) -> {
 			return structure.startJigsawName;
 		}), Codec.intRange(0, 7).fieldOf("size").forGetter((structure) -> {
 			return structure.maxDepth;
@@ -136,7 +136,7 @@ public class WitherGroveStructure extends ModJigsawStructure {
 		return verifyRange(structure).map(s -> structure);
 	}
 
-	public WitherGroveStructure(StructureSettings structureSettings, Holder<StructureTemplatePool> startPool, Optional<ResourceLocation> startJigsawName,
+	public WitherGroveStructure(StructureSettings structureSettings, Holder<StructureTemplatePool> startPool, Optional<Identifier> startJigsawName,
 			int maxDepth, HeightProvider startHeight, boolean useExpansionHack, Optional<Heightmap.Types> projectStartToHeightmap,
 			int maxDistanceFromCenter, IFeatureType featureType, Double probability, GroveSettings grove) {
 		super(structureSettings, startPool, startJigsawName, maxDepth, startHeight, useExpansionHack, projectStartToHeightmap,
@@ -212,8 +212,8 @@ public class WitherGroveStructure extends ModJigsawStructure {
 	 * Frequency reduction is ignored; vanilla villages have none.
 	 */
 	private boolean isNearVillage(GenerationContext context, ChunkPos chunk) {
-		Optional<Holder.Reference<StructureSet>> villages = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET)
-				.getHolder(BuiltinStructureSets.VILLAGES);
+		Optional<Holder.Reference<StructureSet>> villages = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+				.get(BuiltinStructureSets.VILLAGES);
 		if (villages.isEmpty() || !(villages.get().value().placement() instanceof RandomSpreadStructurePlacement placement)) {
 			return false;
 		}
@@ -221,8 +221,8 @@ public class WitherGroveStructure extends ModJigsawStructure {
 		int centreZ = chunk.getMiddleBlockZ();
 		int reach = grove.radius() + PAINT_MARGIN + VILLAGE_REACH;
 		int spacing = placement.spacing();
-		int regionX = Math.floorDiv(chunk.x, spacing);
-		int regionZ = Math.floorDiv(chunk.z, spacing);
+		int regionX = Math.floorDiv(chunk.x(), spacing);
+		int regionZ = Math.floorDiv(chunk.z(), spacing);
 		for (int rx = regionX - 1; rx <= regionX + 1; rx++) {
 			for (int rz = regionZ - 1; rz <= regionZ + 1; rz++) {
 				ChunkPos candidate = placement.getPotentialStructureChunk(context.seed(), rx * spacing, rz * spacing);
@@ -416,7 +416,7 @@ public class WitherGroveStructure extends ModJigsawStructure {
 		if (piecesContainer.pieces().isEmpty()) {
 			return;
 		}
-		Optional<Holder.Reference<Biome>> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolder(GROVE_BIOME);
+		Optional<Holder.Reference<Biome>> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).get(GROVE_BIOME);
 		if (biome.isEmpty()) {
 			return;
 		}
@@ -435,7 +435,7 @@ public class WitherGroveStructure extends ModJigsawStructure {
 			return;
 		}
 
-		ChunkAccess chunk = level.getChunk(chunkPos.x, chunkPos.z);
+		ChunkAccess chunk = level.getChunk(chunkPos.x(), chunkPos.z());
 		// each 4x4 biome column is painted from PAINT_DEPTH below its own lowest surface, so ground on a
 		// slope well below the main tree is still covered; never shallower than below the main tree
 		int[][] paintFrom = new int[4][4];

@@ -32,7 +32,7 @@ import java.util.Optional;
 /**
  * @author Mark Gottschling on Jun 5, 2023
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = Treasure.MODID)
 public class ItemEventHandler {
 
     @SubscribeEvent

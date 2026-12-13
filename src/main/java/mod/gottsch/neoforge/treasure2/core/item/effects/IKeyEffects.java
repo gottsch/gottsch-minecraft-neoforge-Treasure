@@ -59,7 +59,7 @@ public interface IKeyEffects {
 		double lookY = player.position().y + player.getEyeHeight() - 0.5;
 		double lookZ = player.position().z + (vec.z * 2);
 		((ServerLevel) worldIn).sendParticles(ParticleTypes.SMOKE, lookX, lookY, lookZ, 20, 0.0D, 0.0D, 0.0D, 0.5D);
-		worldIn.playSound(null, chestPos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.3F, 0.8F);
+		worldIn.playSound(null, chestPos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, 0.3F, 0.8F);
 	}
 
 	default public void doKeyNotFitEffects(Level worldIn, Player player, BlockPos chestPos) {
@@ -73,7 +73,7 @@ public interface IKeyEffects {
 				}
 			}
 		}
-		worldIn.playSound(null, chestPos, SoundEvents.SHIELD_BREAK, SoundSource.BLOCKS, 0.3F, 2.0F);
+		worldIn.playSound(null, chestPos, SoundEvents.SHIELD_BREAK.value(), SoundSource.BLOCKS, 0.3F, 2.0F);
 	}
 
 	default public void doKeyUnableToUnlockEffects(Level worldIn, Player player, BlockPos chestPos) {

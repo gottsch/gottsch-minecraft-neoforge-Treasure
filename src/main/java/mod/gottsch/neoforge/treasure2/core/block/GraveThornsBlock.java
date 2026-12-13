@@ -15,6 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -23,7 +25,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -36,11 +38,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * @author Mark Gottschling on 10/18/2026
  */
-public class GraveThornsBlock extends BushBlock implements ITreasureBlock {
+public class GraveThornsBlock extends VegetationBlock implements ITreasureBlock {
 	public static final MapCodec<GraveThornsBlock> CODEC = simpleCodec(GraveThornsBlock::new);
 
 	@Override
-	protected MapCodec<? extends BushBlock> codec() {
+	protected MapCodec<? extends VegetationBlock> codec() {
 		return CODEC;
 	}
 
@@ -56,16 +58,18 @@ public class GraveThornsBlock extends BushBlock implements ITreasureBlock {
 	}
 
 	@Override
-	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
 		if (!(entity instanceof LivingEntity) || entity instanceof Monster) {
 			return;
 		}
 		entity.makeStuckInBlock(state, new Vec3(0.8F, 0.75D, 0.8F));
-		if (!level.isClientSide && (entity.xOld != entity.getX() || entity.zOld != entity.getZ())) {
-			double dx = Math.abs(entity.getX() - entity.xOld);
-			double dz = Math.abs(entity.getZ() - entity.zOld);
+		if (level instanceof ServerLevel serverLevel) {
+			// a player moves on their own client, so the server only knows how they moved from that
+			Vec3 movement = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
+			double dx = Math.abs(movement.x);
+			double dz = Math.abs(movement.z);
 			if (dx >= 0.003F || dz >= 0.003F) {
-				entity.hurt(level.damageSources().sweetBerryBush(), 1.0F);
+				entity.hurtServer(serverLevel, level.damageSources().sweetBerryBush(), 1.0F);
 			}
 		}
 	}

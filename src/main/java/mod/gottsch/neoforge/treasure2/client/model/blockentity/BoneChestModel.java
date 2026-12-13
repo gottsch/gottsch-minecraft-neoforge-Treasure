@@ -15,16 +15,16 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import mod.gottsch.neoforge.treasure2.Treasure;
+import net.minecraft.util.Mth;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
+import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.entity.BoneChestBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  *
@@ -32,7 +32,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class BoneChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "bone_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "bone_chest"), "main");
 
 	private final ModelPart chest;
 	private final ModelPart lid;
@@ -169,30 +169,21 @@ public class BoneChestModel extends AbstractTreasureChestModel {
 		return this.lock;
 	}
 
+
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		chest.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+	public void extractAngles(AbstractTreasureChestBlockEntity blockEntity, TreasureChestRenderState state, float partialTicks) {
+		super.extractAngles(blockEntity, state, partialTicks);
+		BoneChestBlockEntity be = (BoneChestBlockEntity) blockEntity;
+		state.extraAngle = Mth.lerp(partialTicks, be.prevLockAngle, be.lockAngle);
+		state.skullPosition = Mth.lerp(partialTicks, be.prevSkullYPosition, be.skullYPosition);
 	}
 
 	@Override
-	public void  updateModelLidRotation(AbstractTreasureChestBlockEntity blockEntity, float partialTicks) {
-		BoneChestBlockEntity be = (BoneChestBlockEntity) blockEntity;
+	public void setupAnim(TreasureChestRenderState state) {
+		super.setupAnim(state);
 		final float MAX_DIST = 1.0F;
-		// don't recalculate skull position if lid is open ie. the values shouldn't change so don't waste ticks
-		if (be.isLidClosed) {
-			float amount = be.prevSkullYPosition + (be.skullYPosition - be.prevSkullYPosition) * partialTicks;
-			getJaw().y = -(amount * MAX_DIST);
-			getSkull().y = (amount * MAX_DIST);
-		}
-
-		float lockRotation = be.prevLockAngle + (be.lockAngle - be.prevLockAngle) * partialTicks;
-		lockRotation = 1.0F - lockRotation;
-		lockRotation = 1.0F - lockRotation * lockRotation * lockRotation;
-		getLock().zRot = -(lockRotation * (float)Math.PI / getAngleModifier());
-
-		float lidRotation = be.prevLidAngle + (be.lidAngle - be.prevLidAngle) * partialTicks;
-		lidRotation = 1.0F - lidRotation;
-		lidRotation = 1.0F - lidRotation * lidRotation * lidRotation;
-		getLid().xRot = -(lidRotation * (float)Math.PI / getAngleModifier());
+		getJaw().y = -(state.skullPosition * MAX_DIST);
+		getSkull().y = (state.skullPosition * MAX_DIST);
+		getLock().zRot = -turn(state.extraAngle);
 	}
 }

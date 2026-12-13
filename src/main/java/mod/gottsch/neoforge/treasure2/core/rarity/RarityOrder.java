@@ -17,17 +17,17 @@ package mod.gottsch.neoforge.treasure2.core.rarity;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Comparator;
 
 /**
  * @author by Mark Gottschling on 9/4/2025
  */
-public record RarityOrder(ResourceLocation rarity, int order) {
+public record RarityOrder(Identifier rarity, int order) {
     // a Codec to parse this data from a JSON file.
     public static final Codec<RarityOrder> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("rarity").forGetter(RarityOrder::rarity),
+            Identifier.CODEC.fieldOf("rarity").forGetter(RarityOrder::rarity),
             Codec.INT.optionalFieldOf("order", 1).forGetter(RarityOrder::order)
     ).apply(instance, RarityOrder::new));
 

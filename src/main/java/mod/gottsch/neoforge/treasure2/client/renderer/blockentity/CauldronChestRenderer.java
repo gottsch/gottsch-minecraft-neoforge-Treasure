@@ -19,27 +19,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.CauldronChestModel;
-import mod.gottsch.neoforge.treasure2.core.lock.LockState;
+import mod.gottsch.neoforge.treasure2.core.lock.LockSlot;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
 public class CauldronChestRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation CAULDRON_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/cauldron_chest");
+	public static final Identifier CAULDRON_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/cauldron_chest");
 
 	public CauldronChestRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new CauldronChestModel(context.bakeLayer(CauldronChestModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, CAULDRON_CHEST_RENDERER_ATLAS_TEXTURE));
+		super(context, new CauldronChestModel(context.bakeLayer(CauldronChestModel.LAYER_LOCATION)), CAULDRON_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 
 	@Override
-	public void updateLockRotation(PoseStack matrixStack, LockState lockState) {
+	public void updateLockRotation(PoseStack matrixStack, LockSlot slot) {
 		matrixStack.mulPose(Axis.XP.rotationDegrees(90));
-		matrixStack.mulPose(Axis.ZP.rotationDegrees(lockState.getSlot().getRotation()));
+		matrixStack.mulPose(Axis.ZP.rotationDegrees(slot.getRotation()));
 	}
 
 	@Override

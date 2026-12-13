@@ -15,14 +15,13 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import mod.gottsch.neo.gottschcore.spatial.ICoords;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  *
@@ -31,8 +30,8 @@ import net.neoforged.api.distmarker.OnlyIn;
  */
 public class PoisonMistParticle extends AbstractCollidingMistParticle {
 
-	public PoisonMistParticle(ClientLevel world, double x, double y, double z, ICoords coords) {
-		super(world, x, y, z, coords);
+	public PoisonMistParticle(ClientLevel world, double x, double y, double z, ICoords coords, TextureAtlasSprite sprite) {
+		super(world, x, y, z, coords, sprite);
 		init();
 	}
 
@@ -41,7 +40,6 @@ public class PoisonMistParticle extends AbstractCollidingMistParticle {
 		return 0.4F;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static class Provider implements ParticleProvider<CollidingParticleType> {
 		private final SpriteSet spriteSet;
 
@@ -50,9 +48,8 @@ public class PoisonMistParticle extends AbstractCollidingMistParticle {
 		}
 
 		@Override
-		public Particle createParticle(CollidingParticleType data, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-			PoisonMistParticle particle = new PoisonMistParticle(world, x, y, z, data.getSourceCoords());
-			particle.pickSprite(spriteSet);
+		public Particle createParticle(CollidingParticleType data, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+			PoisonMistParticle particle = new PoisonMistParticle(world, x, y, z, data.getSourceCoords(), spriteSet.get(random));
 			return particle;
 		}
 	}

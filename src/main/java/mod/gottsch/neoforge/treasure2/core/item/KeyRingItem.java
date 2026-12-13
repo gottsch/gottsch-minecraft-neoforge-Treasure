@@ -15,6 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import mod.gottsch.neoforge.treasure2.core.inventory.TreasureInventory;
+import mod.gottsch.neoforge.treasure2.core.inventory.ItemInventory;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.gottschcore.util.ModUtil;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.Treasure;
@@ -33,7 +37,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -46,10 +49,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ComponentItemHandler;
-import net.neoforged.neoforge.items.IItemHandler;
 
-import java.util.List;
 
 /**
  * @author Mark Gottschling on Mar 9, 2018
@@ -71,9 +71,9 @@ public class KeyRingItem extends Item implements MenuProvider {
 	 *
 	 */
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-		super.appendHoverText(stack, context, tooltip, flagIn);
-		tooltip.add(Component.translatable(LangUtil.tooltip("key_lock.key_ring")).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+		super.appendHoverText(stack, context, display, tooltip, flagIn);
+		tooltip.accept(Component.translatable(LangUtil.tooltip("key_lock.key_ring")).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
 	}
 
 	@Override
@@ -111,7 +111,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 
 			try {
 				ItemStack heldItem = context.getPlayer().getItemInHand(context.getHand());
-				IItemHandler handler = new ComponentItemHandler(heldItem, TreasureComponents.KEY_RING_INVENTORY.get(), INVENTORY_SIZE);
+				TreasureInventory handler = new ItemInventory(heldItem, TreasureComponents.KEY_RING_INVENTORY.get(), INVENTORY_SIZE);
 
 				// cycle through all keys in key ring until one is able to fit lock and use it to unlock the lock.
 				for (int i = 0; i < INVENTORY_SIZE; i++) {
@@ -158,8 +158,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 									keyStack.setDamageValue(damage);
 
 									// write the modified key stack back to the component-backed handler
-									handler.extractItem(i, handler.getStackInSlot(i).getCount(), false);
-									handler.insertItem(i, keyStack, false);
+									handler.setStackInSlot(i, keyStack);
 
 									key.doKeyBreakEffects(context.getLevel(), context.getPlayer(), chestPos);
 
@@ -176,8 +175,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 							if (!context.getPlayer().isCreative() && key.isDamageable(keyStack) && !isKeyBroken) {
 								keyStack.setDamageValue(keyStack.getDamageValue() + 1);
 								// write back to the component-backed handler
-								handler.extractItem(i, handler.getStackInSlot(i).getCount(), false);
-								handler.insertItem(i, keyStack, false);
+								handler.setStackInSlot(i, keyStack);
 							}
 							// key unlocked a lock, end loop (ie only unlock 1 lock at a time)
 							break;
@@ -190,7 +188,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 		}
 		else {
 			// open gui
-			return use(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
+			return use(context.getLevel(), context.getPlayer(), context.getHand());
 		}
 
 		// this should prevent the onItemRightClick from happening./
@@ -198,10 +196,10 @@ public class KeyRingItem extends Item implements MenuProvider {
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		// exit if on the client
 		if (WorldInfo.isClientSide(level)) {
-			return InteractionResultHolder.fail(player.getItemInHand(hand));
+			return InteractionResult.FAIL;
 		}
 
 		ItemStack stack = player.getItemInHand(hand);
@@ -212,7 +210,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 		// open the key ring
 		player.openMenu(this, buf -> ItemStack.STREAM_CODEC.encode(buf, stack));
 
-		return InteractionResultHolder.pass(stack);
+		return InteractionResult.PASS;
 	}
 
 	/**
@@ -251,7 +249,7 @@ public class KeyRingItem extends Item implements MenuProvider {
 		}
 
 		// create inventory from the component-backed handler
-		IItemHandler inventory = new ComponentItemHandler(keyRingItem, TreasureComponents.KEY_RING_INVENTORY.get(), INVENTORY_SIZE);
+		TreasureInventory inventory = new ItemInventory(keyRingItem, TreasureComponents.KEY_RING_INVENTORY.get(), INVENTORY_SIZE);
 
 		// open the container
 		return new KeyRingContainerMenu(windowId, playerInventory, inventory);
@@ -259,6 +257,6 @@ public class KeyRingItem extends Item implements MenuProvider {
 
 	@Override
 	public Component getDisplayName() {
-		return getDescription();
+		return Component.translatable(getDescriptionId());
 	}
 }

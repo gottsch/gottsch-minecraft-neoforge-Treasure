@@ -33,139 +33,139 @@ public class TreasureBlockEntities {
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WoodChestBlockEntity>> WOOD_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("wood_chest_block_entity",
-					() -> BlockEntityType.Builder.of(WoodChestBlockEntity::new, TreasureBlocks.WOOD_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(WoodChestBlockEntity::new, TreasureBlocks.WOOD_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrateChestBlockEntity>> CRATE_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("crate_chest_block_entity",
-					() -> BlockEntityType.Builder.of(CrateChestBlockEntity::new, TreasureBlocks.CRATE_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(CrateChestBlockEntity::new, TreasureBlocks.CRATE_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MoldyCrateChestBlockEntity>> MOLDY_CRATE_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("moldy_crate_chest_block_entity",
-					() -> BlockEntityType.Builder.of(MoldyCrateChestBlockEntity::new, TreasureBlocks.MOLDY_CRATE_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(MoldyCrateChestBlockEntity::new, TreasureBlocks.MOLDY_CRATE_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IronboundChestBlockEntity>> IRONBOUND_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("ironbound_chest_block_entity",
-					() -> BlockEntityType.Builder.of(IronboundChestBlockEntity::new, TreasureBlocks.IRONBOUND_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(IronboundChestBlockEntity::new, TreasureBlocks.IRONBOUND_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PirateChestBlockEntity>> PIRATE_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("pirate_chest_block_entity",
-					() -> BlockEntityType.Builder.of(PirateChestBlockEntity::new, TreasureBlocks.PIRATE_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(PirateChestBlockEntity::new, TreasureBlocks.PIRATE_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SafeBlockEntity>> SAFE_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("safe_block_entity",
-					() -> BlockEntityType.Builder.of(SafeBlockEntity::new, TreasureBlocks.SAFE.get()).build(null));
+					() -> new BlockEntityType<>(SafeBlockEntity::new, TreasureBlocks.SAFE.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IronStrongboxBlockEntity>> IRON_STRONGBOX_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("iron_strongbox_block_entity",
-					() -> BlockEntityType.Builder.of(IronStrongboxBlockEntity::new, TreasureBlocks.IRON_STRONGBOX.get()).build(null));
+					() -> new BlockEntityType<>(IronStrongboxBlockEntity::new, TreasureBlocks.IRON_STRONGBOX.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GoldStrongboxBlockEntity>> GOLD_STRONGBOX_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("gold_strongbox_block_entity",
-					() -> BlockEntityType.Builder.of(GoldStrongboxBlockEntity::new, TreasureBlocks.GOLD_STRONGBOX.get()).build(null));
+					() -> new BlockEntityType<>(GoldStrongboxBlockEntity::new, TreasureBlocks.GOLD_STRONGBOX.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DreadPirateChestBlockEntity>> DREAD_PIRATE_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("dread_pirate_chest_block_entity",
-					() -> BlockEntityType.Builder.of(DreadPirateChestBlockEntity::new, TreasureBlocks.DREAD_PIRATE_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(DreadPirateChestBlockEntity::new, TreasureBlocks.DREAD_PIRATE_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CompressorChestBlockEntity>> COMPRESSOR_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("compressor_chest_block_entity",
-					() -> BlockEntityType.Builder.of(CompressorChestBlockEntity::new, TreasureBlocks.COMPRESSOR_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(CompressorChestBlockEntity::new, TreasureBlocks.COMPRESSOR_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SkullChestBlockEntity>> SKULL_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("skull_chest_block_entity",
-					() -> BlockEntityType.Builder.of(SkullChestBlockEntity::new, TreasureBlocks.SKULL_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(SkullChestBlockEntity::new, TreasureBlocks.SKULL_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GoldSkullChestBlockEntity>> GOLD_SKULL_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("gold_skull_chest_block_entity",
-					() -> BlockEntityType.Builder.of(GoldSkullChestBlockEntity::new, TreasureBlocks.GOLD_SKULL_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(GoldSkullChestBlockEntity::new, TreasureBlocks.GOLD_SKULL_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrystalSkullChestBlockEntity>> CRYSTAL_SKULL_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("crystal_skull_chest_block_entity",
-					() -> BlockEntityType.Builder.of(CrystalSkullChestBlockEntity::new, TreasureBlocks.CRYSTAL_SKULL_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(CrystalSkullChestBlockEntity::new, TreasureBlocks.CRYSTAL_SKULL_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CauldronChestBlockEntity>> CAULDRON_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("cauldron_chest_block_entity",
-					() -> BlockEntityType.Builder.of(CauldronChestBlockEntity::new, TreasureBlocks.CAULDRON_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(CauldronChestBlockEntity::new, TreasureBlocks.CAULDRON_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpiderChestBlockEntity>> SPIDER_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("spider_chest_block_entity",
-					() -> BlockEntityType.Builder.of(SpiderChestBlockEntity::new, TreasureBlocks.SPIDER_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(SpiderChestBlockEntity::new, TreasureBlocks.SPIDER_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VikingChestBlockEntity>> VIKING_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("viking_chest_block_entity",
-					() -> BlockEntityType.Builder.of(VikingChestBlockEntity::new, TreasureBlocks.VIKING_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(VikingChestBlockEntity::new, TreasureBlocks.VIKING_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CardboardBoxBlockEntity>> CARDBOARD_BOX_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("cardboard_box_block_entity",
-					() -> BlockEntityType.Builder.of(CardboardBoxBlockEntity::new, TreasureBlocks.CARDBOARD_BOX.get()).build(null));
+					() -> new BlockEntityType<>(CardboardBoxBlockEntity::new, TreasureBlocks.CARDBOARD_BOX.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MilkCrateBlockEntity>> MILK_CRATE_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("milk_crate_block_entity",
-					() -> BlockEntityType.Builder.of(MilkCrateBlockEntity::new, TreasureBlocks.MILK_CRATE.get()).build(null));
+					() -> new BlockEntityType<>(MilkCrateBlockEntity::new, TreasureBlocks.MILK_CRATE.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BarrelChestBlockEntity>> BARREL_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("barrel_chest_block_entity",
-					() -> BlockEntityType.Builder.of(BarrelChestBlockEntity::new, TreasureBlocks.BARREL_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(BarrelChestBlockEntity::new, TreasureBlocks.BARREL_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VanillaChestBlockEntity>> VANILLA_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("vanilla_chest_block_entity",
-					() -> BlockEntityType.Builder.of(VanillaChestBlockEntity::new, TreasureBlocks.VANILLA_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(VanillaChestBlockEntity::new, TreasureBlocks.VANILLA_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WitherChestBlockEntity>> WITHER_CHEST_BLOCK_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("wither_chest_block_entity",
-					() -> BlockEntityType.Builder.of(WitherChestBlockEntity::new, TreasureBlocks.WITHER_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(WitherChestBlockEntity::new, TreasureBlocks.WITHER_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoneChestBlockEntity>> BONE_CHEST =
 			BLOCK_ENTITIES.register("bone_chest",
-					() -> BlockEntityType.Builder.of(BoneChestBlockEntity::new, TreasureBlocks.BONE_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(BoneChestBlockEntity::new, TreasureBlocks.BONE_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CelestialChestBlockEntity>> CELESTIAL_CHEST =
 			BLOCK_ENTITIES.register("celestial_chest",
-					() -> BlockEntityType.Builder.of(CelestialChestBlockEntity::new, TreasureBlocks.CELESTIAL_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(CelestialChestBlockEntity::new, TreasureBlocks.CELESTIAL_CHEST.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfernalChestBlockEntity>> INFERNAL_CHEST =
 			BLOCK_ENTITIES.register("infernal_chest",
-					() -> BlockEntityType.Builder.of(InfernalChestBlockEntity::new, TreasureBlocks.INFERNAL_CHEST.get()).build(null));
+					() -> new BlockEntityType<>(InfernalChestBlockEntity::new, TreasureBlocks.INFERNAL_CHEST.get()));
 
 	// spawners
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TreasureProximitySpawnerBlockEntity>> TREASURE_PROXIMITY_SPAWNER_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("treasure_proximity_spawner",
-					() -> BlockEntityType.Builder.of(TreasureProximitySpawnerBlockEntity::new, TreasureBlocks.PROXIMITY_SPAWNER.get()).build(null));
+					() -> new BlockEntityType<>(TreasureProximitySpawnerBlockEntity::new, TreasureBlocks.PROXIMITY_SPAWNER.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TreasureProximityMultiSpawnerBlockEntity>> TREASURE_PROXIMITY_MULTI_SPAWNER_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("treasure_proximity_multi_spawner",
-					() -> BlockEntityType.Builder.of(TreasureProximityMultiSpawnerBlockEntity::new, TreasureBlocks.PROXIMITY_MULTI_SPAWNER.get()).build(null));
+					() -> new BlockEntityType<>(TreasureProximityMultiSpawnerBlockEntity::new, TreasureBlocks.PROXIMITY_MULTI_SPAWNER.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProximityMobSetSpawnerBlockEntity>> PROXIMITY_MOBSET_SPAWNER_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("proximity_mobset_spawner",
-					() -> BlockEntityType.Builder.of(ProximityMobSetSpawnerBlockEntity::new, TreasureBlocks.PROXIMITY_MOBSET_SPAWNER.get()).build(null));
+					() -> new BlockEntityType<>(ProximityMobSetSpawnerBlockEntity::new, TreasureBlocks.PROXIMITY_MOBSET_SPAWNER.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GravestoneProximitySpawnerBlockEntity>> GRAVESTONE_PROXIMITY_SPAWNER_ENTITY_TYPE =
 			BLOCK_ENTITIES.register("gravestone_proximity_spawner",
-					() -> BlockEntityType.Builder.of(GravestoneProximitySpawnerBlockEntity::new,
+					() -> new BlockEntityType<>(GravestoneProximitySpawnerBlockEntity::new,
 							TreasureBlocks.GRAVESTONE1_SPAWNER_STONE.get(),
 							TreasureBlocks.GRAVESTONE2_SPAWNER_COBBLESTONE.get(),
-							TreasureBlocks.GRAVESTONE3_SPAWNER_OBSIDIAN.get()).build(null));
+							TreasureBlocks.GRAVESTONE3_SPAWNER_OBSIDIAN.get()));
 
 	// structure markers
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StructureMobSetBlockEntity>> STRUCTURE_MOB_SET =
 			BLOCK_ENTITIES.register("structure_mob_set",
-					() -> BlockEntityType.Builder.of(StructureMobSetBlockEntity::new, TreasureBlocks.STRUCTURE_MOB_SET.get()).build(null));
+					() -> new BlockEntityType<>(StructureMobSetBlockEntity::new, TreasureBlocks.STRUCTURE_MOB_SET.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StructureNeighborDependentStateMarkerBlockEntity>> STRUCTURE_NEIGHBOR_DEPENDENT_STATE_MARKER =
 			BLOCK_ENTITIES.register("structure_neighbor_dependent_state_marker",
-					() -> BlockEntityType.Builder.of(StructureNeighborDependentStateMarkerBlockEntity::new, TreasureBlocks.STRUCTURE_NEIGHBOR_DEPENDENT_STATE_MARKER.get()).build(null));
+					() -> new BlockEntityType<>(StructureNeighborDependentStateMarkerBlockEntity::new, TreasureBlocks.STRUCTURE_NEIGHBOR_DEPENDENT_STATE_MARKER.get()));
 
 	// signs
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TreasureSignBlockEntity>> TREASURE_SIGN =
 			BLOCK_ENTITIES.register("treasure_sign",
-					() -> BlockEntityType.Builder.of(TreasureSignBlockEntity::new,
-							TreasureBlocks.WITHERWOOD_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_SIGN.get()).build(null));
+					() -> new BlockEntityType<>(TreasureSignBlockEntity::new,
+							TreasureBlocks.WITHERWOOD_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_SIGN.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TreasureHangingSignBlockEntity>> TREASURE_HANGING_SIGN =
 			BLOCK_ENTITIES.register("treasure_hanging_sign",
-					() -> BlockEntityType.Builder.of(TreasureHangingSignBlockEntity::new,
-							TreasureBlocks.WITHERWOOD_HANGING_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_HANGING_SIGN.get()).build(null));
+					() -> new BlockEntityType<>(TreasureHangingSignBlockEntity::new,
+							TreasureBlocks.WITHERWOOD_HANGING_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_HANGING_SIGN.get()));
 
 //	public static final RegistryObject<BlockEntityType<TreasureProximitySpawnerBlockEntity>> TREASURE_PROXIMITY_SPAWNER_ENTITY_TYPE =
 //			Registration.BLOCK_ENTITIES.register("treasure_proximity_spawner",
@@ -187,22 +187,22 @@ public class TreasureBlockEntities {
 //
 //	public static final RegistryObject<BlockEntityType<GravestoneProximitySpawnerBlockEntity>> GRAVESTONE_PROXIMITY_SPAWNER_ENTITY_TYPE =
 //			Registration.BLOCK_ENTITIES.register("gravestone_proximity_spawner",
-//			() -> BlockEntityType.Builder.of(GravestoneProximitySpawnerBlockEntity::new,
+//			() -> new BlockEntityType<>(GravestoneProximitySpawnerBlockEntity::new,
 //					TreasureBlocks.GRAVESTONE1_SPAWNER_STONE.get(),
 //					TreasureBlocks.GRAVESTONE2_SPAWNER_COBBLESTONE.get(),
 //					TreasureBlocks.GRAVESTONE3_SPAWNER_OBSIDIAN.get()
-//				).build(null));
+//				));
 //
 //	// signs
 //	public static final RegistryObject<BlockEntityType<TreasureSignBlockEntity>> TREASURE_SIGN =
 //			Registration.BLOCK_ENTITIES.register("treasure_sign",
-//					() -> BlockEntityType.Builder.of(TreasureSignBlockEntity::new,
-//					TreasureBlocks.WITHERWOOD_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_SIGN.get()).build(null));
+//					() -> new BlockEntityType<>(TreasureSignBlockEntity::new,
+//					TreasureBlocks.WITHERWOOD_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_SIGN.get()));
 //
 //	public static final RegistryObject<BlockEntityType<TreasureHangingSignBlockEntity>> TREASURE_HANGING_SIGN =
 //			Registration.BLOCK_ENTITIES.register("treasure_hanging_sign",
-//					() -> BlockEntityType.Builder.of(TreasureHangingSignBlockEntity::new,
-//							TreasureBlocks.WITHERWOOD_HANGING_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_HANGING_SIGN.get()).build(null));
+//					() -> new BlockEntityType<>(TreasureHangingSignBlockEntity::new,
+//							TreasureBlocks.WITHERWOOD_HANGING_SIGN.get(), TreasureBlocks.WITHERWOOD_WALL_HANGING_SIGN.get()));
 //
 //	public static final RegistryObject<BlockEntityType<StructureMobSetBlockEntity>> STRUCTURE_MOB_SET =
 //			Registration.BLOCK_ENTITIES.register("structure_mob_set",

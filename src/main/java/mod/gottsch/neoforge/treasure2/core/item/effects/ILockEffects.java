@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item.effects;
 
+import net.minecraft.core.particles.SpellParticleOption;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,7 +41,7 @@ public interface ILockEffects {
 
 	default public void doLockedEffects(Level worldIn, Player player, BlockPos chestPos, LockState lockState) {
 
-		((ServerLevel) worldIn).sendParticles(ParticleTypes.EFFECT, (double)chestPos.getX() + lockState.getSlot().getXOffset(), (double)chestPos.getY() + lockState.getSlot().getYOffset(), (double)chestPos.getZ() + lockState.getSlot().getZOffset(), 3, 0.0D, 0.0D, 0.0D, 0.5D);
+		((ServerLevel) worldIn).sendParticles(SpellParticleOption.create(ParticleTypes.EFFECT, -1, 1.0F), (double)chestPos.getX() + lockState.getSlot().getXOffset(), (double)chestPos.getY() + lockState.getSlot().getYOffset(), (double)chestPos.getZ() + lockState.getSlot().getZOffset(), 3, 0.0D, 0.0D, 0.0D, 0.5D);
 		// play noise
 		worldIn.playSound(player, chestPos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, 0.6F);
 	}

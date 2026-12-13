@@ -15,8 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item.weapon;
 
+import java.util.function.Consumer;
 import java.text.DecimalFormat;
-import java.util.List;
 
 import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.ChatFormatting;
@@ -39,18 +39,18 @@ public interface IWeapon {
 		return false;
 	}
 
-	default public void appendStats(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
+	default public void appendStats(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
 		if (getCriticalChance() > 0f) {
-			tooltip.add(Component.literal(LangUtil.NEWLINE));
-			tooltip.add(Component.translatable(LangUtil.tooltip("weapons.power_attack_chance"), df.format(getCriticalChance()))
+			tooltip.accept(Component.literal(LangUtil.NEWLINE));
+			tooltip.accept(Component.translatable(LangUtil.tooltip("weapons.power_attack_chance"), df.format(getCriticalChance()))
 					.withStyle(ChatFormatting.AQUA));
-			tooltip.add(Component.translatable(LangUtil.tooltip("weapons.power_attack_damage"), df.format(getCriticalDamage()))
+			tooltip.accept(Component.translatable(LangUtil.tooltip("weapons.power_attack_damage"), df.format(getCriticalDamage()))
 					.withStyle(ChatFormatting.AQUA));
-			tooltip.add(Component.literal(LangUtil.NEWLINE));
+			tooltip.accept(Component.literal(LangUtil.NEWLINE));
 		}
 	}
 
-	default public void appendHoverExtras(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+	default public void appendHoverExtras(ItemStack stack, Level level, Consumer<Component> tooltip, TooltipFlag flag) {
 		// override in unique weapons to add lore
 	}
 

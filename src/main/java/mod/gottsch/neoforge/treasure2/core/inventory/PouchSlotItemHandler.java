@@ -15,18 +15,17 @@
  */
 package mod.gottsch.neoforge.treasure2.core.inventory;
 
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import mod.gottsch.neoforge.treasure2.core.item.WealthItem;
 import mod.gottsch.neoforge.treasure2.core.tag.TreasureTags;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  *
  * @author Mark Gottschling on May 14, 2020
  *
  */
-public class PouchSlotItemHandler extends SlotItemHandler {
+public class PouchSlotItemHandler extends ResourceHandlerSlot {
 
 	/**
 	 *
@@ -35,8 +34,8 @@ public class PouchSlotItemHandler extends SlotItemHandler {
 	 * @param xPosition
 	 * @param yPosition
 	 */
-	public PouchSlotItemHandler(IItemHandler inventoryIn, int index, int xPosition, int yPosition) {
-		super(inventoryIn, index, xPosition, yPosition);
+	public PouchSlotItemHandler(TreasureInventory inventoryIn, int index, int xPosition, int yPosition) {
+		super(inventoryIn, inventoryIn::set, index, xPosition, yPosition);
 	}
 
 	@Override

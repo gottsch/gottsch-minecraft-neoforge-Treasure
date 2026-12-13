@@ -18,7 +18,7 @@ package mod.gottsch.neoforge.treasure2.core.rarity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -30,12 +30,12 @@ import net.minecraft.world.level.block.Block;
  *
  * @author by Mark Gottschling on 8/25/2025
  */
-public record RarityTagAssociation(ResourceLocation rarityId, ResourceLocation tagId) {
+public record RarityTagAssociation(Identifier rarityId, Identifier tagId) {
 
     // a Codec to parse this data from a JSON file.
     public static final Codec<RarityTagAssociation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("rarity").forGetter(RarityTagAssociation::rarityId),
-            ResourceLocation.CODEC.fieldOf("tag").forGetter(RarityTagAssociation::tagId)
+            Identifier.CODEC.fieldOf("rarity").forGetter(RarityTagAssociation::rarityId),
+            Identifier.CODEC.fieldOf("tag").forGetter(RarityTagAssociation::tagId)
     ).apply(instance, RarityTagAssociation::new));
 
     // helper method to get the tag as an Item TagKey.

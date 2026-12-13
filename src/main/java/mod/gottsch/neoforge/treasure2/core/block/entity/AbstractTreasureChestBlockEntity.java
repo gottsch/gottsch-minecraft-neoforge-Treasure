@@ -15,6 +15,13 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import mod.gottsch.neoforge.treasure2.core.inventory.TreasureInventory;
+import mod.gottsch.neoforge.treasure2.core.attachment.LegacyAttachments;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.attachment.AttachmentHelper;
 import mod.gottsch.neoforge.treasure2.core.attachment.TreasureAttachments;
@@ -34,7 +41,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -52,7 +59,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -61,9 +67,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.neoforged.neoforge.items.ItemStackHandler;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -96,7 +100,7 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	/*
 	 * the transient inventory of the chest
 	 */
-	public final ItemStackHandler itemHandler = createHandler();
+	public final TreasureInventory itemHandler = createHandler();
 
 	/*
 	 * A list of lockStates the chest has. The list should be the size of the max
@@ -118,9 +122,6 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	/** Server sync counter (once per 20 ticks) */
 	public int ticksSinceSync;
 
-	/** flag used by getFullInventoryContents() to bypass the locked-chest read guard */
-	private boolean bypassLockForRead = false;
-
 	/**
 	 * 
 	 * @param type
@@ -139,7 +140,7 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	@Override
 	public AbstractContainerMenu createMenu(int windowId, Inventory playerInventory, Player playerEntity) {
 		Treasure.LOGGER.debug("is chest sealed -> {}", this.isSealed());
-		if (this.isSealed() && !getLevel().isClientSide) {
+		if (this.isSealed() && !getLevel().isClientSide()) {
 			IRarity rarity = this.getGenerationContext() != null ? this.getGenerationContext().getLootRarity() : null;
 			// only clear the seal once the chest is actually filled, so a failed fill doesn't
 			// permanently strand the chest empty - it will simply retry on the next open.
@@ -162,19 +163,20 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	}
 
 	/**
-	 * 
+	 * A locked chest looks empty from outside and takes nothing in or out.
+	 *
 	 * @return
 	 */
-	private ItemStackHandler createHandler() {
-		return new ItemStackHandler(getInventorySize()) {
+	private TreasureInventory createHandler() {
+		return new TreasureInventory(getInventorySize()) {
 
 			@Override
-			protected void onContentsChanged(int slot) {
+			protected void onContentsChanged(int slot, ItemStack previousContents) {
 				// to make sure the BE persists when the chunk is saved later we need to
 				// mark it dirty every time the item handler changes
 				setChanged();
 				// send updates to clients
-				if (level != null && !level.isClientSide) {
+				if (level != null && !level.isClientSide()) {
 					level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
 					// Update the immutable ItemContainerContents attachment and sync it.
 					updateAttachmentAndSync();
@@ -182,33 +184,30 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 			}
 
 			@Override
-			public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+			public boolean isValid(int slot, ItemResource resource) {
 				return !isLocked();
 			}
 
-			@Nonnull
 			@Override
-			public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
-				if (isLocked()) {
-					return ItemStack.EMPTY;
-				}
-				return super.insertItem(slot, stack, simulate);
+			public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+				return isLocked() ? 0 : super.extract(slot, resource, amount, transaction);
 			}
-			
+
 			@Override
-			public ItemStack getStackInSlot(int slot) {
-				if (!bypassLockForRead && isLocked()) {
-					return ItemStack.EMPTY;
-				}
-				return super.getStackInSlot(slot);
+			public ItemResource getResource(int slot) {
+				return isLocked() ? ItemResource.EMPTY : super.getResource(slot);
 			}
-			
+
 			@Override
-			public void setStackInSlot(int slot, ItemStack stack) {
-				if (isLocked()) {
-					return;
+			public long getAmountAsLong(int slot) {
+				return isLocked() ? 0 : super.getAmountAsLong(slot);
+			}
+
+			@Override
+			public void set(int slot, ItemResource resource, int amount) {
+				if (!isLocked()) {
+					super.set(slot, resource, amount);
 				}
-				super.setStackInSlot(slot, stack);
 			}
 		};
 	}
@@ -311,9 +310,9 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * This is called automatically by the onContentsChanged() method in the handler.
 	 */
     public void updateAttachmentAndSync() {
-		if (this.level.isClientSide) return; // Only run on the server
+		if (this.level.isClientSide()) return; // Only run on the server
 
-		// 1. Convert the mutable ItemStackHandler's contents into the immutable ItemContainerContents object.
+		// 1. Convert the mutable inventory's contents into the immutable ItemContainerContents object.
 		List<ItemStack> stacks = new ArrayList<>(itemHandler.getSlots());
 		for (int i = 0; i < itemHandler.getSlots(); i++) {
 			// We use getStackInSlot() to retrieve the item stack at the current index.
@@ -333,7 +332,7 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * Exposes the internal mutable item handler instance for the Block Capability system.
 	 * This method is called during capability lookup.
 	 */
-	public IItemHandler getInventoryHandler() {
+	public ResourceHandler<ItemResource> getInventoryHandler() {
 		return this.itemHandler;
 	}
 
@@ -342,22 +341,13 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * Used when breaking a locked chest to preserve its inventory on the dropped item.
 	 */
 	public ItemContainerContents getFullInventoryContents() {
-		bypassLockForRead = true;
-		try {
-			List<ItemStack> stacks = new ArrayList<>(itemHandler.getSlots());
-			for (int i = 0; i < itemHandler.getSlots(); i++) {
-				stacks.add(itemHandler.getStackInSlot(i));
-			}
-			return ItemContainerContents.fromItems(stacks);
-		} finally {
-			bypassLockForRead = false;
-		}
+		return itemHandler.getContents();
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		tag.put("inventory", itemHandler.serializeNBT(registries));
+	protected void saveAdditional(ValueOutput tag) {
+		super.saveAdditional(tag);
+		itemHandler.serialize(tag.child("inventory"));
 	}
 
 	/**
@@ -377,13 +367,12 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag tag = saveCustomOnly(registries);
-		if (tag.contains(ATTACHMENTS_NBT_KEY, Tag.TAG_COMPOUND)) {
-			CompoundTag attachments = tag.getCompound(ATTACHMENTS_NBT_KEY);
+		tag.getCompound(ATTACHMENTS_NBT_KEY).ifPresent(attachments -> {
 			attachments.remove(TreasureAttachments.MIMIC.getId().toString());
 			if (attachments.isEmpty()) {
 				tag.remove(ATTACHMENTS_NBT_KEY);
 			}
-		}
+		});
 		return tag;
 	}
 
@@ -392,25 +381,21 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * attachments (e.g. lock states) that aren't covered by {@link #updateAttachmentAndSync}.
 	 */
 	public void sendUpdates() {
-		if (level == null || level.isClientSide) return;
+		if (level == null || level.isClientSide()) return;
 		BlockState state = level.getBlockState(getBlockPos());
 		level.sendBlockUpdated(getBlockPos(), state, state, 3);
 		setChanged();
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+	protected void loadAdditional(ValueInput tag) {
 		// NOTE super first: this runs NeoForge's attachment deserialization, which only fires when the
 		// tag actually contains attachment data (i.e. on normal chunk reload, never at structure
 		// placement). Applying the generation data after super therefore never gets clobbered.
-		super.loadAdditional(tag, registries);
-		if (tag.contains("inventory")) {
-			itemHandler.deserializeNBT(registries, tag.getCompound("inventory"));
-		}
+		super.loadAdditional(LegacyAttachments.upgrade(tag));
+		tag.child("inventory").ifPresent(itemHandler::deserialize);
 		// one-shot generation data injected by the chest subprocessors at world-gen placement
-		if (tag.contains(GENERATION_DATA_TAG)) {
-			applyGenerationData(tag.getCompound(GENERATION_DATA_TAG), registries);
-		}
+		tag.read(GENERATION_DATA_TAG, CompoundTag.CODEC).ifPresent(data -> applyGenerationData(data, tag.lookup()));
 	}
 
 	/**
@@ -421,19 +406,19 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 		RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
 
 		if (data.contains(SEALED_TAG)) {
-			setSealed(data.getBoolean(SEALED_TAG));
+			setSealed(data.getBooleanOr(SEALED_TAG, false));
 		}
-		if (data.contains(LOOT_TABLE_TAG) && !data.getString(LOOT_TABLE_TAG).isEmpty()) {
-			setLootTable(ResourceLocation.parse(data.getString(LOOT_TABLE_TAG)));
+		if (!data.getStringOr(LOOT_TABLE_TAG, "").isEmpty()) {
+			setLootTable(Identifier.parse(data.getStringOr(LOOT_TABLE_TAG, "")));
 		}
-		if (data.contains(ALT_LOOT_TABLE_TAG) && !data.getString(ALT_LOOT_TABLE_TAG).isEmpty()) {
-			setAltLootTable(ResourceLocation.parse(data.getString(ALT_LOOT_TABLE_TAG)));
+		if (!data.getStringOr(ALT_LOOT_TABLE_TAG, "").isEmpty()) {
+			setAltLootTable(Identifier.parse(data.getStringOr(ALT_LOOT_TABLE_TAG, "")));
 		}
-		if (data.contains(SUPPLEMENTAL_LOOT_TABLE_TAG) && !data.getString(SUPPLEMENTAL_LOOT_TABLE_TAG).isEmpty()) {
-			setSupplementalLootTable(ResourceLocation.parse(data.getString(SUPPLEMENTAL_LOOT_TABLE_TAG)));
+		if (!data.getStringOr(SUPPLEMENTAL_LOOT_TABLE_TAG, "").isEmpty()) {
+			setSupplementalLootTable(Identifier.parse(data.getStringOr(SUPPLEMENTAL_LOOT_TABLE_TAG, "")));
 		}
-		if (data.contains(MIMIC_TAG) && !data.getString(MIMIC_TAG).isEmpty()) {
-			setMimic(ResourceLocation.parse(data.getString(MIMIC_TAG)));
+		if (!data.getStringOr(MIMIC_TAG, "").isEmpty()) {
+			setMimic(Identifier.parse(data.getStringOr(MIMIC_TAG, "")));
 		}
 		if (data.contains(LOCK_STATES_TAG)) {
 			LockState.CODEC.listOf().parse(ops, data.get(LOCK_STATES_TAG))
@@ -560,24 +545,24 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	}
 
 	@Override
-	public ResourceLocation getLootTable() {
+	public Identifier getLootTable() {
 		return AttachmentHelper.lootTable(this);
 	}
 
 	@Override
-	public void setLootTable(ResourceLocation lootTable) {
+	public void setLootTable(Identifier lootTable) {
 		AttachmentHelper.setLootTable(this, lootTable);
 	}
 
 	/**
 	 * @return the fallback loot table, or null if the chest has none
 	 */
-	public ResourceLocation getAltLootTable() {
-		ResourceLocation altLootTable = AttachmentHelper.altLootTable(this);
+	public Identifier getAltLootTable() {
+		Identifier altLootTable = AttachmentHelper.altLootTable(this);
 		return altLootTable == null || altLootTable.getPath().isEmpty() ? null : altLootTable;
 	}
 
-	public void setAltLootTable(ResourceLocation altLootTable) {
+	public void setAltLootTable(Identifier altLootTable) {
 		AttachmentHelper.setAltLootTable(this, altLootTable);
 	}
 
@@ -585,12 +570,12 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	 * @return the caller-supplied table that tops up the empty slots after the chest is filled (see
 	 * TreasureApi.generateChest), or null if the chest has none
 	 */
-	public ResourceLocation getSupplementalLootTable() {
-		ResourceLocation supplementalLootTable = AttachmentHelper.supplementalLootTable(this);
+	public Identifier getSupplementalLootTable() {
+		Identifier supplementalLootTable = AttachmentHelper.supplementalLootTable(this);
 		return supplementalLootTable == null || supplementalLootTable.getPath().isEmpty() ? null : supplementalLootTable;
 	}
 
-	public void setSupplementalLootTable(ResourceLocation supplementalLootTable) {
+	public void setSupplementalLootTable(Identifier supplementalLootTable) {
 		AttachmentHelper.setSupplementalLootTable(this, supplementalLootTable);
 	}
 
@@ -606,12 +591,12 @@ public abstract class AbstractTreasureChestBlockEntity extends BlockEntity
 	}
 	
 	@Override
-	public ResourceLocation getMimic() {
+	public Identifier getMimic() {
 		return AttachmentHelper.mimic(this);
 	}
 
 	@Override
-	public void setMimic(ResourceLocation mimic) {
+	public void setMimic(Identifier mimic) {
 		AttachmentHelper.setMimic(this, mimic);
 	}
 

@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import java.util.function.Consumer;
 import mod.gottsch.neo.gottschcore.random.RandomHelper;
 import mod.gottsch.neoforge.treasure2.core.config.Config;
 import mod.gottsch.neoforge.treasure2.Treasure;
@@ -28,7 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 import java.util.Random;
 
 /**
@@ -61,14 +61,14 @@ public class PilferersLockPick extends KeyItem {
     }
 
     @Override
-    public void appendHoverSpecials(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverSpecials(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
         Component s1 = Component.translatable(LangUtil.tooltip("key_lock.pilferers_lock_pick.specials"),
                 getSuccessProbability(),
                 getUncommonSuccessProbability());
 
         Component s2 = Component.translatable(LangUtil.tooltip("key_lock.specials"),
                 ChatFormatting.GOLD + s1.getString());
-        tooltip.add(s2);
+        tooltip.accept(s2);
     }
 
     /*

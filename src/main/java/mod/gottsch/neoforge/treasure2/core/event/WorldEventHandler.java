@@ -18,7 +18,7 @@ package mod.gottsch.neoforge.treasure2.core.event;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.persistence.TreasureSavedData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.EventPriority;
@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 /**
  * @author Mark Gottschling
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = Treasure.MODID)
 public class WorldEventHandler {
 
     private static boolean isLoaded = false;
@@ -40,7 +40,7 @@ public class WorldEventHandler {
         Treasure.LOGGER.info("In world load event");
 
         if (WorldInfo.isServerSide((Level) event.getLevel())) {
-            ResourceLocation dimension = WorldInfo.getDimension((Level) event.getLevel());
+            Identifier dimension = WorldInfo.getDimension((Level) event.getLevel());
             Treasure.LOGGER.info("In world load event for dimension {}", dimension.toString());
 
             if (!isLoaded) {

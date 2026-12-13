@@ -19,7 +19,7 @@ import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -36,6 +36,11 @@ public class TreasureTags {
 	public static class Items {
 		/** witherwood logs, wood, their stripped forms and the strangled log, as vanilla has oak_logs; part of #logs_that_burn */
 		public static final TagKey<Item> WITHERWOOD_LOGS = mod(Treasure.MODID, "witherwood_logs");
+		/** what repairs the skull sword */
+		public static final TagKey<Item> REPAIRS_SKULL_WEAPONS = mod(Treasure.MODID, "repairs_skull_weapons");
+		/** empty: the named weapons can't be repaired */
+		public static final TagKey<Item> REPAIRS_NAMED_WEAPONS = mod(Treasure.MODID, "repairs_named_weapons");
+
 		// keys
 		public static final TagKey<Item> COMMON_KEY = mod(Treasure.MODID, "key/common");
 		public static final TagKey<Item> UNCOMMON_KEY = mod(Treasure.MODID, "key/uncommon");
@@ -70,7 +75,7 @@ public class TreasureTags {
 		public static final TagKey<Item> POUCH = mod(Treasure.MODID, "pouch");
 
 		public static TagKey<Item> mod(String domain, String path) {
-			return ItemTags.create(ResourceLocation.fromNamespaceAndPath(domain, path));
+			return ItemTags.create(Identifier.fromNamespaceAndPath(domain, path));
 		}
 	}
 
@@ -104,7 +109,7 @@ public class TreasureTags {
 		public static final TagKey<Block> GRAVESTONE_BASE = mod(Treasure.MODID, "structures/gravestone_base");
 
 		public static TagKey<Block> mod(String domain, String path) {
-			return BlockTags.create(ResourceLocation.fromNamespaceAndPath(domain, path));
+			return BlockTags.create(Identifier.fromNamespaceAndPath(domain, path));
 		}
 	}
 
@@ -150,7 +155,7 @@ public class TreasureTags {
 		public static final TagKey<Biome> TERRANEAN_CAULDRON_BIOME_FILTER = mod(Treasure.MODID, "biome/filter/chests/rarity/terranean/cauldron");
 
 		public static TagKey<Biome> mod(String domain, String path) {
-			return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(domain, path));
+			return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(domain, path));
 		}
 	}
 
@@ -163,7 +168,7 @@ public class TreasureTags {
 		}
 
 		public static TagKey<IRarity> mod(String domain, String path) {
-			return TagKey.create(TreasureRarities.RARITIES_REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(domain, path));
+			return TagKey.create(TreasureRarities.RARITIES_REGISTRY_KEY, Identifier.fromNamespaceAndPath(domain, path));
 		}
 
 		/**

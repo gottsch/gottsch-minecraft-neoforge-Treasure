@@ -18,17 +18,15 @@ package mod.gottsch.neoforge.treasure2.client.screen;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.inventory.StrongboxContainerMenu;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class StrongboxScreen extends AbstractChestScreen<StrongboxContainerMenu> {
 
-	private static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/strongbox.png");
+	private static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/strongbox.png");
 
 	public StrongboxScreen(StrongboxContainerMenu screenContainer, Inventory playerInventory, Component title) {
 		super(screenContainer, playerInventory, title);
-		imageWidth = 176;
-		imageHeight = 167;
 		setBgTexture(BG_TEXTURE);
 	}
 }

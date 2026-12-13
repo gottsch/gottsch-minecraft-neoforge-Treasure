@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "treasure2:item/spawn_egg",
+    "layer1": "treasure2:item/spawn_egg_overlay"
+  }
+}

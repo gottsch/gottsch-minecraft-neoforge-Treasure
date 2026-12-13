@@ -23,7 +23,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -77,18 +77,16 @@ public enum RarityWeightsManager {
     }
 
     public static void load(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains(RARITY_SELECTOR_TAG, Tag.TAG_LIST)) {
-            tag.getList(RARITY_SELECTOR_TAG, Tag.TAG_COMPOUND).stream()
-                    .map(selectorTag -> (CompoundTag) selectorTag)
-                    .forEach(selector -> {
-                        String featureTypeName = selector.getString("featureType").trim().toLowerCase();
-                        TreasureFeatureTypes.getFeatureTypeByName(
-                                        ResourceLocation.fromNamespaceAndPath(Treasure.MODID, featureTypeName))
-                                .filter(RARITY_SELECTOR::containsKey)
-                                .ifPresent(featureType ->
-                                        RARITY_SELECTOR.get(featureType).load(selector.getCompound(RARITY_COLLECTION_TAG), registries));
-                    });
-        }
+        tag.getListOrEmpty(RARITY_SELECTOR_TAG).stream()
+                .map(selectorTag -> (CompoundTag) selectorTag)
+                .forEach(selector -> {
+                    String featureTypeName = selector.getStringOr("featureType", "").trim().toLowerCase();
+                    TreasureFeatureTypes.getFeatureTypeByName(
+                                    Identifier.fromNamespaceAndPath(Treasure.MODID, featureTypeName))
+                            .filter(RARITY_SELECTOR::containsKey)
+                            .ifPresent(featureType ->
+                                    RARITY_SELECTOR.get(featureType).load(selector.getCompoundOrEmpty(RARITY_COLLECTION_TAG), registries));
+                });
     }
 
     /**

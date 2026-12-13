@@ -15,21 +15,19 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity.layer;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.MimicRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.WoodChestMimicModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
-public class WoodChestMimicLayer<T extends Entity, M extends WoodChestMimicModel<T>> extends EyesLayer<T, M> {
-    private static final RenderType EYES = RenderType.eyes(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/wood_chest_mimic_eyes.png"));
+public class WoodChestMimicLayer extends EyesLayer<MimicRenderState, WoodChestMimicModel> {
+    private static final RenderType EYES = RenderTypes.eyes(Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/wood_chest_mimic_eyes.png"));
 
-    public WoodChestMimicLayer(RenderLayerParent<T, M> layer) {
+    public WoodChestMimicLayer(RenderLayerParent<MimicRenderState, WoodChestMimicModel> layer) {
         super(layer);
     }
 

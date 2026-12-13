@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": {
-      "item": "minecraft:stick"
-    },
-    "w": {
-      "item": "treasure2:witherwood_planks"
-    }
+    "#": "minecraft:stick",
+    "w": "treasure2:witherwood_planks"
   },
   "pattern": [
     "www",

@@ -15,12 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.core.inventory;
 
+import net.minecraft.world.inventory.Slot;
 import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  *
@@ -35,10 +33,10 @@ public class PouchContainerMenu extends AbstractTreasureContainerMenu implements
 	 * Client-side constructor used by the MenuType factory.
 	 */
 	public PouchContainerMenu(int windowId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
-		this(windowId, playerInventory, new ItemStackHandler(INVENTORY_SIZE));
+		this(windowId, playerInventory, new TreasureInventory(INVENTORY_SIZE));
 	}
 
-	public PouchContainerMenu(int windowId, Inventory playerInventory, IItemHandler itemHandler) {
+	public PouchContainerMenu(int windowId, Inventory playerInventory, TreasureInventory itemHandler) {
 		super(windowId, TreasureContainers.POUCH_CONTAINER.get(), playerInventory, itemHandler);
 
 		// set the dimensions
@@ -59,14 +57,14 @@ public class PouchContainerMenu extends AbstractTreasureContainerMenu implements
 	 * Pouch prevents the held slot (which contains the pouch itself) from being moved.
 	 */
 	@Override
-	public void buildHotbar(IItemHandler inventory) {
+	public void buildHotbar(Inventory inventory) {
 		for (int x = 0; x < HOTBAR_SLOT_COUNT; x++) {
 			int slotNumber = x;
-			if (slotNumber == playerInventory.selected && playerInventory.offhand.get(0).getItem() != TreasureItems.POUCH.get()) {
+			if (slotNumber == playerInventory.getSelectedSlot() && playerInventory.getItem(Inventory.SLOT_OFFHAND).getItem() != TreasureItems.POUCH.get()) {
 				addSlot(new NoSlotItemHandler(inventory, slotNumber, getHotbarXPos() + getSlotXSpacing() * x, getHotbarYPos()));
 			}
 			else {
-				addSlot(new SlotItemHandler(inventory, slotNumber, getHotbarXPos() + getSlotXSpacing() * x, getHotbarYPos()));
+				addSlot(new Slot(inventory, slotNumber, getHotbarXPos() + getSlotXSpacing() * x, getHotbarYPos()));
 			}
 		}
 	}

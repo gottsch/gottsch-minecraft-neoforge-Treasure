@@ -21,11 +21,8 @@ import mod.gottsch.neoforge.treasure2.core.tag.TreasureTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -36,10 +33,8 @@ import java.util.concurrent.CompletableFuture;
  */
 public class TreasureItemTagsProvider extends ItemTagsProvider {
 
-    public TreasureItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup,
-                                    CompletableFuture<TagLookup<Block>> blockTagProvider,
-                                    @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookup, blockTagProvider, Treasure.MODID, existingFileHelper);
+    public TreasureItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+        super(output, lookup, Treasure.MODID);
     }
 
     @Override
@@ -58,6 +53,10 @@ public class TreasureItemTagsProvider extends ItemTagsProvider {
         tag(ItemTags.WOODEN_PRESSURE_PLATES).add(TreasureItems.WITHERWOOD_PRESSURE_PLATE_ITEM.get());
         tag(ItemTags.SIGNS).add(TreasureItems.WITHERWOOD_SIGN_ITEM.get());
         tag(ItemTags.HANGING_SIGNS).add(TreasureItems.WITHERWOOD_HANGING_SIGN_ITEM.get());
+        // what mends the skull sword, as in 1.21.1. The named weapons can't be mended with anything
+        tag(TreasureTags.Items.REPAIRS_SKULL_WEAPONS).add(Items.SKELETON_SKULL);
+        tag(TreasureTags.Items.REPAIRS_NAMED_WEAPONS);
+
         // keys by rarity
         tag(TreasureTags.Items.COMMON_KEY).add(TreasureItems.WOOD_KEY.get());
         tag(TreasureTags.Items.COMMON_KEY).add(TreasureItems.STONE_KEY.get());

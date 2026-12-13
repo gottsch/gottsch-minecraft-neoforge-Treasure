@@ -15,6 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.core.block.TreasureBlocks;
 import mod.gottsch.neoforge.treasure2.core.particle.TreasureParticles;
@@ -51,11 +53,11 @@ public class CloverItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         Component lore = Component.translatable(LangUtil.tooltip("clover"));
         for (String s : lore.getString().split("~")) {
-            tooltip.add(Component.translatable(s).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+            tooltip.accept(Component.translatable(s).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         }
     }
 

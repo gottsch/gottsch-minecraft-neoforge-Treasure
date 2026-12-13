@@ -15,11 +15,13 @@
  */
 package mod.gottsch.neoforge.treasure2.core.entity.monster;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.core.sound.TreasureSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,10 +55,8 @@ public abstract class Mimic extends Monster {
     public boolean isOpening = true;
 
     /**
-     * Per-instance death loot table, set when a chest "becomes" a mimic so the mimic drops the
-     * chest's loot when killed. Forge mutated Mob.lootTable via ObfuscationReflectionHelper; in
-     * 1.21 getLootTable() is final but getDefaultLootTable() is overridable, so we store the
-     * override here and surface it through that hook (the private lootTable field stays null).
+     * The loot table this mimic drops when killed, in place of its own. Set when a chest "becomes" a mimic, so that
+     * it drops the chest's loot.
      */
     @Nullable
     private ResourceKey<LootTable> lootTableOverride;
@@ -93,21 +93,17 @@ public abstract class Mimic extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("active", this.entityData.get(ACTIVE));
         tag.putFloat("amount", getAmount());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("active")) {
-            this.entityData.set(ACTIVE, tag.getBoolean("active"));
-        }
-        if (tag.contains("amount")) {
-            this.setAmount(tag.getFloat("amount"));
-        }
+        this.setActive(tag.getBooleanOr("active", isActive()));
+        this.setAmount(tag.getFloatOr("amount", getAmount()));
     }
 
     @Override
@@ -147,8 +143,8 @@ public abstract class Mimic extends Monster {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        return this.lootTableOverride != null ? this.lootTableOverride : super.getDefaultLootTable();
+    public void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled, ResourceKey<LootTable> lootTable) {
+        super.dropFromLootTable(level, source, playerKilled, this.lootTableOverride != null ? this.lootTableOverride : lootTable);
     }
 
     @Override

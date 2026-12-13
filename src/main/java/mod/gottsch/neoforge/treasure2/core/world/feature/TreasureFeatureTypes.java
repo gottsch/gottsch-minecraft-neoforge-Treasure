@@ -3,7 +3,7 @@ package mod.gottsch.neoforge.treasure2.core.world.feature;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -17,7 +17,7 @@ public class TreasureFeatureTypes {
     // a unique identifier for your new registry.
     // this is what you will reference in data packs.
     public static final ResourceKey<Registry<IFeatureType>> FEATURE_TYPE_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "feature_types"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Treasure.MODID, "feature_types"));
 
     // this is the DeferredRegister instance for your custom registry.
     public static final DeferredRegister<IFeatureType> FEATURE_TYPE_REGISTRY =
@@ -43,8 +43,8 @@ public class TreasureFeatureTypes {
     /*
      *
      */
-    public static Optional<IFeatureType> getFeatureTypeByName(ResourceLocation id) {
-        return Optional.ofNullable(FEATURE_TYPE_REGISTRY.getRegistry().get().get(id));
+    public static Optional<IFeatureType> getFeatureTypeByName(Identifier id) {
+        return FEATURE_TYPE_REGISTRY.getRegistry().get().getOptional(id);
     }
 
     public static void register(IEventBus modEventBus) {

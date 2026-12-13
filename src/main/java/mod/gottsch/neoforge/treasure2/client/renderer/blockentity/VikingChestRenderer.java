@@ -18,18 +18,12 @@ package mod.gottsch.neoforge.treasure2.client.renderer.blockentity;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.VikingChestModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
 public class VikingChestRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation VIKING_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/viking_chest");
+	public static final Identifier VIKING_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/viking_chest");
 
 	public VikingChestRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new VikingChestModel(context.bakeLayer(VikingChestModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, VIKING_CHEST_RENDERER_ATLAS_TEXTURE));
+		super(context, new VikingChestModel(context.bakeLayer(VikingChestModel.LAYER_LOCATION)), VIKING_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 }

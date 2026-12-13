@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "treasure2:item/barrel_mimic_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 10454349
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 5522732
+      }
+    ]
+  }
+}

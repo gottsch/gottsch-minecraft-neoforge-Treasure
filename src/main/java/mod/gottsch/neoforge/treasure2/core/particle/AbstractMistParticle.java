@@ -15,23 +15,19 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
-import net.minecraft.client.Camera;
+import mod.gottsch.neoforge.treasure2.client.renderer.MistParticleGroup;
+import mod.gottsch.neoforge.treasure2.client.renderer.TreasureRenderTypes;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.TextureSheetParticle;
-import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.client.particle.SingleQuadParticle;
 
 /**
  * @author Mark Gottschling on Feb 17, 2020
  *
  */
-@OnlyIn(Dist.CLIENT)
-public abstract class AbstractMistParticle extends TextureSheetParticle implements IMistParticle {
+public abstract class AbstractMistParticle extends SingleQuadParticle implements IMistParticle {
 	/*
 	 * particle lifespan: 200 = 10 seconds (10 * 20 ticks/sec): too short. 400 = 20
 	 * seconds (10 * 20 ticks/sec): too long. 320 = 16 seconds (16 * 20 ticks/sec):
@@ -70,14 +66,19 @@ public abstract class AbstractMistParticle extends TextureSheetParticle implemen
 	 * @param y
 	 * @param z
 	 */
-	protected AbstractMistParticle(ClientLevel worldIn, double x, double y, double z) {
-		super(worldIn, x, y, z);
+	protected AbstractMistParticle(ClientLevel worldIn, double x, double y, double z, TextureAtlasSprite sprite) {
+		super(worldIn, x, y, z, sprite);
 
 		// add horizontal movement
 		this.xd = (Math.random() * 2.0D - 1.0D) * 0.0090200D;//0.10000000149011612D;//0.0050200D;
 		this.zd = (Math.random() * 2.0D - 1.0D) * 0.0090200D;//0.10000000149011612D;//0.0050200D;
 		// turn off any initial verticle motion
 		this.yd = 0;
+	}
+
+	@Override
+	public ParticleRenderType getGroup() {
+		return MistParticleGroup.TYPE;
 	}
 
 	@Override
@@ -113,12 +114,6 @@ public abstract class AbstractMistParticle extends TextureSheetParticle implemen
 		transitionOutQuadSizeIncrement = ((initialQuadSize *= getMaxSize()) - transitionQuadSize) / (getMaxAge() - getTransitionOutStartAge());
 	}
 
-	@Override
-	public void render(VertexConsumer vertexBuilder,Camera activeRenderInfo, float p_225606_3_) {
-		// need to turn of depthMask when rendering. this replaces shouldDisableDepth() from 1.12.2
-		RenderSystem.depthMask(false);
-		super.render(vertexBuilder, activeRenderInfo, p_225606_3_);
-	}
 
 	/**
 	 * call once per tick to update the Particle position, calculate collisions,
@@ -233,25 +228,20 @@ public abstract class AbstractMistParticle extends TextureSheetParticle implemen
 	}
 
 	@Override
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+	public SingleQuadParticle.Layer getLayer() {
+		return TreasureRenderTypes.MIST;
 	}
 
 	/*
 	 * can be used to change the brightness of the rendered Particle.
 	 */
 //	@Override
-//	public int getLightColor(float partialTick) {
+//	public int getLightCoords(float partialTick) {
 //		return DEFAULT_BRIGHTNESS;
 //	}
 
 
 	// 1.21: getRenderBoundingBox(float) replaces Forge's shouldCull(); AABB.INFINITE = never frustum-culled.
-	@Override
-	public AABB getRenderBoundingBox(float partialTicks) {
-		return AABB.INFINITE;
-	}
-
 	public float getGravity() {
 		return this.gravity;
 	}

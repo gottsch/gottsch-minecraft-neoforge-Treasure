@@ -19,20 +19,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.MilkCrateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class MilkCrateRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation MILK_CRATE_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/milk_crate");
+	public static final Identifier MILK_CRATE_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/milk_crate");
 
 	public MilkCrateRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new MilkCrateModel(context.bakeLayer(MilkCrateModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, MILK_CRATE_RENDERER_ATLAS_TEXTURE));
+		super(context, new MilkCrateModel(context.bakeLayer(MilkCrateModel.LAYER_LOCATION)), MILK_CRATE_RENDERER_ATLAS_TEXTURE);
 	}
 
 	@Override

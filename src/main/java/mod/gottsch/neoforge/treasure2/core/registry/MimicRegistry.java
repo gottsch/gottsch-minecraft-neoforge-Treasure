@@ -15,7 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.registry;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.*;
 
@@ -26,7 +26,7 @@ public class MimicRegistry {
 	/**
 	 * A map from Chest name to Mimic name.
 	 */
-	private static final Map<ResourceLocation, ResourceLocation> MAP = new HashMap<>();
+	private static final Map<Identifier, Identifier> MAP = new HashMap<>();
 
 	/**
 	 * 
@@ -38,7 +38,7 @@ public class MimicRegistry {
 	 * @param chest
 	 * @param mimic
 	 */
-	public static synchronized void register(ResourceLocation chest, ResourceLocation mimic) {
+	public static synchronized void register(Identifier chest, Identifier mimic) {
 		MAP.put(chest, mimic);
 	}
 	
@@ -47,18 +47,18 @@ public class MimicRegistry {
 	 * @param chest
 	 * @return
 	 */
-	public static synchronized Optional<ResourceLocation> getMimic(ResourceLocation chest) {
+	public static synchronized Optional<Identifier> getMimic(Identifier chest) {
 		if (MAP.containsKey(chest)) {
 			return Optional.of(MAP.get(chest));
 		}
 		return Optional.empty();
 	}
 	
-	public static List<ResourceLocation> getNames() {
+	public static List<Identifier> getNames() {
 		return new ArrayList<>(MAP.keySet());
 	}
 	
-	public static List<ResourceLocation> getMimics() {
+	public static List<Identifier> getMimics() {
 		return new ArrayList<>(MAP.values());
 	}
 }

@@ -15,7 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.datagen.tags;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.Biome;
 
 /**
  * @author by Mark Gottschling on 8/21/2025
@@ -23,78 +26,82 @@ import net.minecraft.resources.ResourceLocation;
 public class BiomesOPlenty {
     public static final String BOP = "biomesoplenty";
 
-    public static final ResourceLocation ASPEN_GLADE = ResourceLocation.fromNamespaceAndPath(BOP, "aspen_glade");
-    public static final ResourceLocation AURORAL_GARDEN = ResourceLocation.fromNamespaceAndPath(BOP, "auroral_garden");
-    public static final ResourceLocation BAYOU = ResourceLocation.fromNamespaceAndPath(BOP, "bayou");
-    public static final ResourceLocation BOG = ResourceLocation.fromNamespaceAndPath(BOP, "bog");
-    public static final ResourceLocation CLOVER_PATCH = ResourceLocation.fromNamespaceAndPath(BOP, "clover_patch");
-    public static final ResourceLocation COLD_DESERT = ResourceLocation.fromNamespaceAndPath(BOP, "cold_desert");
-    public static final ResourceLocation CONIFEROUS_FOREST = ResourceLocation.fromNamespaceAndPath(BOP, "coniferous_forest");
-    public static final ResourceLocation CRAG = ResourceLocation.fromNamespaceAndPath(BOP, "crag");
-    public static final ResourceLocation CRYSTALLINE_CHASM = ResourceLocation.fromNamespaceAndPath(BOP, "crystalline_chasm");
-    public static final ResourceLocation DEAD_FOREST = ResourceLocation.fromNamespaceAndPath(BOP, "dead_forest");
+    public static final ResourceKey<Biome> ASPEN_GLADE = key("aspen_glade");
+    public static final ResourceKey<Biome> AURORAL_GARDEN = key("auroral_garden");
+    public static final ResourceKey<Biome> BAYOU = key("bayou");
+    public static final ResourceKey<Biome> BOG = key("bog");
+    public static final ResourceKey<Biome> CLOVER_PATCH = key("clover_patch");
+    public static final ResourceKey<Biome> COLD_DESERT = key("cold_desert");
+    public static final ResourceKey<Biome> CONIFEROUS_FOREST = key("coniferous_forest");
+    public static final ResourceKey<Biome> CRAG = key("crag");
+    public static final ResourceKey<Biome> CRYSTALLINE_CHASM = key("crystalline_chasm");
+    public static final ResourceKey<Biome> DEAD_FOREST = key("dead_forest");
     // NOTE dryland is a desert biome
-    public static final ResourceLocation DRYLAND = ResourceLocation.fromNamespaceAndPath(BOP, "dryland");
+    public static final ResourceKey<Biome> DRYLAND = key("dryland");
 
-    public static final ResourceLocation DUNE_BEACH = ResourceLocation.fromNamespaceAndPath(BOP, "dune_beach");
-    public static final ResourceLocation END_WILDS = ResourceLocation.fromNamespaceAndPath(BOP, "end_wilds");
-    public static final ResourceLocation END_REEF = ResourceLocation.fromNamespaceAndPath(BOP, "end_reef");
-    public static final ResourceLocation END_CORRUPTION = ResourceLocation.fromNamespaceAndPath(BOP, "end_corruption");
-    public static final ResourceLocation ERUPTING_INFERNO = ResourceLocation.fromNamespaceAndPath(BOP, "erupting_inferno");
-    public static final ResourceLocation FIELD = ResourceLocation.fromNamespaceAndPath(BOP, "field");
-    public static final ResourceLocation FIR_CLEARING = ResourceLocation.fromNamespaceAndPath(BOP, "fir_clearing");
-    public static final ResourceLocation FLOODPLAIN = ResourceLocation.fromNamespaceAndPath(BOP, "floodplain");
-    public static final ResourceLocation FORESTED_FIELD = ResourceLocation.fromNamespaceAndPath(BOP, "forested_field");
-    public static final ResourceLocation FUNGAL_JUNGLE = ResourceLocation.fromNamespaceAndPath(BOP, "fungal_jungle");
-    public static final ResourceLocation GLOWING_GROTTO = ResourceLocation.fromNamespaceAndPath(BOP, "glowing_grotto");
-    public static final ResourceLocation GRASSLAND = ResourceLocation.fromNamespaceAndPath(BOP, "grassland");
-    public static final ResourceLocation GRAVEL_BEACH = ResourceLocation.fromNamespaceAndPath(BOP, "gravel_beach");
-    public static final ResourceLocation HIGHLAND = ResourceLocation.fromNamespaceAndPath(BOP, "highland");
-    public static final ResourceLocation HOT_SPRINGS = ResourceLocation.fromNamespaceAndPath(BOP, "hot_springs");
-    public static final ResourceLocation JACARANDA_GLADE = ResourceLocation.fromNamespaceAndPath(BOP, "jacaranda_glade");
-    public static final ResourceLocation JADE_CLIFFS = ResourceLocation.fromNamespaceAndPath(BOP, "jade_cliffs");
-    public static final ResourceLocation LAVENDER_FIELD = ResourceLocation.fromNamespaceAndPath(BOP, "lavender_field");
-    public static final ResourceLocation LUSH_DESERT = ResourceLocation.fromNamespaceAndPath(BOP, "lush_desert");
-    public static final ResourceLocation LUSH_SAVANNA = ResourceLocation.fromNamespaceAndPath(BOP, "lush_savanna");
+    public static final ResourceKey<Biome> DUNE_BEACH = key("dune_beach");
+    public static final ResourceKey<Biome> END_WILDS = key("end_wilds");
+    public static final ResourceKey<Biome> END_REEF = key("end_reef");
+    public static final ResourceKey<Biome> END_CORRUPTION = key("end_corruption");
+    public static final ResourceKey<Biome> ERUPTING_INFERNO = key("erupting_inferno");
+    public static final ResourceKey<Biome> FIELD = key("field");
+    public static final ResourceKey<Biome> FIR_CLEARING = key("fir_clearing");
+    public static final ResourceKey<Biome> FLOODPLAIN = key("floodplain");
+    public static final ResourceKey<Biome> FORESTED_FIELD = key("forested_field");
+    public static final ResourceKey<Biome> FUNGAL_JUNGLE = key("fungal_jungle");
+    public static final ResourceKey<Biome> GLOWING_GROTTO = key("glowing_grotto");
+    public static final ResourceKey<Biome> GRASSLAND = key("grassland");
+    public static final ResourceKey<Biome> GRAVEL_BEACH = key("gravel_beach");
+    public static final ResourceKey<Biome> HIGHLAND = key("highland");
+    public static final ResourceKey<Biome> HOT_SPRINGS = key("hot_springs");
+    public static final ResourceKey<Biome> JACARANDA_GLADE = key("jacaranda_glade");
+    public static final ResourceKey<Biome> JADE_CLIFFS = key("jade_cliffs");
+    public static final ResourceKey<Biome> LAVENDER_FIELD = key("lavender_field");
+    public static final ResourceKey<Biome> LUSH_DESERT = key("lush_desert");
+    public static final ResourceKey<Biome> LUSH_SAVANNA = key("lush_savanna");
 
-    public static final ResourceLocation MAPLE_WOODS = ResourceLocation.fromNamespaceAndPath(BOP, "maple_woods");
-    public static final ResourceLocation MARSH = ResourceLocation.fromNamespaceAndPath(BOP, "marsh");
-    public static final ResourceLocation MEDITERRANEAN_FOREST = ResourceLocation.fromNamespaceAndPath(BOP, "mediterranean_forest");
-    public static final ResourceLocation MOOR = ResourceLocation.fromNamespaceAndPath(BOP, "moor");
-    public static final ResourceLocation MUSKEG = ResourceLocation.fromNamespaceAndPath(BOP, "muskeg");
-    public static final ResourceLocation MYSTIC_GROVE = ResourceLocation.fromNamespaceAndPath(BOP, "mystic_grove");
-    public static final ResourceLocation OLD_GROWTH_DEAD_FOREST = ResourceLocation.fromNamespaceAndPath(BOP, "old_growth_dead_forest");
-    public static final ResourceLocation OLD_GROWTH_WOODLAND = ResourceLocation.fromNamespaceAndPath(BOP, "old_growth_woodland");
-    public static final ResourceLocation OMINOUS_WOODS = ResourceLocation.fromNamespaceAndPath(BOP, "ominous_woods");
-    public static final ResourceLocation ORCHARD = ResourceLocation.fromNamespaceAndPath(BOP, "orchard");
-    public static final ResourceLocation ORIGIN_VALLEY = ResourceLocation.fromNamespaceAndPath(BOP, "origin_valley");
-    public static final ResourceLocation OVERGROWN_GREENS = ResourceLocation.fromNamespaceAndPath(BOP, "overgrown_greens");
-    public static final ResourceLocation PASTURE = ResourceLocation.fromNamespaceAndPath(BOP, "pasture");
-    public static final ResourceLocation PRAIRIE = ResourceLocation.fromNamespaceAndPath(BOP, "prairie");
-    public static final ResourceLocation PUMPKIN_PATCH = ResourceLocation.fromNamespaceAndPath(BOP, "pumpkin_patch");
+    public static final ResourceKey<Biome> MAPLE_WOODS = key("maple_woods");
+    public static final ResourceKey<Biome> MARSH = key("marsh");
+    public static final ResourceKey<Biome> MEDITERRANEAN_FOREST = key("mediterranean_forest");
+    public static final ResourceKey<Biome> MOOR = key("moor");
+    public static final ResourceKey<Biome> MUSKEG = key("muskeg");
+    public static final ResourceKey<Biome> MYSTIC_GROVE = key("mystic_grove");
+    public static final ResourceKey<Biome> OLD_GROWTH_DEAD_FOREST = key("old_growth_dead_forest");
+    public static final ResourceKey<Biome> OLD_GROWTH_WOODLAND = key("old_growth_woodland");
+    public static final ResourceKey<Biome> OMINOUS_WOODS = key("ominous_woods");
+    public static final ResourceKey<Biome> ORCHARD = key("orchard");
+    public static final ResourceKey<Biome> ORIGIN_VALLEY = key("origin_valley");
+    public static final ResourceKey<Biome> OVERGROWN_GREENS = key("overgrown_greens");
+    public static final ResourceKey<Biome> PASTURE = key("pasture");
+    public static final ResourceKey<Biome> PRAIRIE = key("prairie");
+    public static final ResourceKey<Biome> PUMPKIN_PATCH = key("pumpkin_patch");
 
-    public static final ResourceLocation RAINFOREST = ResourceLocation.fromNamespaceAndPath(BOP, "rainforest");
-    public static final ResourceLocation REDWOOD_FOREST = ResourceLocation.fromNamespaceAndPath(BOP, "redwood_forest");
-    public static final ResourceLocation ROCKY_RAINFOREST = ResourceLocation.fromNamespaceAndPath(BOP, "rocky_rainforest");
-    public static final ResourceLocation ROCKY_SHRUBLAND = ResourceLocation.fromNamespaceAndPath(BOP, "rocky_shrubland");
-    public static final ResourceLocation SCRUBLAND = ResourceLocation.fromNamespaceAndPath(BOP, "scrubland");
-    public static final ResourceLocation SEASONAL_FOREST = ResourceLocation.fromNamespaceAndPath(BOP, "seasonal_forest");
-    public static final ResourceLocation SHRUBLAND = ResourceLocation.fromNamespaceAndPath(BOP, "shrubland");
-    public static final ResourceLocation SNOWBLOSSOM_GROVE = ResourceLocation.fromNamespaceAndPath(BOP, "snowblossom_grove");
-    public static final ResourceLocation SNOWY_CONIFEROUS_FOREST = ResourceLocation.fromNamespaceAndPath(BOP, "snowy_coniferous_forest");
-    public static final ResourceLocation SNOWY_FIR_CLEARING = ResourceLocation.fromNamespaceAndPath(BOP, "snowy_fir_clearing");
-    public static final ResourceLocation SNOWY_MAPLE_WOODS = ResourceLocation.fromNamespaceAndPath(BOP, "snowy_maple_woods");
-    public static final ResourceLocation SPIDER_NEST = ResourceLocation.fromNamespaceAndPath(BOP, "spider_nest");
-    public static final ResourceLocation TROPICS = ResourceLocation.fromNamespaceAndPath(BOP, "tropics");
-    public static final ResourceLocation TUNDRA = ResourceLocation.fromNamespaceAndPath(BOP, "tundra");
-    public static final ResourceLocation UNDERGROWTH = ResourceLocation.fromNamespaceAndPath(BOP, "undergrowth");
-    public static final ResourceLocation VISCERAL_HEAP = ResourceLocation.fromNamespaceAndPath(BOP, "visceral_heap");
-    public static final ResourceLocation VOLCANO = ResourceLocation.fromNamespaceAndPath(BOP, "volcano");
-    public static final ResourceLocation VOLCANIC_PLAINS = ResourceLocation.fromNamespaceAndPath(BOP, "volcanic_plains");
-    public static final ResourceLocation WASTELAND = ResourceLocation.fromNamespaceAndPath(BOP, "wasteland");
-    public static final ResourceLocation WASTELAND_STEPPE = ResourceLocation.fromNamespaceAndPath(BOP, "wasteland_steppe");
-    public static final ResourceLocation WETLAND = ResourceLocation.fromNamespaceAndPath(BOP, "wetland");
-    public static final ResourceLocation WINTRY_ORIGIN_VALLEY = ResourceLocation.fromNamespaceAndPath(BOP, "wintry_origin_valley");
-    public static final ResourceLocation WITHERED_ABYSS = ResourceLocation.fromNamespaceAndPath(BOP, "withered_abyss");
-    public static final ResourceLocation WOODLAND = ResourceLocation.fromNamespaceAndPath(BOP, "woodland");
+    public static final ResourceKey<Biome> RAINFOREST = key("rainforest");
+    public static final ResourceKey<Biome> REDWOOD_FOREST = key("redwood_forest");
+    public static final ResourceKey<Biome> ROCKY_RAINFOREST = key("rocky_rainforest");
+    public static final ResourceKey<Biome> ROCKY_SHRUBLAND = key("rocky_shrubland");
+    public static final ResourceKey<Biome> SCRUBLAND = key("scrubland");
+    public static final ResourceKey<Biome> SEASONAL_FOREST = key("seasonal_forest");
+    public static final ResourceKey<Biome> SHRUBLAND = key("shrubland");
+    public static final ResourceKey<Biome> SNOWBLOSSOM_GROVE = key("snowblossom_grove");
+    public static final ResourceKey<Biome> SNOWY_CONIFEROUS_FOREST = key("snowy_coniferous_forest");
+    public static final ResourceKey<Biome> SNOWY_FIR_CLEARING = key("snowy_fir_clearing");
+    public static final ResourceKey<Biome> SNOWY_MAPLE_WOODS = key("snowy_maple_woods");
+    public static final ResourceKey<Biome> SPIDER_NEST = key("spider_nest");
+    public static final ResourceKey<Biome> TROPICS = key("tropics");
+    public static final ResourceKey<Biome> TUNDRA = key("tundra");
+    public static final ResourceKey<Biome> UNDERGROWTH = key("undergrowth");
+    public static final ResourceKey<Biome> VISCERAL_HEAP = key("visceral_heap");
+    public static final ResourceKey<Biome> VOLCANO = key("volcano");
+    public static final ResourceKey<Biome> VOLCANIC_PLAINS = key("volcanic_plains");
+    public static final ResourceKey<Biome> WASTELAND = key("wasteland");
+    public static final ResourceKey<Biome> WASTELAND_STEPPE = key("wasteland_steppe");
+    public static final ResourceKey<Biome> WETLAND = key("wetland");
+    public static final ResourceKey<Biome> WINTRY_ORIGIN_VALLEY = key("wintry_origin_valley");
+    public static final ResourceKey<Biome> WITHERED_ABYSS = key("withered_abyss");
+    public static final ResourceKey<Biome> WOODLAND = key("woodland");
+
+    private static ResourceKey<Biome> key(String path) {
+        return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(BOP, path));
+    }
 }

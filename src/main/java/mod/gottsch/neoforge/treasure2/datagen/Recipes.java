@@ -16,12 +16,11 @@
 package mod.gottsch.neoforge.treasure2.datagen;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
-import net.minecraft.resources.ResourceLocation;
 import java.util.concurrent.CompletableFuture;
 
 import mod.gottsch.neoforge.treasure2.core.block.TreasureBlocks;
 import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -31,6 +30,7 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /**
@@ -45,16 +45,35 @@ import net.minecraft.world.item.crafting.Ingredient;
  */
 public class Recipes extends RecipeProvider {
 
-    public Recipes(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(packOutput, lookupProvider);
+    private Recipes(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
+    }
+
+    /**
+     * @author Mark Gottschling on 12/13/2026
+     */
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(packOutput, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+            return new Recipes(registries, output);
+        }
+
+        @Override
+        public String getName() {
+            return "Treasure2 recipes";
+        }
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput output) {
+    protected void buildRecipes() {
         /*
          * treasure tool
          */
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.TREASURE_TOOL.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.TREASURE_TOOL.get())
                 .pattern("  i")
                 .pattern(" s ")
                 .pattern("x  ")
@@ -65,7 +84,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // pilferer's lock pick
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.PILFERERS_LOCK_PICK.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.PILFERERS_LOCK_PICK.get())
                 .pattern("xt")
                 .pattern("x ")
                 .define('x', Items.IRON_NUGGET)
@@ -74,7 +93,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // thief's lock pick
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.THIEFS_LOCK_PICK.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.THIEFS_LOCK_PICK.get())
                 .pattern("xt")
                 .pattern("x ")
                 .define('x', Items.IRON_INGOT)
@@ -83,7 +102,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // keyring
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.KEY_RING.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.KEY_RING.get())
                 .pattern("kx ")
                 .pattern("x x")
                 .pattern(" x ")
@@ -95,7 +114,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // pouch
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.POUCH.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.POUCH.get())
                 .pattern(" ct")
                 .pattern(" x ")
                 .define('t', TreasureItems.TREASURE_TOOL.get())
@@ -108,7 +127,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // spider key
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.SPIDER_KEY.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.SPIDER_KEY.get())
                 .pattern("kt ")
                 .pattern(" d ")
                 .pattern(" e ")
@@ -120,7 +139,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // topaz key
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.TOPAZ_KEY.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.TOPAZ_KEY.get())
                 .pattern("kt ")
                 .pattern(" d ")
                 .pattern(" g ")
@@ -132,7 +151,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // onyx key
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.ONYX_KEY.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.ONYX_KEY.get())
                 .pattern("kt ")
                 .pattern(" d ")
                 .pattern(" g ")
@@ -144,7 +163,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // ruby key
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.RUBY_KEY.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.RUBY_KEY.get())
                 .pattern("kt ")
                 .pattern(" d ")
                 .pattern(" r ")
@@ -156,7 +175,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // sapphire key
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.SAPPHIRE_KEY.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.SAPPHIRE_KEY.get())
                 .pattern("kt ")
                 .pattern(" d ")
                 .pattern(" s ")
@@ -168,7 +187,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // wither key
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TreasureItems.WITHER_KEY.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, TreasureItems.WITHER_KEY.get())
                 .pattern(" bt")
                 .pattern(" b ")
                 .pattern(" br")
@@ -179,14 +198,14 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // skull chest
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, TreasureBlocks.SKULL_CHEST.get())
+        ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, TreasureBlocks.SKULL_CHEST.get())
                 .requires(TreasureItems.TREASURE_TOOL.get())
                 .requires(Items.SKELETON_SKULL)
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
         // gold skull chest
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TreasureBlocks.GOLD_SKULL_CHEST.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, TreasureBlocks.GOLD_SKULL_CHEST.get())
                 .pattern("ggt")
                 .pattern("gxg")
                 .pattern("ggg")
@@ -197,7 +216,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // crystal skull chest
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TreasureBlocks.CRYSTAL_SKULL_CHEST.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, TreasureBlocks.CRYSTAL_SKULL_CHEST.get())
                 .pattern("ggt")
                 .pattern("gxg")
                 .pattern("ggg")
@@ -208,20 +227,20 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // wither planks
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_PLANKS.get(), 4)
+        ShapelessRecipeBuilder.shapeless(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_PLANKS.get(), 4)
                 .requires(Ingredient.of(TreasureBlocks.WITHERWOOD_LOG.get(), TreasureBlocks.WITHERWOOD_WOOD.get(),
                         TreasureBlocks.STRANGLED_WITHERWOOD_LOG.get()))
                 .unlockedBy("has_log", has(TreasureBlocks.WITHERWOOD_LOG.get()))
                 .save(output);
 
         // a hollow log is half a log: two planks
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_PLANKS.get(), 2)
+        ShapelessRecipeBuilder.shapeless(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_PLANKS.get(), 2)
                 .requires(TreasureBlocks.HOLLOW_WITHERWOOD_LOG.get())
                 .unlockedBy("has_hollow_log", has(TreasureBlocks.HOLLOW_WITHERWOOD_LOG.get()))
-                .save(output, ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "witherwood_planks_from_hollow_log"));
+                .save(output, Treasure.MODID + ":" + "witherwood_planks_from_hollow_log");
 
         // hollow witherwood logs: a ring of logs, hollowed out
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.HOLLOW_WITHERWOOD_LOG.get(), 8)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.HOLLOW_WITHERWOOD_LOG.get(), 8)
                 .pattern("www")
                 .pattern("w w")
                 .pattern("www")
@@ -230,14 +249,14 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // a strangled log: wind strangle vines round a log
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.STRANGLED_WITHERWOOD_LOG.get())
+        ShapelessRecipeBuilder.shapeless(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.STRANGLED_WITHERWOOD_LOG.get())
                 .requires(TreasureBlocks.WITHERWOOD_LOG.get())
                 .requires(TreasureBlocks.CLINGING_STRANGLE_VINES.get())
                 .unlockedBy("has_strangle_vines", has(TreasureBlocks.CLINGING_STRANGLE_VINES.get()))
                 .save(output);
 
         // witherwood stairs
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_STAIRS.get(), 4)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_STAIRS.get(), 4)
                 .pattern("  w")
                 .pattern(" ww")
                 .pattern("www")
@@ -246,7 +265,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood slab
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_SLAB.get(), 6)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_SLAB.get(), 6)
                 .pattern("   ")
                 .pattern("   ")
                 .pattern("www")
@@ -255,7 +274,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood wood
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_WOOD.get(), 4)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_WOOD.get(), 4)
                 .pattern("ww")
                 .pattern("ww")
                 .define('w', Ingredient.of(TreasureBlocks.WITHERWOOD_LOG.get()))
@@ -263,7 +282,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood fence
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_FENCE.get(), 3)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_FENCE.get(), 3)
                 .pattern("w#w")
                 .pattern("w#w")
                 .define('#', Items.STICK)
@@ -272,7 +291,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood fence gate
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_FENCE_GATE.get(), 3)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_FENCE_GATE.get(), 3)
                 .pattern("#w#")
                 .pattern("#w#")
                 .define('#', Items.STICK)
@@ -281,7 +300,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood door
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_DOOR.get(), 3)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.BUILDING_BLOCKS, TreasureBlocks.WITHERWOOD_DOOR.get(), 3)
                 .pattern("ww")
                 .pattern("ww")
                 .pattern("ww")
@@ -290,7 +309,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood trapdoor
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TreasureBlocks.WITHERWOOD_TRAPDOOR.get(), 2)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.REDSTONE, TreasureBlocks.WITHERWOOD_TRAPDOOR.get(), 2)
                 .pattern("www")
                 .pattern("www")
                 .define('w', Ingredient.of(TreasureBlocks.WITHERWOOD_PLANKS.get()))
@@ -298,20 +317,20 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood pressure plate
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TreasureBlocks.WITHERWOOD_PRESSURE_PLATE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.REDSTONE, TreasureBlocks.WITHERWOOD_PRESSURE_PLATE.get())
                 .pattern("ww")
                 .define('w', Ingredient.of(TreasureBlocks.WITHERWOOD_PLANKS.get()))
                 .unlockedBy("has_planks", has(TreasureBlocks.WITHERWOOD_PLANKS.get()))
                 .save(output);
 
         // witherwood button
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, TreasureBlocks.WITHERWOOD_BUTTON.get(), 4)
+        ShapelessRecipeBuilder.shapeless(items, RecipeCategory.REDSTONE, TreasureBlocks.WITHERWOOD_BUTTON.get(), 4)
                 .requires(Ingredient.of(TreasureBlocks.WITHERWOOD_PLANKS.get()))
                 .unlockedBy("has_planks", has(TreasureBlocks.WITHERWOOD_PLANKS.get()))
                 .save(output);
 
         // witherwood sign
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TreasureBlocks.WITHERWOOD_SIGN.get(), 3)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, TreasureBlocks.WITHERWOOD_SIGN.get(), 3)
                 .pattern("www")
                 .pattern("www")
                 .pattern(" # ")
@@ -321,17 +340,17 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // witherwood hanging sign
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TreasureBlocks.WITHERWOOD_HANGING_SIGN.get(), 6)
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, TreasureBlocks.WITHERWOOD_HANGING_SIGN.get(), 6)
                 .pattern("# #")
                 .pattern("www")
                 .pattern("www")
-                .define('#', Items.CHAIN)
+                .define('#', Items.IRON_CHAIN)
                 .define('w', Ingredient.of(TreasureBlocks.STRIPPED_WITHERWOOD_LOG.get()))
                 .unlockedBy("has_planks", has(TreasureBlocks.WITHERWOOD_PLANKS.get()))
                 .save(output);
 
         // gravestones
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.SKULL_AND_CROSSBONES.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.SKULL_AND_CROSSBONES.get())
                 .pattern("  t")
                 .pattern(" b ")
                 .pattern("b b")
@@ -340,7 +359,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_COBBLESTONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_COBBLESTONE.get())
                 .pattern("  t")
                 .pattern("   ")
                 .pattern(" s ")
@@ -349,7 +368,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_MOSSY_COBBLESTONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_MOSSY_COBBLESTONE.get())
                 .pattern("  t")
                 .pattern("   ")
                 .pattern(" s ")
@@ -358,7 +377,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_OBSIDIAN.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_OBSIDIAN.get())
                 .pattern("  t")
                 .pattern("   ")
                 .pattern(" s ")
@@ -367,7 +386,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_POLISHED_GRANITE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_POLISHED_GRANITE.get())
                 .pattern("  t")
                 .pattern("   ")
                 .pattern(" s ")
@@ -376,7 +395,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_SMOOTH_QUARTZ.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_SMOOTH_QUARTZ.get())
                 .pattern("  t")
                 .pattern("   ")
                 .pattern(" s ")
@@ -385,7 +404,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_STONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE1_STONE.get())
                 .pattern("  t")
                 .pattern("   ")
                 .pattern(" s ")
@@ -395,7 +414,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // gravestone 2
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_COBBLESTONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_COBBLESTONE.get())
                 .pattern("  t")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -404,7 +423,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_MOSSY_COBBLESTONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_MOSSY_COBBLESTONE.get())
                 .pattern("  t")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -413,7 +432,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_OBSIDIAN.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_OBSIDIAN.get())
                 .pattern("  t")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -422,7 +441,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_POLISHED_GRANITE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_POLISHED_GRANITE.get())
                 .pattern("  t")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -431,7 +450,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_SMOOTH_QUARTZ.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_SMOOTH_QUARTZ.get())
                 .pattern("  t")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -440,7 +459,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_STONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE2_STONE.get())
                 .pattern("  t")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -450,7 +469,7 @@ public class Recipes extends RecipeProvider {
                 .save(output);
 
         // gravestone 3
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_COBBLESTONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_COBBLESTONE.get())
                 .pattern(" st")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -459,7 +478,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_MOSSY_COBBLESTONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_MOSSY_COBBLESTONE.get())
                 .pattern(" st")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -468,7 +487,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_OBSIDIAN.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_OBSIDIAN.get())
                 .pattern(" st")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -477,7 +496,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_POLISHED_GRANITE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_POLISHED_GRANITE.get())
                 .pattern(" st")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -486,7 +505,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_SMOOTH_QUARTZ.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_SMOOTH_QUARTZ.get())
                 .pattern(" st")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -495,7 +514,7 @@ public class Recipes extends RecipeProvider {
                 .unlockedBy("has_tool", has(TreasureItems.TREASURE_TOOL.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_STONE.get())
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, TreasureBlocks.GRAVESTONE3_STONE.get())
                 .pattern(" st")
                 .pattern(" s ")
                 .pattern(" s ")
@@ -506,39 +525,39 @@ public class Recipes extends RecipeProvider {
 
         // copper weapons smelting
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(TreasureItems.CHIPPED_COPPER_SHORT_SWORD.get()), RecipeCategory.COMBAT,
-                        Items.COPPER_INGOT, 1.0f, 200)
-                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(TreasureItems.CHIPPED_COPPER_SHORT_SWORD.get())))
+                        CookingBookCategory.MISC, Items.COPPER_INGOT, 1.0f, 200)
+                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(items, TreasureItems.CHIPPED_COPPER_SHORT_SWORD.get())))
                 .save(output, "copper_ingot_from_chipped_short_sword");
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(TreasureItems.COPPER_SHORT_SWORD.get()), RecipeCategory.COMBAT,
-                        Items.COPPER_INGOT, 1.0f, 200)
-                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(TreasureItems.COPPER_SHORT_SWORD.get())))
+                        CookingBookCategory.MISC, Items.COPPER_INGOT, 1.0f, 200)
+                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(items, TreasureItems.COPPER_SHORT_SWORD.get())))
                 .save(output, "copper_ingot_from_short_sword");
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(TreasureItems.COPPER_BROAD_AXE.get()), RecipeCategory.COMBAT,
-                        Items.COPPER_INGOT, 1.0f, 200)
-                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(TreasureItems.COPPER_BROAD_AXE.get())))
+                        CookingBookCategory.MISC, Items.COPPER_INGOT, 1.0f, 200)
+                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(items, TreasureItems.COPPER_BROAD_AXE.get())))
                 .save(output, "copper_ingot_from_broad_axe");
 
         // iron weapons smelting
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(TreasureItems.CHIPPED_IRON_SHORT_SWORD.get()), RecipeCategory.COMBAT,
-                        Items.IRON_INGOT, 1.0f, 200)
-                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(TreasureItems.CHIPPED_IRON_SHORT_SWORD.get())))
+                        CookingBookCategory.MISC, Items.IRON_INGOT, 1.0f, 200)
+                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(items, TreasureItems.CHIPPED_IRON_SHORT_SWORD.get())))
                 .save(output, "iron_ingot_from_chipped_short_sword");
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(TreasureItems.IRON_SHORT_SWORD.get()), RecipeCategory.COMBAT,
-                        Items.IRON_INGOT, 1.0f, 200)
-                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(TreasureItems.IRON_SHORT_SWORD.get())))
+                        CookingBookCategory.MISC, Items.IRON_INGOT, 1.0f, 200)
+                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(items, TreasureItems.IRON_SHORT_SWORD.get())))
                 .save(output, "iron_ingot_from_short_sword");
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(TreasureItems.IRON_BROAD_AXE.get()), RecipeCategory.COMBAT,
-                        Items.IRON_INGOT, 1.0f, 200)
-                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(TreasureItems.IRON_BROAD_AXE.get())))
+                        CookingBookCategory.MISC, Items.IRON_INGOT, 1.0f, 200)
+                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(items, TreasureItems.IRON_BROAD_AXE.get())))
                 .save(output, "iron_ingot_from_broad_axe");
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(TreasureItems.IRON_DWARVEN_AXE.get()), RecipeCategory.COMBAT,
-                        Items.IRON_INGOT, 1.0f, 200)
-                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(TreasureItems.IRON_DWARVEN_AXE.get())))
+                        CookingBookCategory.MISC, Items.IRON_INGOT, 1.0f, 200)
+                .unlockedBy("has_weapon", inventoryTrigger(ItemPredicate.Builder.item().of(items, TreasureItems.IRON_DWARVEN_AXE.get())))
                 .save(output, "iron_ingot_from_dwarven_axe");
     }
 }

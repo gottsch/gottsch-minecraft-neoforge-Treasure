@@ -15,6 +15,9 @@
  */
 package mod.gottsch.neoforge.treasure2.core.persistence;
 
+import com.mojang.serialization.Codec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.cache.TreasureChestCache;
 import mod.gottsch.neoforge.treasure2.core.rarity.RarityWeightsManager;
@@ -28,7 +31,11 @@ import net.minecraft.world.level.saveddata.SavedData;
  */
 public class TreasureSavedData extends SavedData {
 
+	/** the file's name before Minecraft 26.1 */
 	private static final String TREASURE = Treasure.MODID;
+
+	private static final SavedDataType<TreasureSavedData> TYPE = new SavedDataType<>(
+			Identifier.fromNamespaceAndPath(Treasure.MODID, "treasure"), level -> create(), TreasureSavedData::codec);
 
 	public static TreasureSavedData create() {
 		return new TreasureSavedData();
@@ -48,7 +55,6 @@ public class TreasureSavedData extends SavedData {
 		return create();
 	}
 
-	@Override
 	public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
 		try {
 			TreasureChestCache.save(tag, registries);
@@ -63,8 +69,10 @@ public class TreasureSavedData extends SavedData {
 	}
 
 	public static TreasureSavedData get(ServerLevel level) {
-		return level.getDataStorage().computeIfAbsent(
-				new SavedData.Factory<>(TreasureSavedData::create, TreasureSavedData::load, null),
-				TREASURE);
+		return LegacySavedData.getOrImport(level, TYPE, TREASURE, codec(level));
+	}
+
+	private static Codec<TreasureSavedData> codec(ServerLevel level) {
+		return CompoundTag.CODEC.xmap(tag -> load(tag, level.registryAccess()), data -> data.save(new CompoundTag(), level.registryAccess()));
 	}
 }

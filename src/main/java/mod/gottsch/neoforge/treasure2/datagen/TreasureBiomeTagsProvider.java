@@ -23,13 +23,12 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.level.biome.Biome;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biomes;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -37,8 +36,8 @@ import java.util.concurrent.CompletableFuture;
  */
 public class TreasureBiomeTagsProvider extends BiomeTagsProvider {
 
-    public TreasureBiomeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, ExistingFileHelper existingFileHelper) {
-        super(output, lookup, Treasure.MODID, existingFileHelper);
+    public TreasureBiomeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+        super(output, lookup, Treasure.MODID);
     }
 
     @Override
@@ -311,7 +310,7 @@ public class TreasureBiomeTagsProvider extends BiomeTagsProvider {
         tag(TreasureTags.Biomes.ALL_OVERWORLD).addOptional(BiomesOPlenty.WINTRY_ORIGIN_VALLEY);
 
         // BWG
-        tag(TreasureTags.Biomes.ALL_OVERWORLD).addOptionalTag(ResourceLocation.fromNamespaceAndPath(BiomesWeveGone.BWG, "overworld"));
+        tag(TreasureTags.Biomes.ALL_OVERWORLD).addOptionalTag(TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(BiomesWeveGone.BWG, "overworld")));
 
         tag(TreasureTags.Biomes.WITHER_BIOME_BLACKLIST).addTag(BiomeTags.IS_OCEAN);
     }

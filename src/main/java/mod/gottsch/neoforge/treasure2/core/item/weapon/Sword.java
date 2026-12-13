@@ -15,33 +15,35 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item.weapon;
 
-import java.util.List;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.minecraft.world.item.ItemInstance;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 
 /**
- * This wrapper allows float values for attack damage. In 1.21 the float damage is applied
- * through {@link TreasureWeapons#createAttributes(Tier, float, float)} on the item properties
- * (no reflection, no int truncation).
+ * A sword with an optional power attack. There is no vanilla sword class to extend any more: what
+ * makes an item a sword is set on its properties by {@code Item.Properties.sword()}.
  *
  * @author Mark Gottschling May 8, 2023
  */
-public class Sword extends SwordItem implements IWeapon {
+public class Sword extends Item implements IWeapon {
 	private float criticalChance;
 	private float criticalDamage;
 
-	public Sword(Tier tier, float damageModifier, float speedModifier, Item.Properties properties) {
+	public Sword(ToolMaterial tier, float damageModifier, float speedModifier, Item.Properties properties) {
 		this(tier, damageModifier, speedModifier, 0f, 0f, properties);
 	}
 
-	public Sword(Tier tier, float damageModifier, float speedModifier, float criticalChance, float criticalDamage, Item.Properties properties) {
-		super(tier, properties.attributes(TreasureWeapons.createAttributes(tier, damageModifier, speedModifier)));
+	public Sword(ToolMaterial tier, float damageModifier, float speedModifier, float criticalChance, float criticalDamage, Item.Properties properties) {
+		super(properties.sword(tier, damageModifier, speedModifier));
 		this.criticalChance = criticalChance;
 		this.criticalDamage = criticalDamage;
 	}
@@ -49,16 +51,24 @@ public class Sword extends SwordItem implements IWeapon {
 	@Override
 	public Component getName(ItemStack itemStack) {
 		if (isUnique()) {
-			return Component.translatable(this.getDescriptionId(itemStack)).withStyle(ChatFormatting.YELLOW);
+			return Component.translatable(this.getDescriptionId()).withStyle(ChatFormatting.YELLOW);
 		} else {
-			return Component.translatable(this.getDescriptionId(itemStack));
+			return Component.translatable(this.getDescriptionId());
 		}
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		appendStats(stack, context.level(), tooltip, flag);
 		appendHoverExtras(stack, context.level(), tooltip, flag);
+	}
+
+	/**
+	 * Sweeping now goes by the {@code minecraft:swords} item tag, which Treasure2's weapons aren't in.
+	 */
+	@Override
+	public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
+		return itemAbility == ItemAbilities.SWORD_SWEEP || super.canPerformAction(stack, itemAbility);
 	}
 
 	public float getCriticalChance() {

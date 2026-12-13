@@ -15,6 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.gottschcore.util.ModUtil;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.Treasure;
@@ -104,25 +106,25 @@ public class LockItem extends Item implements ILockEffects {
 	 * Accepts Keys: [list] [color = Gold]
 	 */
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-		super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+		super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
 
-		tooltipComponents.add(Component.translatable(LangUtil.tooltip("key_lock.rarity"),
+		tooltipComponents.accept(Component.translatable(LangUtil.tooltip("key_lock.rarity"),
 				ChatFormatting.BLUE + Component.translatable(getRarity(Minecraft.getInstance().level.registryAccess()).getName().toLowerCase()).getString().toUpperCase() ));
-		tooltipComponents.add(Component.translatable(LangUtil.tooltip("key_lock.category"), ChatFormatting.GOLD + Component.translatable(getCategory().toString().toLowerCase()).getString().toUpperCase()));
+		tooltipComponents.accept(Component.translatable(LangUtil.tooltip("key_lock.category"), ChatFormatting.GOLD + Component.translatable(getCategory().toString().toLowerCase()).getString().toUpperCase()));
 
-		LangUtil.appendAdvancedHoverText(tooltipComponents, tt -> {
+		LangUtil.appendAdvancedHoverText(tooltipComponents, tooltipFlag, tt -> {
 			MutableComponent craftable = null;
 			if (isCraftable()) {
 				craftable = Component.translatable(LangUtil.tooltip("boolean.yes")).withStyle(ChatFormatting.GREEN);
 			} else {
 				craftable = Component.translatable(LangUtil.tooltip("boolean.no")).withStyle(ChatFormatting.DARK_RED);
 			}
-			tooltipComponents.add(Component.translatable(LangUtil.tooltip("key_lock.craftable"), craftable));
-			tooltipComponents.add(Component.translatable(LangUtil.tooltip("key_lock.accepts_keys")));
+			tooltipComponents.accept(Component.translatable(LangUtil.tooltip("key_lock.craftable"), craftable));
+			tooltipComponents.accept(Component.translatable(LangUtil.tooltip("key_lock.accepts_keys")));
 			getKeys().forEach(key -> {
-				tooltipComponents.add(Component.literal("- ")
-						.append(Component.translatable(key.getDescription().getString()).withStyle(ChatFormatting.DARK_GREEN)));
+				tooltipComponents.accept(Component.literal("- ")
+						.append(Component.translatable(key.getDescriptionId()).withStyle(ChatFormatting.DARK_GREEN)));
 			});
 
 			appendHoverSpecials(stack, context.level(), tooltipComponents, tooltipFlag);
@@ -130,10 +132,10 @@ public class LockItem extends Item implements ILockEffects {
 		});
 	}
 
-	public  void appendHoverSpecials(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
+	public  void appendHoverSpecials(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
 	}
 
-	public void appendHoverExtras(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
+	public void appendHoverExtras(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
 	}
 
 	/**

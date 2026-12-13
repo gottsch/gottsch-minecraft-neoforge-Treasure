@@ -15,12 +15,13 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * A wisp: a soft, full-bright, pale green-white orb, a third of a block or more across, that wanders
@@ -29,16 +30,15 @@ import net.neoforged.api.distmarker.OnlyIn;
  *
  * @author Mark Gottschling on 10/18/2026
  */
-@OnlyIn(Dist.CLIENT)
-public class WispParticle extends TextureSheetParticle {
+public class WispParticle extends SingleQuadParticle {
 	private final float maxAlpha;
 	private final float phase;
 	/** the way it is wandering, turned a little every tick */
 	private float heading;
 	private final float turn;
 
-	protected WispParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-		super(level, x, y, z, 0, 0, 0);
+	protected WispParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, TextureAtlasSprite sprite) {
+		super(level, x, y, z, 0, 0, 0, sprite);
 		this.xd = xd;
 		this.yd = yd;
 		this.zd = zd;
@@ -82,16 +82,15 @@ public class WispParticle extends TextureSheetParticle {
 	}
 
 	@Override
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+	public SingleQuadParticle.Layer getLayer() {
+		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
 
 	@Override
-	protected int getLightColor(float partialTick) {
+	protected int getLightCoords(float partialTick) {
 		return 0xF000F0;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static class Provider implements ParticleProvider<SimpleParticleType> {
 		private final SpriteSet sprites;
 
@@ -100,9 +99,8 @@ public class WispParticle extends TextureSheetParticle {
 		}
 
 		@Override
-		public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {
-			WispParticle particle = new WispParticle(level, x, y, z, xd, yd, zd);
-			particle.pickSprite(sprites);
+		public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, RandomSource random) {
+			WispParticle particle = new WispParticle(level, x, y, z, xd, yd, zd, sprites.get(random));
 			return particle;
 		}
 	}

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "treasure2:hollow_witherwood_log"
-    }
+    "treasure2:hollow_witherwood_log"
   ],
   "result": {
     "count": 2,

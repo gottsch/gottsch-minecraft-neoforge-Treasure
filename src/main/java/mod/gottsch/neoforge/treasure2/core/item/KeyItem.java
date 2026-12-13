@@ -15,6 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.gottschcore.util.ModUtil;
 import mod.gottsch.neo.gottschcore.random.RandomHelper;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
@@ -137,25 +139,25 @@ public class KeyItem extends Item implements IKeyEffects {
 	 * 	 	Damageable: [Yes | No] [color = Dark Red | Green]
 	 */
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
 //		if (stack.getCapability(DURABILITY).isPresent()) {
 //			stack.getCapability(DURABILITY).ifPresent(cap -> {
 //				if (cap.isInfinite()) {
-//					tooltipComponents.add(Component.translatable(LangUtil.tooltip("cap.durability.amount.infinite")));
+//					tooltipComponents.accept(Component.translatable(LangUtil.tooltip("cap.durability.amount.infinite")));
 //				}
 //				else {
-//					tooltipComponents.add(Component.translatable(LangUtil.tooltip("cap.durability.amount"), cap.durability(stack.getItem()) - stack.getDamageValue(), cap.durability(stack.getItem())));
+//					tooltipComponents.accept(Component.translatable(LangUtil.tooltip("cap.durability.amount"), cap.durability(stack.getItem()) - stack.getDamageValue(), cap.durability(stack.getItem())));
 //				}
 //			});
 //		}
 //		else {
-//			tooltipComponents.add(Component.translatable(LangUtil.tooltip("cap.durability.amount"), /*stack.getMaxDamage() - stack.getDamageValue()*/"whaat", getDurability()));
+//			tooltipComponents.accept(Component.translatable(LangUtil.tooltip("cap.durability.amount"), /*stack.getMaxDamage() - stack.getDamageValue()*/"whaat", getDurability()));
 //		}
 
-		tooltipComponents.add(Component.translatable(LangUtil.tooltip("key_lock.rarity"), ChatFormatting.BLUE + Component.translatable(getRarity(Minecraft.getInstance().level.registryAccess()).getName().toLowerCase()).getString().toUpperCase() ));
-		tooltipComponents.add(Component.translatable(LangUtil.tooltip("key_lock.category"), ChatFormatting.GOLD + Component.translatable(getCategory().toString().toLowerCase()).getString().toUpperCase()));
+		tooltipComponents.accept(Component.translatable(LangUtil.tooltip("key_lock.rarity"), ChatFormatting.BLUE + Component.translatable(getRarity(Minecraft.getInstance().level.registryAccess()).getName().toLowerCase()).getString().toUpperCase() ));
+		tooltipComponents.accept(Component.translatable(LangUtil.tooltip("key_lock.category"), ChatFormatting.GOLD + Component.translatable(getCategory().toString().toLowerCase()).getString().toUpperCase()));
 
-		LangUtil.appendAdvancedHoverText(tooltipComponents, tt -> {
+		LangUtil.appendAdvancedHoverText(tooltipComponents, tooltipFlag, tt -> {
 			
 			// is breakable tooltip
 			MutableComponent breakable = null;
@@ -165,7 +167,7 @@ public class KeyItem extends Item implements IKeyEffects {
 			else {
 				breakable = Component.translatable(LangUtil.tooltip("boolean.no")).withStyle(ChatFormatting.GREEN);
 			}
-			tooltipComponents.add(
+			tooltipComponents.accept(
 					Component.translatable(LangUtil.tooltip("key_lock.breakable"), breakable));
 
 			MutableComponent craftable = null;
@@ -175,7 +177,7 @@ public class KeyItem extends Item implements IKeyEffects {
 			else {
 				craftable = Component.translatable(LangUtil.tooltip("boolean.no")).withStyle(ChatFormatting.DARK_RED);
 			}
-			tooltipComponents.add(Component.translatable(LangUtil.tooltip("key_lock.craftable"), craftable));
+			tooltipComponents.accept(Component.translatable(LangUtil.tooltip("key_lock.craftable"), craftable));
 		
 			appendHoverSpecials(stack, context.level(), tooltipComponents, tooltipFlag);
 			appendHoverExtras(stack, context.level(), tooltipComponents, tooltipFlag);
@@ -185,23 +187,16 @@ public class KeyItem extends Item implements IKeyEffects {
 		appendCurse(stack, tooltipComponents);
 	}
 
-	public void appendCurse(ItemStack stack, List<Component> tooltip) {
+	public void appendCurse(ItemStack stack, Consumer<Component> tooltip) {
 
 	}
 
-	public  void appendHoverSpecials(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
+	public  void appendHoverSpecials(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
 	}
 	
-	public void appendHoverExtras(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
+	public void appendHoverExtras(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
 	}
 
-	/**
-	 * 
-	 */
-	@Override
-	public boolean isValidRepairItem(ItemStack itemToRepair, ItemStack resourceItem) {
-		return resourceItem.getItem() == this || super.isValidRepairItem(itemToRepair, resourceItem);
-	}
 
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
@@ -588,7 +583,7 @@ public class KeyItem extends Item implements IKeyEffects {
 	 */
 	@Override
 	public int getMaxDamage(ItemStack stack) {
-		if (stack.getComponentsPatch().get(DataComponents.MAX_DAMAGE) != null) {
+		if (stack.getComponentsPatch().getPatch(DataComponents.MAX_DAMAGE) != null) {
 			return super.getMaxDamage(stack);
 		}
 		return getDurability();

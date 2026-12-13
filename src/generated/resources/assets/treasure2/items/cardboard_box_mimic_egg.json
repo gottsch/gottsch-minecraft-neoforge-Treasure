@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "treasure2:item/cardboard_box_mimic_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 7298656
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 4210752
+      }
+    ]
+  }
+}

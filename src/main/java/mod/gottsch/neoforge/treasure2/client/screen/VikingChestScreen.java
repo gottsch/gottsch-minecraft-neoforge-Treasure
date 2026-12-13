@@ -20,22 +20,20 @@ import java.awt.Color;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.config.Config;
 import mod.gottsch.neoforge.treasure2.core.inventory.VikingChestContainerMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class VikingChestScreen extends AbstractChestScreen<VikingChestContainerMenu> {
 
-	private static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/viking_chest.png");
+	private static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/viking_chest.png");
 	private static final Color CHEST_LIGHT_BROWN = new Color(188, 168, 142);
 	private static final Color CHEST_DARK_BROWN = new Color(38, 30, 14);
 
 	public VikingChestScreen(VikingChestContainerMenu screenContainer, Inventory playerInventory, Component title) {
-		super(screenContainer, playerInventory, title);
+		super(screenContainer, playerInventory, title, DEFAULT_IMAGE_WIDTH, Config.CLIENT.gui.enableCustomChestInventoryGui.get() ? 176 : DEFAULT_CHEST_HEIGHT);
 		if (Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
-			this.imageWidth = 176;
-			this.imageHeight = 176;
 			this.titleLabelY =+8;
 			this.inventoryLabelY = this.imageHeight - 102;
 			setBgTexture(BG_TEXTURE);
@@ -43,12 +41,12 @@ public class VikingChestScreen extends AbstractChestScreen<VikingChestContainerM
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 		if (Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
-			renderCustomLabels(guiGraphics, mouseX, mouseY);
+			extractCustomLabels(guiGraphics, mouseX, mouseY);
 		}
 		else {
-			super.renderLabels(guiGraphics, mouseX, mouseY);
+			super.extractLabels(guiGraphics, mouseX, mouseY);
 		}
 	}
 

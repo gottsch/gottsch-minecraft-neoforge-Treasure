@@ -56,7 +56,7 @@ public interface IWishableHandler {
 					if (block instanceof IWishingWellBlock) {
 						count++;
 					}
-					if (itemEntity.blockPosition().below().getY() > itemEntity.level().getMinBuildHeight()) {
+					if (itemEntity.blockPosition().below().getY() > itemEntity.level().getMinY()) {
 						block = itemEntity.level().getBlockState(pos.offset(x, -1, z)).getBlock();
 						if (block instanceof IWishingWellBlock) {
 							count++;

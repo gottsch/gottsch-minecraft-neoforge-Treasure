@@ -16,11 +16,11 @@
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import mod.gottsch.neoforge.treasure2.Treasure;
+import net.minecraft.util.Mth;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
+import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.entity.CardboardBoxBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -30,7 +30,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 
 /**
@@ -39,7 +39,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class CardboardBoxModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "cardboard_box"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "cardboard_box"), "main");
 	private final ModelPart base;
 	private final ModelPart lid;
 	private final ModelPart northFlap;
@@ -77,19 +77,19 @@ public class CardboardBoxModel extends AbstractTreasureChestModel {
 	}
 
 	@Override
-	public void updateModelLidRotation(AbstractTreasureChestBlockEntity blockEntity, float partialTicks) {
+	public void extractAngles(AbstractTreasureChestBlockEntity blockEntity, TreasureChestRenderState state, float partialTicks) {
+		super.extractAngles(blockEntity, state, partialTicks);
 		CardboardBoxBlockEntity be = (CardboardBoxBlockEntity) blockEntity;
-		
-		// update in the inner lid
-		float innerLidRotation = be.prevInnerLidAngle + (be.innerLidAngle - be.prevInnerLidAngle) * partialTicks;
-		innerLidRotation = 1.0F - innerLidRotation;
-		innerLidRotation = 1.0F - innerLidRotation * innerLidRotation * innerLidRotation;
-		getInnerLid().xRot = (innerLidRotation * (float) Math.PI / getAngleModifier()); // not negated
-		
-		float lidRotation = blockEntity.prevLidAngle + (blockEntity.lidAngle - blockEntity.prevLidAngle) * partialTicks;
-		lidRotation = 1.0F - lidRotation;
-		lidRotation = 1.0F - lidRotation * lidRotation * lidRotation;
-		getLid().zRot = -(lidRotation * (float) Math.PI / getAngleModifier());
+		state.extraAngle = Mth.lerp(partialTicks, be.prevInnerLidAngle, be.innerLidAngle);
+	}
+
+	@Override
+	public void setupAnim(TreasureChestRenderState state) {
+		resetPose();
+		getInnerLid().xRot = turn(state.extraAngle); // not negated
+		getLid().zRot = -turn(state.lidAngle);
+		rightFlap.zRot = -leftFlap.zRot;
+		southFlap.xRot = -northFlap.xRot;
 	}
 	
 	@Override
@@ -97,15 +97,6 @@ public class CardboardBoxModel extends AbstractTreasureChestModel {
 		return 0.8F;
 	}
 	
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay,
-			float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		rightFlap.zRot = -leftFlap.zRot;
-		southFlap.xRot = -northFlap.xRot;
-		
-		base.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 
 	@Override
 	public ModelPart getLid() {

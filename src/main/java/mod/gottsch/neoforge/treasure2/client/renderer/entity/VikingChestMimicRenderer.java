@@ -15,32 +15,18 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.VikingChestMimicModel;
 import mod.gottsch.neoforge.treasure2.client.renderer.entity.layer.VikingChestMimicLayer;
 import mod.gottsch.neoforge.treasure2.core.entity.monster.VikingChestMimic;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class VikingChestMimicRenderer extends MobRenderer<VikingChestMimic, VikingChestMimicModel<VikingChestMimic>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/viking_chest_mimic.png");
-    private final float scale;
+public class VikingChestMimicRenderer extends MimicRenderer<VikingChestMimic, VikingChestMimicModel> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/viking_chest_mimic.png");
 
     public VikingChestMimicRenderer(EntityRendererProvider.Context context) {
-        super(context, new VikingChestMimicModel<>(context.bakeLayer(VikingChestMimicModel.LAYER_LOCATION)), 0.5F);
-        this.addLayer(new VikingChestMimicLayer<>(this));
-        this.scale = 1.0F;
-    }
-
-    @Override
-    protected void scale(VikingChestMimic mimic, PoseStack pose, float scale) {
-        pose.scale(this.scale, this.scale, this.scale);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(VikingChestMimic entity) {
-        return TEXTURE;
+        super(context, new VikingChestMimicModel(context.bakeLayer(VikingChestMimicModel.LAYER_LOCATION)), TEXTURE);
+        this.addLayer(new VikingChestMimicLayer(this));
     }
 }

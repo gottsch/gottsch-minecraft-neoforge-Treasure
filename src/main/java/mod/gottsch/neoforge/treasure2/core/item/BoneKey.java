@@ -16,6 +16,8 @@
 package mod.gottsch.neoforge.treasure2.core.item;
 
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import mod.gottsch.neoforge.treasure2.core.block.entity.BoneChestBlockEntity;
 import mod.gottsch.neoforge.treasure2.core.block.entity.ITreasureChestBlockEntity;
@@ -32,7 +34,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.List;
 
 /**
  *
@@ -55,10 +56,10 @@ public class BoneKey extends KeyItem {
 	 * Specials: [text] [color=gold]
 	 */
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-		super.appendHoverText(stack, context, tooltip, flag);
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+		super.appendHoverText(stack, context, display, tooltip, flag);
 
-		tooltip.add(
+		tooltip.accept(
 				Component.translatable(LangUtil.tooltip("key_lock.specials"),
 						ChatFormatting.GOLD + Component.translatable(LangUtil.tooltip("key_lock.bone_key.specials")).getString())
 		);

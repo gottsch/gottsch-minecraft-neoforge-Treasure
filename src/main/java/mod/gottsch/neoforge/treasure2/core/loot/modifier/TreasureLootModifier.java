@@ -27,7 +27,7 @@ import mod.gottsch.neoforge.treasure2.core.loot.TreasureLootGenerators;
 import mod.gottsch.neoforge.treasure2.core.loot.TreasureLootTableTypes;
 import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -51,16 +51,16 @@ public class TreasureLootModifier extends LootModifier {
     public static final Supplier<MapCodec<TreasureLootModifier>> CODEC = Suppliers.memoize(()
             -> RecordCodecBuilder.mapCodec(inst -> codecStart(inst)
             .and(Codec.INT.fieldOf("count").forGetter(m -> m.count))
-            .and(ResourceLocation.CODEC.fieldOf("rarity").forGetter(m -> m.rarityName))
+            .and(Identifier.CODEC.fieldOf("rarity").forGetter(m -> m.rarityName))
             .and(Codec.DOUBLE.fieldOf("chance").forGetter(m -> m.chance))
             .apply(inst, TreasureLootModifier::new)));
 
     private final int count;
-    private final ResourceLocation rarityName;
+    private final Identifier rarityName;
     private final double chance;
 
-    protected TreasureLootModifier(LootItemCondition[] conditionsIn, int count, ResourceLocation rarityName, double chance) {
-        super(conditionsIn);
+    protected TreasureLootModifier(LootItemCondition[] conditionsIn, int priority, int count, Identifier rarityName, double chance) {
+        super(conditionsIn, priority);
         this.count = count;
         this.rarityName = rarityName;
         this.chance = chance;
@@ -77,7 +77,7 @@ public class TreasureLootModifier extends LootModifier {
 
         if (Config.SERVER.wealth.enableVanillaLootModifiers.get()
                 && context.getRandom().nextDouble() < chance) {
-            Vec3 vec3 = context.getParam(LootContextParams.ORIGIN);
+            Vec3 vec3 = context.getParameter(LootContextParams.ORIGIN);
             ILootGenerator lootGenerator = TreasureLootGenerators.GLOBAL_MODIFIER;
             Pair<List<ItemStack>, List<ItemStack>> lootStacks = lootGenerator.generateLoot(
                     context.getLevel(),

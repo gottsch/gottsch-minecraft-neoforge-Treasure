@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "treasure2:item/cauldron_chest_mimic_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 7232560
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 4868682
+      }
+    ]
+  }
+}

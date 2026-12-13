@@ -15,20 +15,17 @@
  */
 package mod.gottsch.neoforge.treasure2.core.event;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.FileToIdConverter;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.rarity.RarityLootTableAssociation;
 import mod.gottsch.neoforge.treasure2.core.registry.RarityLootTableAssociationRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 import java.util.Map;
 
@@ -36,33 +33,26 @@ import java.util.Map;
  * Handles loading custom rarity loot table association data from data packs.
  * @author by Mark Gottschling on 8/28/2025
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
-public class RarityLootTableAssociationDataHandler extends SimpleJsonResourceReloadListener {
-
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+@EventBusSubscriber(modid = Treasure.MODID)
+public class RarityLootTableAssociationDataHandler extends SimpleJsonResourceReloadListener<RarityLootTableAssociation> {
 
     private static final String DATA_DIRECTORY = "rarity_associations/loot_table";
 
     public RarityLootTableAssociationDataHandler() {
-        super(GSON, DATA_DIRECTORY);
+        super(RarityLootTableAssociation.CODEC, FileToIdConverter.json(DATA_DIRECTORY));
     }
 
     @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(new RarityLootTableAssociationDataHandler());
+    public static void onAddReloadListener(AddServerReloadListenersEvent event) {
+        event.addListener(Identifier.fromNamespaceAndPath(Treasure.MODID, DATA_DIRECTORY), new RarityLootTableAssociationDataHandler());
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> jsonElementMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, RarityLootTableAssociation> dataMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Treasure.LOGGER.info("loading rarity loot table associations from data packs...");
 
         RarityLootTableAssociationRegistry.clear();
 
-        jsonElementMap.forEach((location, jsonElement) ->
-                RarityLootTableAssociation.CODEC
-                        .parse(JsonOps.INSTANCE, jsonElement)
-                        .resultOrPartial(err -> Treasure.LOGGER.error("failed to parse rarity loot table association JSON for {}: {}", location, err))
-                        .ifPresent(RarityLootTableAssociationRegistry::register)
-        );
+        dataMap.values().forEach(RarityLootTableAssociationRegistry::register);
     }
 }

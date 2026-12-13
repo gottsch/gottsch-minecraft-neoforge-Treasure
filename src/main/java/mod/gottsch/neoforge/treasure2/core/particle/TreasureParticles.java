@@ -16,17 +16,10 @@
 package mod.gottsch.neoforge.treasure2.core.particle;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
-import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -36,7 +29,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * @author Mark Gottschling on Nov 26, 2022
  *
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class TreasureParticles {
 	public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, Treasure.MODID);
 
@@ -56,22 +48,5 @@ public class TreasureParticles {
 	// DOESNT WORK?
 	public static void register(IEventBus bus) {
 		PARTICLES.register(bus);
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	@SubscribeEvent
-	public static void registerFactories(RegisterParticleProvidersEvent event) {
-		event.registerSpriteSet(SPANISH_MOSS_PARTICLE.get(), SpanishMossParticle.Provider::new);
-		event.registerSpriteSet(MIST_PARTICLE.get(), MistParticle.Provider::new);
-		event.registerSpriteSet(BILLOWING_MIST_PARTICLE.get(), BillowingMistParticle.Provider::new);
-		event.registerSpriteSet(POISON_MIST_PARTICLE.get(), PoisonMistParticle.Provider::new);
-		event.registerSpriteSet(WITHER_MIST_PARTICLE.get(), WitherMistParticle.Provider::new);
-
-		event.registerSpriteSet(COPPER_COIN_PARTICLE.get(), CoinParticle.Provider::new);
-		event.registerSpriteSet(SILVER_COIN_PARTICLE.get(), CoinParticle.Provider::new);
-		event.registerSpriteSet(GOLD_COIN_PARTICLE.get(), CoinParticle.Provider::new);
-
-		event.registerSpriteSet(BLACK_SPORE_PARTICLE.get(), BlackSporeParticle.Provider::new);
-		event.registerSpriteSet(WISP_PARTICLE.get(), WispParticle.Provider::new);
 	}
 }

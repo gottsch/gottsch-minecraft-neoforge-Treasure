@@ -36,7 +36,7 @@ import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -55,7 +55,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import mod.gottsch.neoforge.treasure2.core.inventory.TreasureInventory;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -75,10 +75,10 @@ public class ChestGenerationHelper {
      *
      * @param random the random source.
      * @param rarity the rarity entry to filter loot tables by.
-     * @return an Optional containing the ResourceLocation, or empty if none are found.
+     * @return an Optional containing the Identifier, or empty if none are found.
      */
-    public static Optional<ResourceLocation> randomLootTable(RandomSource random, IRarity rarity) {
-        List<ResourceLocation> lootTables = LootTableRegistry.getLootTableIds(TreasureLootTableTypes.CHESTS.get(), rarity);
+    public static Optional<Identifier> randomLootTable(RandomSource random, IRarity rarity) {
+        List<Identifier> lootTables = LootTableRegistry.getLootTableIds(TreasureLootTableTypes.CHESTS.get(), rarity);
         if (lootTables.isEmpty()) {
             return Optional.empty();
         }
@@ -102,10 +102,10 @@ public class ChestGenerationHelper {
             return false;
         }
 
-        // NeoForge 1.21.1 port: the chest BE exposes its inventory directly as a public ItemStackHandler
+        // NeoForge 1.21.1 port: the chest BE exposes its inventory directly as a public inventory
         // (the Forge ForgeCapabilities.ITEM_HANDLER capability path is gone). The handler's
         // onContentsChanged hook already marks the BE dirty and syncs the contents to clients.
-        ItemStackHandler itemHandler = chestBlockEntity.itemHandler;
+        TreasureInventory itemHandler = chestBlockEntity.itemHandler;
 
         // guard against a missing generation context (e.g. sealed with no rarity ever recorded) so
         // loot generation degrades to a sane default instead of NPE-ing partway through and leaving
@@ -116,12 +116,12 @@ public class ChestGenerationHelper {
         }
 
         // 1. select a loot table for the chest
-        Optional<ResourceLocation> lootTableIdOpt = selectLootTable(chestBlockEntity, random, rarity);
+        Optional<Identifier> lootTableIdOpt = selectLootTable(chestBlockEntity, random, rarity);
         if (lootTableIdOpt.isEmpty()) {
             Treasure.LOGGER.warn("could not determine a loot table for chest at -> {}", chestBlockEntity.getBlockPos());
             return fillFromAltLootTable(level, random, chestBlockEntity, itemHandler, player);
         }
-        ResourceLocation lootTableId = lootTableIdOpt.get();
+        Identifier lootTableId = lootTableIdOpt.get();
 
         LootTable lootTable = LootTableRegistry.getLootTable(level, lootTableId);
         if (lootTable == LootTable.EMPTY) {
@@ -164,9 +164,9 @@ public class ChestGenerationHelper {
      * the chest stays sealed and tries again on the next open
      */
     private static boolean fillFromAltLootTable(ServerLevel level, RandomSource random,
-            AbstractTreasureChestBlockEntity chest, ItemStackHandler inventory, Player player) {
+            AbstractTreasureChestBlockEntity chest, TreasureInventory inventory, Player player) {
 
-        ResourceLocation tableId = chest.getAltLootTable();
+        Identifier tableId = chest.getAltLootTable();
         if (tableId == null) {
             return false;
         }
@@ -195,9 +195,9 @@ public class ChestGenerationHelper {
      * nothing, and anything that does not fit is dropped. A missing table is logged and skipped.</p>
      */
     private static void addSupplementalLoot(ServerLevel level, RandomSource random,
-            AbstractTreasureChestBlockEntity chest, ItemStackHandler inventory, Player player) {
+            AbstractTreasureChestBlockEntity chest, TreasureInventory inventory, Player player) {
 
-        ResourceLocation tableId = chest.getSupplementalLootTable();
+        Identifier tableId = chest.getSupplementalLootTable();
         if (tableId == null) {
             return;
         }
@@ -219,7 +219,7 @@ public class ChestGenerationHelper {
     /**
      * determines the loot table to use, preferring the one set on the chest entity, otherwise selecting a random one.
      */
-    private static Optional<ResourceLocation> selectLootTable(AbstractTreasureChestBlockEntity chest, RandomSource random, IRarity rarity) {
+    private static Optional<Identifier> selectLootTable(AbstractTreasureChestBlockEntity chest, RandomSource random, IRarity rarity) {
         // the loot table attachment defaults to an empty location rather than null, so treat that as "none"
         return Optional.ofNullable(chest.getLootTable())
                 .filter(lootTable -> !lootTable.getPath().isEmpty())
@@ -229,7 +229,7 @@ public class ChestGenerationHelper {
     /**
      * creates the LootContext needed for loot generation.
      */
-    public static LootContext createLootContext(ServerLevel level, BlockPos position, Player player, ResourceLocation lootTableId) {
+    public static LootContext createLootContext(ServerLevel level, BlockPos position, Player player, Identifier lootTableId) {
         LootParams.Builder paramsBuilder = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, new Vec3(position.getX(), position.getY(), position.getZ()));
         if (player != null) {
@@ -258,7 +258,7 @@ public class ChestGenerationHelper {
      * finds and adds loot from injectable loot tables based on rarity.
      */
     public static void addInjectedLoot(ServerLevel level, IRarity rarity, LootContext context, List<ItemStack> treasureOut, List<ItemStack> fillerOut) {
-        List<ResourceLocation> injectLootTables = LootTableRegistry.getLootTableIds(TreasureLootTableTypes.INJECTS.get(), rarity)
+        List<Identifier> injectLootTables = LootTableRegistry.getLootTableIds(TreasureLootTableTypes.INJECTS.get(), rarity)
                 .stream()
                 .filter(s -> s.getPath().contains(TreasureLootTableTypes.CHESTS.get().getName()))
                 .toList();
@@ -273,7 +273,7 @@ public class ChestGenerationHelper {
     /**
      * shuffles and places the generated loot into the inventory, respecting the original item counts from the primary loot table.
      */
-    private static void populateInventory(ItemStackHandler inventory, RandomSource random, List<ItemStack> itemStacks, int sizeLimit) {
+    private static void populateInventory(TreasureInventory inventory, RandomSource random, List<ItemStack> itemStacks, int sizeLimit) {
         // shuffle and add items
         Collections.shuffle(itemStacks, new Random());
         fillSlots(inventory, random, itemStacks.stream().limit(sizeLimit).toList());
@@ -288,7 +288,7 @@ public class ChestGenerationHelper {
      * @param chestCoords the coordinates of the chest being filled.
      * @param rarity      the rarity of the chest being filled.
      */
-    public static void addTreasureMap(ServerLevel level, RandomSource random, ItemStackHandler inventory, ICoords chestCoords, IRarity rarity) {
+    public static void addTreasureMap(ServerLevel level, RandomSource random, TreasureInventory inventory, ICoords chestCoords, IRarity rarity) {
         // 1. check if there is space and if maps are enabled and pass a probability check
         if (getEmptySlotsRandomized(inventory, random).isEmpty()
                 || !Config.SERVER.maps.enableMaps.get()
@@ -438,9 +438,9 @@ public class ChestGenerationHelper {
      * @param predicate      the predicate to filter loot pools.
      * @return a list of generated ItemStacks.
      */
-    private static List<ItemStack> getItemsFromLootTables(ServerLevel level, List<ResourceLocation> lootTableNames, LootContext lootContext, Predicate<LootPool> predicate) {
+    private static List<ItemStack> getItemsFromLootTables(ServerLevel level, List<Identifier> lootTableNames, LootContext lootContext, Predicate<LootPool> predicate) {
         List<ItemStack> itemStacks = new ArrayList<>();
-        for (ResourceLocation lootTableName : lootTableNames) {
+        for (Identifier lootTableName : lootTableNames) {
             LootTable lootTable = LootTableRegistry.getLootTable(level, lootTableName);
             if (lootTable != LootTable.EMPTY) {
                 lootTable.pools.stream()
@@ -458,7 +458,7 @@ public class ChestGenerationHelper {
      * @param random    the random source.
      * @param items     the list of items to add.
      */
-    private static void fillSlots(ItemStackHandler inventory, RandomSource random, List<ItemStack> items) {
+    private static void fillSlots(TreasureInventory inventory, RandomSource random, List<ItemStack> items) {
         List<Integer> emptySlots = getEmptySlotsRandomized(inventory, random);
         if (emptySlots.isEmpty()) return;
 
@@ -480,7 +480,7 @@ public class ChestGenerationHelper {
      * @param random    The random source for shuffling.
      * @return A list of shuffled empty slot indices.
      */
-    private static List<Integer> getEmptySlotsRandomized(ItemStackHandler inventory, RandomSource random) {
+    private static List<Integer> getEmptySlotsRandomized(TreasureInventory inventory, RandomSource random) {
         List<Integer> list = new ArrayList<>();
         for (int i = 0; i < inventory.getSlots(); ++i) {
             if (inventory.getStackInSlot(i).isEmpty()) {

@@ -105,13 +105,13 @@ public class RarityAdjustingWeightedCollection extends AdjustingWeightedCollecti
 		collection.clear();
 
 		if (tag.contains("original")) {
-			ListTag collectionList = tag.getList("original", Tag.TAG_COMPOUND);
+			ListTag collectionList = tag.getListOrEmpty("original");
 			collectionList.forEach(element -> {
 				CompoundTag e = (CompoundTag)element;
 				if (e.contains("key") && e.contains("right")) {
-					ModUtil.asLocation(e.getString("key")).ifPresent(rarityName -> {
+					ModUtil.asLocation(e.getStringOr("key", "")).ifPresent(rarityName -> {
 						TreasureRarities.getRarityByName(rarityName, registries).ifPresent(rarity -> {
-							Integer weight = e.getInt("right");
+							Integer weight = e.getIntOr("right", 0);
 
 							Pair<Integer, Integer> persistedPair = original.get(rarity);
 							super.add(Pair.of(persistedPair.getLeft(), weight), rarity);

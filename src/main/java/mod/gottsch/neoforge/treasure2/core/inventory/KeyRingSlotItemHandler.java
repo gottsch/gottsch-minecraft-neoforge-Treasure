@@ -15,16 +15,15 @@
  */
 package mod.gottsch.neoforge.treasure2.core.inventory;
 
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import mod.gottsch.neoforge.treasure2.core.item.KeyItem;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  * @author Mark Gottschling on Mar 12, 2018
  *
  */
-public class KeyRingSlotItemHandler extends SlotItemHandler {
+public class KeyRingSlotItemHandler extends ResourceHandlerSlot {
 
 	/**
 	 *
@@ -33,8 +32,8 @@ public class KeyRingSlotItemHandler extends SlotItemHandler {
 	 * @param xPosition
 	 * @param yPosition
 	 */
-	public KeyRingSlotItemHandler(IItemHandler inventoryIn, int index, int xPosition, int yPosition) {
-		super(inventoryIn, index, xPosition, yPosition);
+	public KeyRingSlotItemHandler(TreasureInventory inventoryIn, int index, int xPosition, int yPosition) {
+		super(inventoryIn, inventoryIn::set, index, xPosition, yPosition);
 	}
 
 	/**

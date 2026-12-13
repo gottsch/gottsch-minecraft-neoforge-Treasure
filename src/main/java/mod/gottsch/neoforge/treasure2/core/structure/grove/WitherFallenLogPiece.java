@@ -22,14 +22,13 @@ import mod.gottsch.neoforge.treasure2.core.structure.TreasureStructures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -91,10 +90,10 @@ public class WitherFallenLogPiece extends StructurePiece implements PieceBeardif
 
 	public WitherFallenLogPiece(CompoundTag tag) {
 		super(TreasureStructures.WITHER_FALLEN_LOG_PIECE.get(), tag);
-		this.origin = NbtUtils.readBlockPos(tag, ORIGIN).orElseThrow();
-		this.direction = Direction.from3DDataValue(tag.getInt(DIRECTION));
-		this.length = tag.getInt(LENGTH);
-		this.seed = tag.getLong(SEED);
+		this.origin = tag.read(ORIGIN, BlockPos.CODEC).orElseThrow();
+		this.direction = Direction.from3DDataValue(tag.getIntOr(DIRECTION, 0));
+		this.length = tag.getIntOr(LENGTH, 0);
+		this.seed = tag.getLongOr(SEED, 0L);
 	}
 
 	private static BoundingBox bounds(BlockPos origin, Direction direction, int length) {
@@ -107,7 +106,7 @@ public class WitherFallenLogPiece extends StructurePiece implements PieceBeardif
 
 	@Override
 	protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-		tag.put(ORIGIN, NbtUtils.writeBlockPos(origin));
+		tag.store(ORIGIN, BlockPos.CODEC, origin);
 		tag.putInt(DIRECTION, direction.get3DDataValue());
 		tag.putInt(LENGTH, length);
 		tag.putLong(SEED, seed);
@@ -122,8 +121,8 @@ public class WitherFallenLogPiece extends StructurePiece implements PieceBeardif
 					.setValue(WitherwoodRotatedPillarBlock.MOSSY, random.nextFloat() < MOSSY_PROBABILITY);
 			BlockState cover = random.nextFloat() < LEAF_LITTER_PROBABILITY
 					? TreasureBlocks.WITHERED_LEAF_LITTER.get().defaultBlockState()
-							.setValue(PinkPetalsBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
-							.setValue(PinkPetalsBlock.AMOUNT, 1 + random.nextInt(3))
+							.setValue(FlowerBedBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
+							.setValue(FlowerBedBlock.AMOUNT, 1 + random.nextInt(3))
 					: null;
 			if (cover == null && new XoroshiroRandomSource(seed ^ STRANGLE_VINES_SALT ^ i).nextFloat() < STRANGLE_VINES_PROBABILITY) {
 				cover = ((ClingingStrangleVinesBlock) TreasureBlocks.CLINGING_STRANGLE_VINES.get()).on(Direction.DOWN);

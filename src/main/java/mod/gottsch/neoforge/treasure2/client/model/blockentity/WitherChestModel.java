@@ -15,11 +15,9 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -28,7 +26,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * 
@@ -36,7 +34,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class WitherChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "wither_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "wither_chest"), "main");
 	private final ModelPart westDoor;
 	private final ModelPart eastDoor;
 	private final ModelPart main;
@@ -72,20 +70,12 @@ public class WitherChestModel extends AbstractTreasureChestModel {
 	}
 	
 	@Override
-	public void updateModelLidRotation(AbstractTreasureChestBlockEntity tileEntity, float partialTicks) {
-		float lidRotation = tileEntity.prevLidAngle + (tileEntity.lidAngle - tileEntity.prevLidAngle) * partialTicks;
-        lidRotation = 1.0F - lidRotation;
-        lidRotation = 1.0F - lidRotation * lidRotation * lidRotation;
-        getLid().yRot = -(lidRotation * (float)Math.PI / getAngleModifier());
-        getLid2().yRot = -getLid().yRot;
+	public void setupAnim(TreasureChestRenderState state) {
+		resetPose();
+		getLid().yRot = -turn(state.lidAngle);
+		getLid2().yRot = -getLid().yRot;
 	}
 	
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		westDoor.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		eastDoor.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		main.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 	
 	@Override
 	public ModelPart getLid() {

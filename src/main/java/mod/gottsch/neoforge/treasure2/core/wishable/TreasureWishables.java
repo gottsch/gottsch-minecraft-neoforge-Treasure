@@ -69,14 +69,14 @@ public class TreasureWishables {
 	}
 	
 //	public static void register(Item item) {
-//		ResourceLocation name = ModUtil.getName(item);
+//		Identifier name = ModUtil.getName(item);
 //		if (!BY_NAME.containsKey(name)) {
 //			BY_NAME.put(name, item);
 //		}
 //	}
 	
 //	public static void registerByRarity(IRarity rarity, Item item) {
-//		ResourceLocation name = ModUtil.getName(item);
+//		Identifier name = ModUtil.getName(item);
 //		BY_RARITY.put(rarity, item);
 //		RARITY_BY_NAME.put(name, rarity);
 //	}
@@ -90,7 +90,7 @@ public class TreasureWishables {
 //		RARITY_BY_NAME.clear();
 //	}
 	
-//	public static Optional<IRarity> getRarity(ResourceLocation name) {
+//	public static Optional<IRarity> getRarity(Identifier name) {
 //		if (RARITY_BY_NAME.containsKey(name)) {
 //			return Optional.of(RARITY_BY_NAME.get(name));
 //		}
@@ -98,16 +98,16 @@ public class TreasureWishables {
 //	}
 	
 //	public static Optional<IRarity> getRarity(Item wishable) {
-//		ResourceLocation name = ModUtil.getName(wishable);
+//		Identifier name = ModUtil.getName(wishable);
 //		return getRarity(name);
 //	}
 
 //	public static boolean isRegistered(Item item) {
-//		ResourceLocation name = ModUtil.getName(item);
+//		Identifier name = ModUtil.getName(item);
 //		return isRegistered(name);
 //	}
 	
-//	public static boolean isRegistered(ResourceLocation name) {
+//	public static boolean isRegistered(Identifier name) {
 //		return BY_NAME.containsKey(name);
 //	}
 }

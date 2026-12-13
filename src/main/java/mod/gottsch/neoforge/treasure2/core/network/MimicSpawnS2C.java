@@ -16,12 +16,11 @@
 package mod.gottsch.neoforge.treasure2.core.network;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -35,7 +34,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record MimicSpawnS2C(int entityId, float bodyYRot) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<MimicSpawnS2C> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "mimic_spawn_to_client"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(Treasure.MODID, "mimic_spawn_to_client"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, MimicSpawnS2C> STREAM_CODEC =
             StreamCodec.composite(
@@ -50,10 +49,7 @@ public record MimicSpawnS2C(int entityId, float bodyYRot) implements CustomPacke
 
     public static void handle(MimicSpawnS2C payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (Minecraft.getInstance().level == null) {
-                return;
-            }
-            Entity entity = Minecraft.getInstance().level.getEntity(payload.entityId());
+            Entity entity = context.player().level().getEntity(payload.entityId());
             if (entity != null) {
                 entity.setYBodyRot(payload.bodyYRot());
             }

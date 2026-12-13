@@ -42,7 +42,7 @@ public class StandardChestContainerMenu extends AbstractTreasureContainerMenu {
 	public StandardChestContainerMenu(int containerId, BlockPos pos, Inventory playerInventory, Player player) {
 		super(containerId, TreasureContainers.STANDARD_CHEST_CONTAINER.get(), pos, playerInventory, player);
 		
-		if (player.level().isClientSide && Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
+		if (player.level().isClientSide() && Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
 			setMenuInventoryYPos(19);
 			setPlayerInventoryYPos(85);
 			setHotbarYPos(143);

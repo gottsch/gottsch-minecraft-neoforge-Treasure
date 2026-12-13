@@ -15,11 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -28,12 +25,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class SkullChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "skull_chest"), "main");
-	public static final ModelLayerLocation GOLD_LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "gold_skull_chest"), "main");
-	public static final ModelLayerLocation CRYSTAL_LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "crystal_skull_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "skull_chest"), "main");
+	public static final ModelLayerLocation GOLD_LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "gold_skull_chest"), "main");
+	public static final ModelLayerLocation CRYSTAL_LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "crystal_skull_chest"), "main");
 	
 	private final ModelPart lid;
 	private final ModelPart main;
@@ -64,11 +61,6 @@ public class SkullChestModel extends AbstractTreasureChestModel {
 		return 3.0F;
 	}
 	 
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		main.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 	
 	@Override
 	public ModelPart getLid() {

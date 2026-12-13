@@ -17,28 +17,26 @@ package mod.gottsch.neoforge.treasure2.client.screen;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.inventory.PouchContainerMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
  * @author Mark Gottschling on May 14, 2020
  */
 public class PouchScreen extends AbstractChestScreen<PouchContainerMenu> {
-	private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/pouch.png");
+	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/pouch.png");
 
 	public PouchScreen(PouchContainerMenu menu, Inventory playerInventory, Component title) {
-		super(menu, playerInventory, title);
-		imageWidth = 177;
-		imageHeight = 200;
+		super(menu, playerInventory, title, 177, 200);
 		this.inventoryLabelY = this.imageHeight - 93;
 		setBgTexture(TEXTURE);
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphics matrixStack, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 		// force vanilla — don't use custom label rendering
-		super.renderLabels(matrixStack, mouseX, mouseY);
+		super.extractLabels(guiGraphics, mouseX, mouseY);
 	}
 }

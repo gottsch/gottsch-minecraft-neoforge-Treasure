@@ -21,19 +21,17 @@ import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import mod.gottsch.neoforge.treasure2.core.tag.TreasureTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.data.tags.KeyTagProvider;
 
 import java.util.concurrent.CompletableFuture;
 
 /**
  * @author by Mark Gottschling on 8/23/2025
  */
-public class TreasureRarityTagsProvider extends TagsProvider<IRarity> {
+public class TreasureRarityTagsProvider extends KeyTagProvider<IRarity> {
 
-    public TreasureRarityTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider,
-                                      ExistingFileHelper existingFileHelper) {
-        super(output, TreasureRarities.RARITIES_REGISTRY_KEY, provider, Treasure.MODID, existingFileHelper);
+    public TreasureRarityTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+        super(output, TreasureRarities.RARITIES_REGISTRY_KEY, provider, Treasure.MODID);
     }
 
     @Override

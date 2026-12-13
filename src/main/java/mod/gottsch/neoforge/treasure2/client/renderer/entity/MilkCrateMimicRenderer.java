@@ -15,32 +15,18 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.MilkCrateMimicModel;
 import mod.gottsch.neoforge.treasure2.client.renderer.entity.layer.MilkCrateMimicLayer;
 import mod.gottsch.neoforge.treasure2.core.entity.monster.MilkCrateMimic;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class MilkCrateMimicRenderer extends MobRenderer<MilkCrateMimic, MilkCrateMimicModel<MilkCrateMimic>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/milk_crate_mimic.png");
-    private final float scale;
+public class MilkCrateMimicRenderer extends MimicRenderer<MilkCrateMimic, MilkCrateMimicModel> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/milk_crate_mimic.png");
 
     public MilkCrateMimicRenderer(EntityRendererProvider.Context context) {
-        super(context, new MilkCrateMimicModel<>(context.bakeLayer(MilkCrateMimicModel.LAYER_LOCATION)), 0.5F);
-        this.addLayer(new MilkCrateMimicLayer<>(this));
-        this.scale = 1.0F;
-    }
-
-    @Override
-    protected void scale(MilkCrateMimic mimic, PoseStack pose, float scale) {
-        pose.scale(this.scale, this.scale, this.scale);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(MilkCrateMimic entity) {
-        return TEXTURE;
+        super(context, new MilkCrateMimicModel(context.bakeLayer(MilkCrateMimicModel.LAYER_LOCATION)), TEXTURE);
+        this.addLayer(new MilkCrateMimicLayer(this));
     }
 }

@@ -25,7 +25,7 @@ import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import mod.gottsch.neoforge.treasure2.core.registry.LootTableRegistry;
 import mod.gottsch.neoforge.treasure2.core.registry.RarityTagAssociationRegistry;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -53,7 +53,7 @@ public class WishableHandler implements IWishableHandler {
                 .orElse(TreasureRarities.COMMON.get());
 
         // get loot tables, returning a default item if none are found.
-        List<ResourceLocation> lootTableNames = getLootTables(rarity);
+        List<Identifier> lootTableNames = getLootTables(rarity);
         if (lootTableNames.isEmpty()) {
             return Optional.of(getDefaultLootKey(random, rarity, level.registryAccess()));
         }
@@ -63,7 +63,7 @@ public class WishableHandler implements IWishableHandler {
         playerOptional.ifPresent(p -> Treasure.LOGGER.debug("coin dropped by player -> {}", p.getName()));
 
         // select a random loot table and get the corresponding LootTable.
-        ResourceLocation lootTableName = lootTableNames.get(random.nextInt(lootTableNames.size()));
+        Identifier lootTableName = lootTableNames.get(random.nextInt(lootTableNames.size()));
         LootTable table = LootTableRegistry.getLootTable((ServerLevel) level, lootTableName);
 
         // generate loot context from the player.
@@ -111,7 +111,7 @@ public class WishableHandler implements IWishableHandler {
      * @param rarity the rarity of the loot tables to retrieve.
      * @return
      */
-    public List<ResourceLocation> getLootTables(IRarity rarity) {
+    public List<Identifier> getLootTables(IRarity rarity) {
         return LootTableRegistry.getLootTableIds(TreasureLootTableTypes.WISHABLES.get(), rarity);
     }
 
@@ -155,7 +155,7 @@ public class WishableHandler implements IWishableHandler {
                 .ifPresent(p -> lootParamsBuilder.withLuck(p.getLuck()).withParameter(LootContextParams.THIS_ENTITY, p));
 
         LootParams params = lootParamsBuilder.create(LootContextParamSets.CHEST);
-        // 1.21: Builder.create takes Optional<ResourceLocation> (was @Nullable in 1.20.1) — empty = no sequence.
+        // 1.21: Builder.create takes Optional<Identifier> (was @Nullable in 1.20.1) — empty = no sequence.
         return new LootContext.Builder(params).create(Optional.empty());
     }
 
@@ -169,7 +169,7 @@ public class WishableHandler implements IWishableHandler {
      */
     public void injectLoot(Level level, Random random, List<ItemStack> itemStacks, IRarity rarity, LootContext lootContext) {
         // query the INJECTS type, then keep only the wishable-inject tables (matches Forge).
-        List<ResourceLocation> injectLootTableNames = LootTableRegistry.getLootTableIds(TreasureLootTableTypes.INJECTS.get(), rarity)
+        List<Identifier> injectLootTableNames = LootTableRegistry.getLootTableIds(TreasureLootTableTypes.INJECTS.get(), rarity)
                 .stream()
                 .filter(s -> s.getPath().contains(TreasureLootTableTypes.WISHABLES.get().getName()))
                 .toList();
@@ -182,7 +182,7 @@ public class WishableHandler implements IWishableHandler {
         }
     }
 
-    public List<ItemStack> getInjectedLootItems(Level level, Random random, List<ResourceLocation> lootTableNames,
+    public List<ItemStack> getInjectedLootItems(Level level, Random random, List<Identifier> lootTableNames,
                                                 LootContext lootContext, Predicate<LootPool> predicate) {
 
         List<ItemStack> itemStacks = new ArrayList<>();

@@ -15,6 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import com.mojang.serialization.Codec;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neo.gottschcore.block.entity.AbstractProximityBlockEntity;
 import mod.gottsch.neo.gottschcore.random.RandomHelper;
 import mod.gottsch.neo.gottschcore.random.WeightedCollection;
@@ -25,18 +29,16 @@ import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.mobset.MobSetDataRegistry;
 import mod.gottsch.neoforge.treasure2.core.util.ModUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -54,10 +56,10 @@ public class ProximityMobSetSpawnerBlockEntity extends AbstractProximityBlockEnt
     public static final String MIN_MOBS = "minMobs";
     public static final String MAX_MOBS = "maxMobs";
 
-    private static final ResourceLocation DEFAULT_MOB = ModUtil.asLocation("minecraft:zombie");
+    private static final Identifier DEFAULT_MOB = ModUtil.asLocation("minecraft:zombie");
 
-    private ResourceLocation mobSetName;
-    private List<ResourceLocation> mobSetNames;
+    private Identifier mobSetName;
+    private List<Identifier> mobSetNames;
     private IntegerRange mobSizeRange;
 
     /**
@@ -73,26 +75,22 @@ public class ProximityMobSetSpawnerBlockEntity extends AbstractProximityBlockEnt
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
 
         try {
-            Optional.ofNullable(tag.getString(MOBSET_NAME))
+            tag.getString(MOBSET_NAME)
                     .filter(str -> !str.isEmpty())
                     .map(ModUtil::asLocation)
                     .ifPresent(this::setMobSetName);
 
-            if (tag.contains(MOBSET_NAMES, Tag.TAG_LIST)) {
-                ListTag listTag = tag.getList(MOBSET_NAMES, Tag.TAG_STRING);
-                listTag.stream()
-                        .map(Tag::getAsString)
-                        .filter(str -> !str.isEmpty())
-                        .map(ModUtil::asLocation)
-                        .forEach(this.getMobSetNames()::add);
-            }
+            tag.listOrEmpty(MOBSET_NAMES, Codec.STRING).stream()
+                    .filter(str -> !str.isEmpty())
+                    .map(ModUtil::asLocation)
+                    .forEach(this.getMobSetNames()::add);
 
-            int min = tag.contains(MIN_MOBS) ? tag.getInt(MIN_MOBS) : 1;
-            int max = tag.contains(MAX_MOBS) ? tag.getInt(MAX_MOBS) : 1;
+            int min = tag.getIntOr(MIN_MOBS, 1);
+            int max = tag.getIntOr(MAX_MOBS, 1);
             this.mobSizeRange = new IntegerRange(min, max);
 
         } catch (Exception e) {
@@ -101,18 +99,15 @@ public class ProximityMobSetSpawnerBlockEntity extends AbstractProximityBlockEnt
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         try {
             if (getMobSetName() != null) {
                 tag.putString(MOBSET_NAME, getMobSetName().toString());
             }
             if (getMobSetNames() != null && !getMobSetNames().isEmpty()) {
-                ListTag list = new ListTag();
-                getMobSetNames().forEach(name -> {
-                    list.add(StringTag.valueOf(name.toString()));
-                });
-                tag.put(MOBSET_NAMES, list);
+                ValueOutput.TypedOutputList<String> list = tag.list(MOBSET_NAMES, Codec.STRING);
+                getMobSetNames().forEach(name -> list.add(name.toString()));
             }
             tag.putInt(MIN_MOBS, this.getMobSizeRange().getMin());
             tag.putInt(MAX_MOBS, this.getMobSizeRange().getMax());
@@ -124,7 +119,7 @@ public class ProximityMobSetSpawnerBlockEntity extends AbstractProximityBlockEnt
     }
 
     private void defaultMobSpawnerSettings() {
-        setMobSetName(ResourceLocation.fromNamespaceAndPath("minecraft", "small_zombie_group"));
+        setMobSetName(Identifier.fromNamespaceAndPath("minecraft", "small_zombie_group"));
         this.setMobSizeRange(new IntegerRange(1, 1));
         this.setProximity(5.0);
     }
@@ -169,17 +164,17 @@ public class ProximityMobSetSpawnerBlockEntity extends AbstractProximityBlockEnt
         int numberOfMobs = RandomHelper.randomInt(random, this.getMobSizeRange().getMin(), this.getMobSizeRange().getMax());
 
         MobSetDataRegistry.get(getMobSetName()).ifPresent(data -> {
-            WeightedCollection<Integer, ResourceLocation> collection = new WeightedCollection<>();
+            WeightedCollection<Integer, Identifier> collection = new WeightedCollection<>();
             data.getMobs().forEach(weightedMob -> collection.add(weightedMob.weight(), weightedMob.id()));
 
             // for the number of mobs
             for (int i = 0; i < numberOfMobs; i++) {
-                ResourceLocation mobName = Optional.ofNullable(collection.next()).orElse(DEFAULT_MOB);
+                Identifier mobName = Optional.ofNullable(collection.next()).orElse(DEFAULT_MOB);
 
-                EntityType.byString(mobName.toString()).ifPresentOrElse(entityType -> {
-                            Entity mob = entityType.create(level);
+                BuiltInRegistries.ENTITY_TYPE.getOptional(mobName).ifPresentOrElse(entityType -> {
+                            Entity mob = entityType.create(level, EntitySpawnReason.SPAWNER);
                             if (mob instanceof Mob) {
-                                EventHooks.finalizeMobSpawn((Mob) mob, level, level.getCurrentDifficultyAt(getBlockPos()), MobSpawnType.EVENT, null);
+                                EventHooks.finalizeMobSpawn((Mob) mob, level, level.getCurrentDifficultyAt(getBlockPos()), EntitySpawnReason.EVENT, null);
                             }
                             ModUtil.SpawnEntityHelper.spawn(level, random, entityType, mob, blockCoords);
                         },
@@ -199,19 +194,19 @@ public class ProximityMobSetSpawnerBlockEntity extends AbstractProximityBlockEnt
         this.getLevel().removeBlockEntity(this.getBlockPos());
     }
 
-    public ResourceLocation getMobSetName() {
+    public Identifier getMobSetName() {
         return mobSetName;
     }
 
-    public void setMobSetName(ResourceLocation mobSetName) {
+    public void setMobSetName(Identifier mobSetName) {
         this.mobSetName = mobSetName;
     }
 
-    public List<ResourceLocation> getMobSetNames() {
+    public List<Identifier> getMobSetNames() {
         return mobSetNames != null ? mobSetNames : (mobSetNames = new ArrayList<>());
     }
 
-    public void setMobSetNames(List<ResourceLocation> mobSetNames) {
+    public void setMobSetNames(List<Identifier> mobSetNames) {
         this.mobSetNames = mobSetNames;
     }
 

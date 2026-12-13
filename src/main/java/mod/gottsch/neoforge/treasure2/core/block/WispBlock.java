@@ -29,8 +29,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * A will-o'-the-wisp hanging in the air between the Wither Grove's trees: invisible and untouchable,
@@ -71,15 +69,15 @@ public class WispBlock extends Block implements ITreasureBlock {
 
 	@Override
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		boolean night = level.isNight();
+		boolean night = level.isDarkOutside();
 		if (state.getValue(LIT) != night) {
 			level.setBlock(pos, state.setValue(LIT, night), Block.UPDATE_CLIENTS);
 		}
 	}
 
-	/** dusk to dawn by the clock, as vanilla's isNight() reads in clear weather */
+	/** dusk to dawn by the clock, as vanilla's isDarkOutside() reads in clear weather */
 	private static boolean isNightTime(Level level) {
-		long time = level.getDayTime() % 24000L;
+		long time = level.getOverworldClockTime() % 24000L;
 		return time >= NIGHT_START && time < NIGHT_END;
 	}
 
@@ -87,10 +85,9 @@ public class WispBlock extends Block implements ITreasureBlock {
 	private static final long NIGHT_END = 23000L;
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-		// the clock, not level.isNight(): a client level sets its sky darkness once, when it loads, and
-		// never again, so isNight() there is stuck at whatever it was on joining. Nor LIT, which waits for a
+		// the clock, not level.isDarkOutside(): a client level sets its sky darkness once, when it loads, and
+		// never again, so isDarkOutside() there is stuck at whatever it was on joining. Nor LIT, which waits for a
 		// random tick (a minute or so) to catch up. The day time is synced, and /time set sends it at once.
 		if (!isNightTime(level) || random.nextInt(3) != 0) {
 			return;

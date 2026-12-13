@@ -20,7 +20,7 @@ import com.mojang.serialization.DataResult;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.codehaus.plexus.util.StringUtils;
 
 /**
@@ -34,9 +34,9 @@ public interface IRarity {
      * JSON Input: "id": "treasure:common"
      * Result: The RarityRegistrySim.COMMON singleton instance.
      */
-    public Codec<IRarity> CODEC = ResourceLocation.CODEC.fieldOf("id")
+    public Codec<IRarity> CODEC = Identifier.CODEC.fieldOf("id")
             .flatXmap(
-                    // Decoder: ResourceLocation -> DataResult<IRarity>
+                    // Decoder: Identifier -> DataResult<IRarity>
                     id -> //                                DataResult.error(() -> "Rarity not registered: " + id);
                             TreasureRarities.getRarityByName(id)
                             .map(DataResult::success)
@@ -46,28 +46,28 @@ public interface IRarity {
                                 return DataResult.success(TreasureRarities.COMMON.get());
                             }),
 
-                    // Encoder: IRarity -> DataResult<ResourceLocation> (Cannot fail)
+                    // Encoder: IRarity -> DataResult<Identifier> (Cannot fail)
                     rarity -> DataResult.success(rarity.getRegistryId())
             )
             .codec(); // convert the MapCodec (fieldOf) back to a regular Codec
 
     /**
-     * A StreamCodec that converts the ResourceLocation of the IRarity
+     * A StreamCodec that converts the Identifier of the IRarity
      * into the singleton instance and vice-versa.
      */
     public static final StreamCodec<FriendlyByteBuf, IRarity> STREAM_CODEC =
             StreamCodec.composite(
-                    // 1. Writer: writes the ResourceLocation ID of the IRarity instance
-                    ResourceLocation.STREAM_CODEC,
+                    // 1. Writer: writes the Identifier ID of the IRarity instance
+                    Identifier.STREAM_CODEC,
                     IRarity::getRegistryId,
 
-                    // 2. Reader:reads the ResourceLocation and looks up the singleton instance
+                    // 2. Reader:reads the Identifier and looks up the singleton instance
                     id -> TreasureRarities.getRarityByName(id)
                             .orElseThrow(() -> new IllegalStateException("Rarity not registered for ID: " + id))
             );
 
 
-    ResourceLocation getRegistryId();
+    Identifier getRegistryId();
 
     public String getName();
 

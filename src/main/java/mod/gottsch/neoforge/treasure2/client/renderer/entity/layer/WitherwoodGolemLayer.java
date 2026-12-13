@@ -15,21 +15,19 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity.layer;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.HumanlikeRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.WitherwoodGolemModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
-public class WitherwoodGolemLayer<T extends Entity, M extends WitherwoodGolemModel<T>> extends EyesLayer<T, M> {
-    private static final RenderType EYES = RenderType.eyes(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/witherwood_golem_eyes.png"));
+public class WitherwoodGolemLayer extends EyesLayer<HumanlikeRenderState, WitherwoodGolemModel> {
+    private static final RenderType EYES = RenderTypes.eyes(Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/witherwood_golem_eyes.png"));
 
-    public WitherwoodGolemLayer(RenderLayerParent<T, M> layer) {
+    public WitherwoodGolemLayer(RenderLayerParent<HumanlikeRenderState, WitherwoodGolemModel> layer) {
         super(layer);
     }
 

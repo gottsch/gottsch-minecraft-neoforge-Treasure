@@ -19,27 +19,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.CardboardBoxModel;
-import mod.gottsch.neoforge.treasure2.core.lock.LockState;
+import mod.gottsch.neoforge.treasure2.core.lock.LockSlot;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
 public class CardboardBoxRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation CARDBOARD_BOX_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/cardboard_box");
+	public static final Identifier CARDBOARD_BOX_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/cardboard_box");
 
 	public CardboardBoxRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new CardboardBoxModel(context.bakeLayer(CardboardBoxModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, CARDBOARD_BOX_RENDERER_ATLAS_TEXTURE));
+		super(context, new CardboardBoxModel(context.bakeLayer(CardboardBoxModel.LAYER_LOCATION)), CARDBOARD_BOX_RENDERER_ATLAS_TEXTURE);
 	}
 
 	@Override
-	public void updateLockRotation(PoseStack matrixStack, LockState lockState) {
+	public void updateLockRotation(PoseStack matrixStack, LockSlot slot) {
 		matrixStack.mulPose(Axis.XP.rotationDegrees(90));
-		matrixStack.mulPose(Axis.ZP.rotationDegrees(lockState.getSlot().getRotation()));
+		matrixStack.mulPose(Axis.ZP.rotationDegrees(slot.getRotation()));
 	}
 
 	@Override

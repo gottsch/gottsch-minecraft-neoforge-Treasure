@@ -17,7 +17,7 @@ package mod.gottsch.neoforge.treasure2.core.sound;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -32,7 +32,7 @@ public class TreasureSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_MIMIC = registerSoundEvent("ambient_mimic");
 
     private static DeferredHolder<SoundEvent, SoundEvent> registerSoundEvent(String name) {
-        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, name)));
+        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Treasure.MODID, name)));
     }
 
     public static void register(IEventBus modEventBus) {

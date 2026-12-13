@@ -15,29 +15,22 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.blockentity;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.BoneChestModel;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
 public class BoneChestRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation BONE_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/bone_chest");
+	public static final Identifier BONE_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/bone_chest");
 
 	public BoneChestRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new BoneChestModel(context.bakeLayer(BoneChestModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, BONE_CHEST_RENDERER_ATLAS_TEXTURE));
+		super(context, new BoneChestModel(context.bakeLayer(BoneChestModel.LAYER_LOCATION)), BONE_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 
 	@Override
-	public void renderLocks(AbstractTreasureChestBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource renderBuffer, int combinedLight, int combinedOverlay) {
+	protected void submitLocks(TreasureChestRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
 		// do nothing ie do not render locks.
 	}
 }

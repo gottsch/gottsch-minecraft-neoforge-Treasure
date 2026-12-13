@@ -18,24 +18,24 @@ package mod.gottsch.neoforge.treasure2.core.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Grey-brown, dead grass for the Wither Grove's clearings. A SnowyDirtBlock like podzol, so it never
+ * Grey-brown, dead grass for the Wither Grove's clearings. A SnowyBlock like podzol, so it never
  * spreads and never random-ticks; it drops dirt unless mined with silk touch (see the loot table). A
  * shovel makes a path and a hoe tills it, as with grass.
  *
  * @author Mark Gottschling on 10/18/2026
  */
-public class WitheredGrassBlock extends SnowyDirtBlock implements ITreasureBlock {
+public class WitheredGrassBlock extends SnowyBlock implements ITreasureBlock {
 	public static final MapCodec<WitheredGrassBlock> CODEC = simpleCodec(WitheredGrassBlock::new);
 
 	@Override
-	protected MapCodec<? extends SnowyDirtBlock> codec() {
+	protected MapCodec<? extends SnowyBlock> codec() {
 		return CODEC;
 	}
 

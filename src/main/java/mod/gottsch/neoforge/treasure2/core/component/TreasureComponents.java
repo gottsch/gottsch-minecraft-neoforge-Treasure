@@ -1,12 +1,13 @@
 package mod.gottsch.neoforge.treasure2.core.component;
 
+import mod.gottsch.neoforge.treasure2.core.util.LegacyItems;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.entity.GenerationContext;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.bus.api.IEventBus;
@@ -26,7 +27,7 @@ public class TreasureComponents {
             REGISTRAR.registerComponentType(
                     "item_inventory",
                     builder -> builder
-                            .persistent(ItemContainerContents.CODEC)
+                            .persistent(LegacyItems.CONTENTS_CODEC)
                             .networkSynchronized(ItemContainerContents.STREAM_CODEC)
             );
 
@@ -48,38 +49,38 @@ public class TreasureComponents {
                     .networkSynchronized(SealedComponent.STREAM_CODEC)
     );
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> LOOT_TABLE = REGISTRAR.registerComponentType(
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> LOOT_TABLE = REGISTRAR.registerComponentType(
             "loot_table",
             builder -> builder
                     // the codec to read/write the data to disk
-                    .persistent(ResourceLocation.CODEC)
+                    .persistent(Identifier.CODEC)
                     // the codec to read/write the data across the network
-                    .networkSynchronized(ResourceLocation.STREAM_CODEC)
+                    .networkSynchronized(Identifier.STREAM_CODEC)
     );
 
     // a sealed chest's fallback loot table, carried on the chest item when it is mined
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> ALT_LOOT_TABLE = REGISTRAR.registerComponentType(
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> ALT_LOOT_TABLE = REGISTRAR.registerComponentType(
             "alt_loot_table",
             builder -> builder
-                    .persistent(ResourceLocation.CODEC)
-                    .networkSynchronized(ResourceLocation.STREAM_CODEC)
+                    .persistent(Identifier.CODEC)
+                    .networkSynchronized(Identifier.STREAM_CODEC)
     );
 
     // a sealed chest's supplemental loot table, carried on the chest item when it is mined
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> SUPPLEMENTAL_LOOT_TABLE = REGISTRAR.registerComponentType(
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> SUPPLEMENTAL_LOOT_TABLE = REGISTRAR.registerComponentType(
             "supplemental_loot_table",
             builder -> builder
-                    .persistent(ResourceLocation.CODEC)
-                    .networkSynchronized(ResourceLocation.STREAM_CODEC)
+                    .persistent(Identifier.CODEC)
+                    .networkSynchronized(Identifier.STREAM_CODEC)
     );
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> MIMIC = REGISTRAR.registerComponentType(
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> MIMIC = REGISTRAR.registerComponentType(
             "mimic",
             builder -> builder
                     // the codec to read/write the data to disk
-                    .persistent(ResourceLocation.CODEC)
+                    .persistent(Identifier.CODEC)
                     // the codec to read/write the data across the network
-                    .networkSynchronized(ResourceLocation.STREAM_CODEC)
+                    .networkSynchronized(Identifier.STREAM_CODEC)
     );
 
     // custom name
@@ -105,7 +106,7 @@ public class TreasureComponents {
             REGISTRAR.registerComponentType(
                     "key_ring_inventory",
                     builder -> builder
-                            .persistent(ItemContainerContents.CODEC)
+                            .persistent(LegacyItems.CONTENTS_CODEC)
                             .networkSynchronized(ItemContainerContents.STREAM_CODEC)
             );
 
@@ -113,7 +114,7 @@ public class TreasureComponents {
             REGISTRAR.registerComponentType(
                     "pouch_inventory",
                     builder -> builder
-                            .persistent(ItemContainerContents.CODEC)
+                            .persistent(LegacyItems.CONTENTS_CODEC)
                             .networkSynchronized(ItemContainerContents.STREAM_CODEC)
             );
 

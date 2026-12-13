@@ -15,25 +15,22 @@
  */
 package mod.gottsch.neoforge.treasure2.datagen;
 
-import mod.gottsch.neoforge.treasure2.Treasure;
+import net.minecraft.core.registries.BuiltInRegistries;
 import mod.gottsch.neoforge.treasure2.core.block.TreasureBlocks;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /**
  * @author Mark Gottschling on Aug 26, 2024
  */
-public class TreasureBlockStateProvider extends BlockStateProvider {
+public class TreasureBlockStateProvider extends ModelFilesProvider {
 
-    public TreasureBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
-        super(output, Treasure.MODID, exFileHelper);
+    public TreasureBlockStateProvider(PackOutput output) {
+        super(output);
     }
 
     @Override
-    protected void registerStatesAndModels() {
+    protected void registerModels() {
         // gem ores — blockstate + item model reference the existing static block models
         oreBlock(TreasureBlocks.TOPAZ_ORE.get(), "topaz_ore");
         oreBlock(TreasureBlocks.DEEPSLATE_TOPAZ_ORE.get(), "deepslate_topaz_ore");
@@ -53,8 +50,13 @@ public class TreasureBlockStateProvider extends BlockStateProvider {
      * Wires a block's blockstate + item model to an already-present static block model.
      */
     private void oreBlock(Block block, String modelName) {
-        ModelFile model = models().getExistingFile(modLoc("block/" + modelName));
-        simpleBlock(block, model);
-        simpleBlockItem(block, model);
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+        simpleBlock(name, modLoc("block/" + modelName));
+        withExistingParent(name, modLoc("block/" + modelName));
+    }
+
+    @Override
+    public String getName() {
+        return "Treasure2 ore models";
     }
 }

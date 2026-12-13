@@ -36,13 +36,13 @@ public class TreasurePotions {
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, Treasure.MODID);
 
     public static final DeferredHolder<Potion, Potion> EXTRA_STRONG_HEALING = POTIONS.register("extra_strong_healing",
-            () -> new Potion("healing", new MobEffectInstance(MobEffects.HEAL, 1, 2)));
+            () -> new Potion("healing", new MobEffectInstance(MobEffects.INSTANT_HEALTH, 1, 2)));
     public static final DeferredHolder<Potion, Potion> EXTRA_STRONG_STRENGTH = POTIONS.register("extra_strong_strength",
-            () -> new Potion("strength", new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1800, 2)));
+            () -> new Potion("strength", new MobEffectInstance(MobEffects.STRENGTH, 1800, 2)));
     public static final DeferredHolder<Potion, Potion> EXTRA_STRONG_LEAPING = POTIONS.register("extra_strong_leaping",
-            () -> new Potion("leaping", new MobEffectInstance(MobEffects.JUMP, 1800, 2)));
+            () -> new Potion("leaping", new MobEffectInstance(MobEffects.JUMP_BOOST, 1800, 2)));
     public static final DeferredHolder<Potion, Potion> EXTRA_STRONG_SWIFTNESS = POTIONS.register("extra_strong_swiftness",
-            () -> new Potion("swiftness", new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 1800, 2)));
+            () -> new Potion("swiftness", new MobEffectInstance(MobEffects.SPEED, 1800, 2)));
     public static final DeferredHolder<Potion, Potion> EXTRA_STRONG_REGENERATION = POTIONS.register("extra_strong_regeneration",
             () -> new Potion("regeneration", new MobEffectInstance(MobEffects.REGENERATION, 450, 2)));
     public static final DeferredHolder<Potion, Potion> EXTRA_STRONG_POISON = POTIONS.register("extra_strong_poison",

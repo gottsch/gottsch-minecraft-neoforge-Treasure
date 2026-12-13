@@ -1,5 +1,8 @@
 package mod.gottsch.neoforge.treasure2.core;
 
+import java.util.List;
+
+import net.minecraft.client.color.block.BlockTintSources;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.*;
 import mod.gottsch.neoforge.treasure2.client.model.entity.*;
@@ -11,14 +14,9 @@ import mod.gottsch.neoforge.treasure2.core.block.entity.TreasureBlockEntities;
 import mod.gottsch.neoforge.treasure2.core.block.state.properties.TreasureWoodTypes;
 import mod.gottsch.neoforge.treasure2.core.entity.TreasureEntities;
 import mod.gottsch.neoforge.treasure2.core.inventory.TreasureContainers;
-import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
-import net.minecraft.world.level.GrassColor;
-import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
-import net.minecraft.client.renderer.blockentity.SignRenderer;
+import net.minecraft.client.renderer.blockentity.StandingSignRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,7 +28,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 /**
  * @author by Mark Gottschling on 12/7/2025
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Treasure.MODID, value = Dist.CLIENT)
 public class ClientSetup {
 
     @SubscribeEvent
@@ -115,7 +113,7 @@ public class ClientSetup {
         event.registerEntityRenderer(TreasureEntities.WITHERWOOD_GOLEM_ENTITY_TYPE.get(), WitherwoodGolemRenderer::new);
 
         // sign block-entity renderers
-        event.registerBlockEntityRenderer(TreasureBlockEntities.TREASURE_SIGN.get(), SignRenderer::new);
+        event.registerBlockEntityRenderer(TreasureBlockEntities.TREASURE_SIGN.get(), StandingSignRenderer::new);
         event.registerBlockEntityRenderer(TreasureBlockEntities.TREASURE_HANGING_SIGN.get(), HangingSignRenderer::new);
     }
 
@@ -160,44 +158,19 @@ public class ClientSetup {
 
     /**
      * Tint the FALLING_GRASS top face (grass_block_top is grayscale and needs biome tinting like vanilla grass).
+     * The item's tint is in its file in assets/treasure2/items.
      */
     @SubscribeEvent
-    public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register(
-                (state, level, pos, tintIndex) -> (level != null && pos != null)
-                        ? BiomeColors.getAverageGrassColor(level, pos)
-                        : GrassColor.get(0.5D, 1.0D),
-                TreasureBlocks.FALLING_GRASS.get()
-        );
-    }
-
-    @SubscribeEvent
-    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(
-                (stack, tintIndex) -> GrassColor.get(0.5D, 1.0D),
-                TreasureItems.FALLING_GRASS.get()
-        );
+    public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(List.of(BlockTintSources.grassBlock()), TreasureBlocks.FALLING_GRASS.get());
     }
 
     /**
-     * Client setup: register the witherwood wood type's sign atlas materials and set cutout
-     * render layers for blocks with transparent model parts (witherwood door / trapdoor).
+     * Client setup: register the witherwood wood type's sign atlas sprites.
      */
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            // sign atlas materials for standing/wall/hanging signs (textures: entity/signs/witherwood[/hanging])
-            Sheets.addWoodType(TreasureWoodTypes.WITHERWOOD_TYPE);
-
-            ItemBlockRenderTypes.setRenderLayer(TreasureBlocks.WITHERWOOD_DOOR.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(TreasureBlocks.WITHERWOOD_TRAPDOOR.get(), RenderType.cutout());
-
-            // skeleton bone textures have transparent areas — cutout so they aren't rendered black/solid
-            ItemBlockRenderTypes.setRenderLayer(TreasureBlocks.SKELETON.get(), RenderType.cutout());
-
-            // spanish moss + structure_mob_set marker have transparent texture areas — cutout (per Forge list)
-            ItemBlockRenderTypes.setRenderLayer(TreasureBlocks.SPANISH_MOSS.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(TreasureBlocks.STRUCTURE_MOB_SET.get(), RenderType.cutout());
-        });
+        // textures: entity/signs/witherwood and entity/signs/hanging/witherwood
+        event.enqueueWork(() -> Sheets.addWoodType(TreasureWoodTypes.WITHERWOOD_TYPE));
     }
 }

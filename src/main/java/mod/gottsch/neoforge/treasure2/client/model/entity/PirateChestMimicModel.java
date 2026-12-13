@@ -15,22 +15,20 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.MimicRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.Identifier;
 
 /**
  * @author Mark Gottschling on Jun 8, 2023
  */
-public class PirateChestMimicModel<T extends Entity> extends MimicModel<T> {
+public class PirateChestMimicModel extends MimicModel {
 
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "pirate_chest_mimic"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "pirate_chest_mimic"), "main");
 
     private final ModelPart body;
     private final ModelPart lid;
@@ -44,6 +42,7 @@ public class PirateChestMimicModel<T extends Entity> extends MimicModel<T> {
     private float bodyY;
 
     public PirateChestMimicModel(ModelPart root) {
+        super(root);
         this.body = root.getChild("body");
         this.lid = body.getChild("lid");
         this.base = body.getChild("base");
@@ -113,14 +112,10 @@ public class PirateChestMimicModel<T extends Entity> extends MimicModel<T> {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
 
     @Override
-    public void activeAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.activeAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+    public void activeAnim(MimicRenderState state) {
+        super.activeAnim(state);
         latch.xRot = 2.4870942F;
         eye1.xRot = -1.003564F;
         eye2.xRot = eye1.xRot;
@@ -129,7 +124,7 @@ public class PirateChestMimicModel<T extends Entity> extends MimicModel<T> {
     }
 
     @Override
-    public void openAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float timeSlice) {
+    public void openAnim(MimicRenderState state, float timeSlice) {
         body.xRot = timeSlice * 0.2618F;
         lid.xRot = timeSlice * getMaxOpenAngle();
         latch.xRot = timeSlice * 2.4870942F;

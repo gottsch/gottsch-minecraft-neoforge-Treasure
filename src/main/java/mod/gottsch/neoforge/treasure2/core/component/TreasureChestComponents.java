@@ -3,7 +3,7 @@ package mod.gottsch.neoforge.treasure2.core.component;
 import mod.gottsch.neoforge.treasure2.core.attachment.AttachmentHelper;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public class TreasureChestComponents {
     private CustomNameComponent customName;
     private Direction facing;
-    private ResourceLocation lootTable;
-    private ResourceLocation mimic;
+    private Identifier lootTable;
+    private Identifier mimic;
     private SealedComponent sealed;
     private LockStatesComponent lockStates;
 
@@ -66,19 +66,19 @@ public class TreasureChestComponents {
         this.lockStates = lockStates;
     }
 
-    public ResourceLocation getLootTable() {
+    public Identifier getLootTable() {
         return lootTable;
     }
 
-    public void setLootTable(ResourceLocation lootTable) {
+    public void setLootTable(Identifier lootTable) {
         this.lootTable = lootTable;
     }
 
-    public ResourceLocation getMimic() {
+    public Identifier getMimic() {
         return mimic;
     }
 
-    public void setMimic(ResourceLocation mimic) {
+    public void setMimic(Identifier mimic) {
         this.mimic = mimic;
     }
 

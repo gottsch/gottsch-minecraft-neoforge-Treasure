@@ -15,14 +15,14 @@
  */
 package mod.gottsch.neoforge.treasure2.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.inventory.AbstractTreasureContainerMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
@@ -31,9 +31,12 @@ import net.minecraft.world.entity.player.Inventory;
  *
  */
 public abstract class AbstractChestScreen<T extends AbstractTreasureContainerMenu> extends AbstractContainerScreen<T> {
-	private static final ResourceLocation VANILLA_BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/treasure_chest.png");
+	private static final Identifier VANILLA_BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/treasure_chest.png");
 	
-	private ResourceLocation bgTexture;
+	/** the height of a three row chest */
+	protected static final int DEFAULT_CHEST_HEIGHT = 167;
+
+	private Identifier bgTexture;
 	private Inventory inventory;
 	
 	/**
@@ -43,31 +46,21 @@ public abstract class AbstractChestScreen<T extends AbstractTreasureContainerMen
 	 * @param name
 	 */
 	public AbstractChestScreen(T containerMenu, Inventory inventory, Component name) {
-		super(containerMenu, inventory, name);
+		this(containerMenu, inventory, name, DEFAULT_IMAGE_WIDTH, DEFAULT_CHEST_HEIGHT);
+	}
+
+	public AbstractChestScreen(T containerMenu, Inventory inventory, Component name, int imageWidth, int imageHeight) {
+		super(containerMenu, inventory, name, imageWidth, imageHeight);
 		this.inventory = inventory;
 		this.bgTexture = VANILLA_BG_TEXTURE;
-
-		// default vanilla chest size
-		imageWidth = 176;
-		imageHeight = 167;
-		
-		this.inventoryLabelY +=1;
+		this.inventoryLabelY = DEFAULT_CHEST_HEIGHT - 94;
 	}
-	
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		this.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
-    }
 
-    @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
-        	RenderSystem.setShaderTexture(0, getBgTexture());
-            int relX = (this.width - this.imageWidth) / 2;
-            int relY = (this.height - this.imageHeight) / 2;
-            guiGraphics.blit(getBgTexture(), relX, relY, 0, 0, this.imageWidth, this.imageHeight);
-    }
+	@Override
+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getBgTexture(), leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+	}
     
     /**
      * 
@@ -75,14 +68,14 @@ public abstract class AbstractChestScreen<T extends AbstractTreasureContainerMen
      * @param mouseX
      * @param mouseY
      */
-    protected void renderCustomLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-		drawShadowLabel(guiGraphics, title, this.titleLabelX, this.titleLabelY, getCustomColor(), getCustomShadowColor());
-		drawShadowLabel(guiGraphics, getInventory().getDisplayName(), this.inventoryLabelX, this.inventoryLabelY, getCustomColor(), getCustomShadowColor());
+    protected void extractCustomLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+		shadowLabel(guiGraphics, title, this.titleLabelX, this.titleLabelY, getCustomColor(), getCustomShadowColor());
+		shadowLabel(guiGraphics, getInventory().getDisplayName(), this.inventoryLabelX, this.inventoryLabelY, getCustomColor(), getCustomShadowColor());
     }
     
-    protected void drawShadowLabel(GuiGraphics guiGraphics, Component title, int xpos, int ypos, int color, int shadow) {
-//    	guiGraphics.drawString(this.font, title, xpos+1, ypos+1, shadow);
-    	guiGraphics.drawString(this.font, title, xpos, ypos, color);
+    protected void shadowLabel(GuiGraphicsExtractor guiGraphics, Component title, int xpos, int ypos, int color, int shadow) {
+//    	guiGraphics.text(this.font, title, xpos+1, ypos+1, shadow);
+    	guiGraphics.text(this.font, title, xpos, ypos, color);
     }
     
 	public Inventory getInventory() {
@@ -93,11 +86,11 @@ public abstract class AbstractChestScreen<T extends AbstractTreasureContainerMen
      * 
      * @return
      */
-	public ResourceLocation getBgTexture() {
+	public Identifier getBgTexture() {
 		return bgTexture;
 	}
 	
-	public void setBgTexture(ResourceLocation bgTexture) {
+	public void setBgTexture(Identifier bgTexture) {
 		this.bgTexture = bgTexture;
 	}
 	

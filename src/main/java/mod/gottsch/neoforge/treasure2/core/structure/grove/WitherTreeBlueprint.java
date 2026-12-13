@@ -17,7 +17,7 @@ package mod.gottsch.neoforge.treasure2.core.structure.grove;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -64,7 +64,7 @@ public class WitherTreeBlueprint {
 	public static final int SEAT_RISE = 6;
 	public static final int SEAT_DEPTH = 10;
 	/** what brushing the grove's suspicious gravel turns up */
-	public static final ResourceKey<LootTable> ARCHAEOLOGY = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "archaeology/wither_grove"));
+	public static final ResourceKey<LootTable> ARCHAEOLOGY = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Treasure.MODID, "archaeology/wither_grove"));
 	/** the most chain and lantern cells a hanging lantern may take below its branch */
 	private static final int MAX_HANG = 4;
 	/** no neighbour shape updates: a neighbour may be in a chunk not generated yet */
@@ -225,7 +225,7 @@ public class WitherTreeBlueprint {
 	 */
 	private static boolean isHung(BlockState state) {
 		// cobwebs too: they aren't replaceable, so they would pass for terrain in seat()
-		return state.is(Blocks.CHAIN) || state.getBlock() instanceof LanternBlock || state.is(Blocks.COBWEB);
+		return state.is(Blocks.IRON_CHAIN) || state.getBlock() instanceof LanternBlock || state.is(Blocks.COBWEB);
 	}
 
 	/**
@@ -384,7 +384,7 @@ public class WitherTreeBlueprint {
 			if (above.is(TreasureBlocks.WITHERWOOD_BRANCH.get())) {
 				return true;
 			}
-			if (!above.is(Blocks.CHAIN) && !canDecorate(above)) {
+			if (!above.is(Blocks.IRON_CHAIN) && !canDecorate(above)) {
 				return false;
 			}
 		}
@@ -399,7 +399,7 @@ public class WitherTreeBlueprint {
 		if (state.getBlock() == WitherTreeBuilder.spanishMoss()) {
 			return !level.getBlockState(pos.above()).isAir();
 		}
-		if (state.is(Blocks.CHAIN) || state.is(Blocks.SOUL_LANTERN)) {
+		if (state.is(Blocks.IRON_CHAIN) || state.is(Blocks.SOUL_LANTERN)) {
 			return hangsFromBranch(level, pos);
 		}
 		return true;

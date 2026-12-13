@@ -19,7 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * @author Mark Gottschling on 10/18/2026
  */
-public class WitheredLeafLitterBlock extends PinkPetalsBlock implements ITreasureBlock {
+public class WitheredLeafLitterBlock extends FlowerBedBlock implements ITreasureBlock {
 
 	public WitheredLeafLitterBlock(Properties properties) {
 		super(properties);

@@ -22,7 +22,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -38,7 +38,7 @@ import java.util.Optional;
 public class TreasureLootTableTypes {
     // registry identifier
     public static final ResourceKey<Registry<ILootTableTypes>> LOOT_TABLE_TYPES_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "loot_table_types"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Treasure.MODID, "loot_table_types"));
 
     // deferred registry
     public static final DeferredRegister<ILootTableTypes> LOOT_TABLE_TYPES_REGISTRY =
@@ -59,12 +59,12 @@ public class TreasureLootTableTypes {
         LOOT_TABLE_TYPES_REGISTRY.register(eventBus);
     }
 
-    public static Optional<ILootTableTypes> getLootTableType(ResourceLocation name, ServerLevel level) {
+    public static Optional<ILootTableTypes> getLootTableType(Identifier name, ServerLevel level) {
         return getLootTableType(name, level.registryAccess());
     }
 
-    public static Optional<ILootTableTypes> getLootTableType(ResourceLocation name, HolderLookup.Provider registries) {
-        Optional<HolderLookup.RegistryLookup<ILootTableTypes>> lookup = registries.lookup(LOOT_TABLE_TYPES_REGISTRY_KEY);
+    public static Optional<ILootTableTypes> getLootTableType(Identifier name, HolderLookup.Provider registries) {
+        Optional<? extends HolderLookup.RegistryLookup<ILootTableTypes>> lookup = registries.lookup(LOOT_TABLE_TYPES_REGISTRY_KEY);
 
         if (lookup.isEmpty()) {
             return Optional.empty();
@@ -77,13 +77,13 @@ public class TreasureLootTableTypes {
 
     // NOTE use this only for interim, so the mod compiles until complete
     @Deprecated
-    public static List<ResourceLocation> getLootTables(ILootTableTypes type, IRarity rarity) {
-        List<ResourceLocation> lootTables = LootTableRegistry.getLootTableIds(type, rarity);
+    public static List<Identifier> getLootTables(ILootTableTypes type, IRarity rarity) {
+        List<Identifier> lootTables = LootTableRegistry.getLootTableIds(type, rarity);
         return lootTables;
     }
 
-    public static Optional<ResourceLocation> getKey(LootTableType type, HolderLookup.Provider registries) {
-        Optional<HolderLookup.RegistryLookup<ILootTableTypes>> lookup = registries.lookup(LOOT_TABLE_TYPES_REGISTRY_KEY);
+    public static Optional<Identifier> getKey(LootTableType type, HolderLookup.Provider registries) {
+        Optional<? extends HolderLookup.RegistryLookup<ILootTableTypes>> lookup = registries.lookup(LOOT_TABLE_TYPES_REGISTRY_KEY);
 
         if (lookup.isEmpty()) {
             return Optional.empty();
@@ -96,8 +96,8 @@ public class TreasureLootTableTypes {
                 // 3. extract the ResourceKey from the matching Holder
                 .map(holder -> ((Holder.Reference<ILootTableTypes>) holder).getKey())
                 .filter(Objects::nonNull)
-                // 4. convert the ResourceKey to the ResourceLocation.
-                .map(ResourceKey::location)
+                // 4. convert the ResourceKey to the Identifier.
+                .map(ResourceKey::identifier)
                 // 5. take the first (and only) result.
                 .findFirst();
     }

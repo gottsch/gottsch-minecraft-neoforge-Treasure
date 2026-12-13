@@ -18,7 +18,7 @@ package mod.gottsch.neoforge.treasure2.core.block.entity;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 import java.util.List;
@@ -42,14 +42,14 @@ public interface ITreasureChestBlockEntity {
     public boolean isSealed();
     public void setSealed(boolean sealed);
 
-	ResourceLocation getLootTable();
-	void setLootTable(ResourceLocation lootTable);
+	Identifier getLootTable();
+	void setLootTable(Identifier lootTable);
 
 	GenerationContext getGenerationContext();
 	void setGenerationContext(GenerationContext generationContext);
 	
-	ResourceLocation getMimic();
-	void setMimic(ResourceLocation mimic);
+	Identifier getMimic();
+	void setMimic(Identifier mimic);
 
 	int getInventorySize();
 	

@@ -15,7 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.rarity;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -25,18 +25,18 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 public class RarityWeight {
     // a Codec to parse this data from a JSON file.
     public static final Codec<RarityWeight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("rarity").forGetter(RarityWeight::getRarity),
+            Identifier.CODEC.fieldOf("rarity").forGetter(RarityWeight::getRarity),
             Codec.INT.optionalFieldOf("weight", 1).forGetter(RarityWeight::getWeight)
     ).apply(instance, RarityWeight::new));
 
-    private final ResourceLocation rarity;
+    private final Identifier rarity;
     private final int weight;
 
-    public RarityWeight(ResourceLocation rarity, int weight) {
+    public RarityWeight(Identifier rarity, int weight) {
         this.rarity = rarity;
         this.weight = weight;
     }
-    public ResourceLocation getRarity() {
+    public Identifier getRarity() {
         return rarity;
     }
 

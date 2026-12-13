@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "b": {
-      "item": "treasure2:witherwood_branch"
-    },
-    "r": {
-      "item": "treasure2:witherwood_root"
-    },
-    "t": {
-      "item": "treasure2:treasure_tool"
-    }
+    "b": "treasure2:witherwood_branch",
+    "r": "treasure2:witherwood_root",
+    "t": "treasure2:treasure_tool"
   },
   "pattern": [
     " bt",
@@ -18,7 +12,6 @@
     " br"
   ],
   "result": {
-    "count": 1,
     "id": "treasure2:wither_key"
   }
 }

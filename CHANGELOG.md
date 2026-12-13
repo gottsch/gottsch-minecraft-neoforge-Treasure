@@ -1,11 +1,23 @@
-# Changelog for Treasure2 (Neoforge 1.21.1)
+# Changelog for Treasure2 (NeoForge 26.1.2)
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [5.2.0] - 2026-11-14
+## [5.2.0] (Minecraft 26.1.2) - Unreleased
+
+First release for Minecraft 26.1.2: a port of 5.2.0 from NeoForge 1.21.1 to NeoForge 26.1.2 (Java 25). Every chest, lock, key, weapon, mob, structure and config option is the same, and everything in 5.2.0 for Minecraft 1.21.1, below, is included.
+
+### ⚙️ Changed
+- Runs on Minecraft 26.1.2 only. Requires NeoForge 26.1.2.130 or later and GottschCore 2.10.0 for Minecraft 26.1.2. The optional manual needs Gottsch Books 1.3.0 for Minecraft 26.1.2.
+- **Worlds from Minecraft 1.21.1 carry over.** Chests keep their locks and contents, chests you haven't opened yet still fill with treasure, and Wither Groves, mobs and everything in your inventory stay as they were. Minecraft can't turn an upgraded world back, so make a backup first.
+- The spawn eggs have a new look, because Minecraft no longer has a plain egg for mods to colour. The colours are the same.
+
+### ⚠️ Known issues
+- In a world from Minecraft 1.21.1, the message offering the Treasure2 Manual appears once more for each player who has Gottsch Books installed and isn't carrying the manual.
+
+## [5.2.0] (Minecraft 1.21.1) - 2026-11-14
 
 ### ➕ Added
 - **The Treasure2 Manual is back**, written with [Gottsch Books](https://www.curseforge.com/minecraft/mc-mods/gottsch-books) 1.3.0 instead of Patchouli. Gottsch Books is optional: install it to get the manual, and Treasure2 works the same without it.

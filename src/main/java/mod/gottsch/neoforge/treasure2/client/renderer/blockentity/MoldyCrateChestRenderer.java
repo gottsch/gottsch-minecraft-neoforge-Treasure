@@ -18,18 +18,12 @@ package mod.gottsch.neoforge.treasure2.client.renderer.blockentity;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.CrateChestModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
 public class MoldyCrateChestRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation CRATE_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/crate_chest_moldy");
+	public static final Identifier CRATE_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/crate_chest_moldy");
 
 	public MoldyCrateChestRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new CrateChestModel(context.bakeLayer(CrateChestModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, CRATE_CHEST_RENDERER_ATLAS_TEXTURE));
+		super(context, new CrateChestModel(context.bakeLayer(CrateChestModel.LAYER_LOCATION)), CRATE_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 }

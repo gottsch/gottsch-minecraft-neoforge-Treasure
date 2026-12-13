@@ -15,6 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -82,8 +84,14 @@ public abstract class AbstractTreasureFallingBlock extends FallingBlock implemen
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
         // do nothing — prevent vanilla FallingBlock auto-fall on neighbor change; we fall only when stepped on
+    }
+
+    /** not seen: these blocks don't drop dust (see animateTick) */
+    @Override
+    public int getDustColor(BlockState state, BlockGetter level, BlockPos pos) {
+        return 0xFF000000;
     }
 
     @Override

@@ -15,15 +15,13 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  *
@@ -32,9 +30,8 @@ import net.neoforged.api.distmarker.OnlyIn;
  */
 public class SpanishMossParticle extends AbstractMistParticle {
 
-	protected SpanishMossParticle(ClientLevel level, double x, double y, double z,	SpriteSet spriteSet, double xd, double yd, double zd) {
-		super(level, x, y, z);
-		this.pickSprite(spriteSet);
+	protected SpanishMossParticle(ClientLevel level, double x, double y, double z,	TextureAtlasSprite sprite, double xd, double yd, double zd) {
+		super(level, x, y, z, sprite);
 		init();
 	}
 
@@ -58,7 +55,6 @@ public class SpanishMossParticle extends AbstractMistParticle {
 		return 1F;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static class Provider implements ParticleProvider<SimpleParticleType> {
 		private final SpriteSet spriteSet;
 
@@ -74,8 +70,8 @@ public class SpanishMossParticle extends AbstractMistParticle {
 		 *
 		 */
 		@Override
-		public Particle createParticle(SimpleParticleType data, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-			SpanishMossParticle particle = new SpanishMossParticle(world, x, y, z, this.spriteSet, xSpeed, ySpeed, zSpeed);
+		public Particle createParticle(SimpleParticleType data, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+			SpanishMossParticle particle = new SpanishMossParticle(world, x, y, z, spriteSet.get(random), xSpeed, ySpeed, zSpeed);
 			return particle;
 		}
 	}

@@ -15,17 +15,17 @@
  */
 package mod.gottsch.neoforge.treasure2.core.inventory;
 
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 /**
  *
  * @author Mark Gottschling on Dec 6, 2018
  *
  */
-public class NoSlotItemHandler extends SlotItemHandler {
+public class NoSlotItemHandler extends Slot {
 
 	/**
 	 *
@@ -34,7 +34,7 @@ public class NoSlotItemHandler extends SlotItemHandler {
 	 * @param xPosition
 	 * @param yPosition
 	 */
-	public NoSlotItemHandler(IItemHandler inventoryIn, int index, int xPosition, int yPosition) {
+	public NoSlotItemHandler(Container inventoryIn, int index, int xPosition, int yPosition) {
 		super(inventoryIn, index, xPosition, yPosition);
 	}
 

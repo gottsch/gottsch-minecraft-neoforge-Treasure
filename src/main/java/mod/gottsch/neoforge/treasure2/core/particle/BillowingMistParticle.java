@@ -15,15 +15,14 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class BillowingMistParticle extends MistParticle {
 
 	private boolean isAntiGravity = false;
@@ -40,8 +39,8 @@ public class BillowingMistParticle extends MistParticle {
 	 * @param velocityZ
 	 * @param parentCoords
 	 */
-	public BillowingMistParticle(ClientLevel world, double x, double y, double z, SpriteSet spriteSet, double velocityX, double velocityY, double velocityZ) {
-		super(world, x, y, z, spriteSet, velocityZ, velocityZ, velocityZ);// , velocityX, velocityY, velocityZ);
+	public BillowingMistParticle(ClientLevel world, double x, double y, double z, TextureAtlasSprite sprite, double velocityX, double velocityY, double velocityZ) {
+		super(world, x, y, z, sprite, velocityZ, velocityZ, velocityZ);// , velocityX, velocityY, velocityZ);
 	}
 
 	/**
@@ -121,7 +120,6 @@ public class BillowingMistParticle extends MistParticle {
 		return 3;
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static class Provider implements ParticleProvider<SimpleParticleType> {
 		/*
 		 * contains a list of textures; choose one using either
@@ -141,8 +139,8 @@ public class BillowingMistParticle extends MistParticle {
 		 *
 		 */
 		@Override
-		public Particle createParticle(SimpleParticleType data, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-			BillowingMistParticle particle = new BillowingMistParticle(world, x, y, z, spriteSet, xSpeed, ySpeed, zSpeed);
+		public Particle createParticle(SimpleParticleType data, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+			BillowingMistParticle particle = new BillowingMistParticle(world, x, y, z, spriteSet.get(random), xSpeed, ySpeed, zSpeed);
 			return particle;
 		}
 	}

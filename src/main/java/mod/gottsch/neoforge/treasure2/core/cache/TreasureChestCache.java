@@ -84,7 +84,7 @@ public class TreasureChestCache {
 	public static synchronized void load(CompoundTag tag) {
 		CACHE.clear();
 		if (tag.contains(TAG_NAME)) {
-			tag.getList(TAG_NAME, CompoundTag.TAG_COMPOUND).stream()
+			tag.getListOrEmpty(TAG_NAME).stream()
 					.filter(elementTag -> elementTag instanceof CompoundTag)
 					.map(elementTag -> (CompoundTag) elementTag)
 					.forEach(compoundTag -> {

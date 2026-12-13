@@ -29,7 +29,7 @@ import net.minecraft.client.gui.font.providers.UnihexProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.worldgen.DimensionTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
@@ -49,13 +49,13 @@ public class TreasureChestCacheData {
     private static final String LOOT_TABLE_NAME = "lootTableName";
 
     // resource name of the chest
-    private ResourceLocation chestName;
+    private Identifier chestName;
     // the dimension
-    private ResourceLocation dimensionName;
+    private Identifier dimensionName;
     // the biome
-    private ResourceLocation biomeName;
+    private Identifier biomeName;
     // the loot table
-    private ResourceLocation lootTableName;
+    private Identifier lootTableName;
     // the feature type that generated this chest
     private IFeatureType featureType;
     // the rarity of this chest
@@ -84,7 +84,7 @@ public class TreasureChestCacheData {
         }
 
         tag.putString(FEATURE_TYPE, getFeatureType().getName());
-        tag.putString(RARITY_NAME, TreasureRarities.getKey(getRarity(), provider).map(ResourceLocation::toString).orElse(TreasureRarities.COMMON.getId().toString()));
+        tag.putString(RARITY_NAME, TreasureRarities.getKey(getRarity(), provider).map(Identifier::toString).orElse(TreasureRarities.COMMON.getId().toString()));
 
         if (getLootTableName() != null) {
             tag.putString(LOOT_TABLE_NAME, getLootTableName().toString());
@@ -105,24 +105,20 @@ public class TreasureChestCacheData {
     }
 
     public void load(CompoundTag tag) {
-        if (tag.contains(CHEST_NAME)) {
-            this.chestName = ModUtil.asLocation(tag.getString(CHEST_NAME)).orElse(null);
-        }
+        this.chestName = tag.getString(CHEST_NAME).flatMap(ModUtil::asLocation).orElse(null);
 
         if (tag.contains(DIMENSION_NAME)) {
-            this.dimensionName = ModUtil.asLocation(tag.getString(DIMENSION_NAME)).orElseGet(() -> ResourceLocation.fromNamespaceAndPath("minecraft", "overworld"));
+            this.dimensionName = tag.getString(DIMENSION_NAME).flatMap(ModUtil::asLocation).orElseGet(() -> Identifier.fromNamespaceAndPath("minecraft", "overworld"));
         }
 
-        if (tag.contains(BIOME_NAME)) {
-            this.biomeName = ModUtil.asLocation(tag.getString(BIOME_NAME)).orElse(null);
-        }
+        this.biomeName = tag.getString(BIOME_NAME).flatMap(ModUtil::asLocation).orElse(null);
 
 //        if (tag.contains(FEATURE_TYPE)) {
 //            // TODO get from Feature registry
 //            TreasureFeatureTypes.getFeatureTypeByName()
 //            this.featureType = TreasureApi.getFeatureType(tag.getString(FEATURE_TYPE).toUpperCase()).orElse(TreasureFeatureTypes.UNKNOWN);
 //        }
-        this.featureType = Optional.ofNullable(tag.getString(FEATURE_TYPE))
+        this.featureType = tag.getString(FEATURE_TYPE)
                 .flatMap(ModUtil::asLocation)
                 .flatMap(TreasureFeatureTypes::getFeatureTypeByName)
                 .orElse(TreasureFeatureTypes.UNKNOWN.get());
@@ -131,7 +127,7 @@ public class TreasureChestCacheData {
 //            this.rarity = TreasureRarities.getRarityByName(ModUtil.asLocation(tag.getString(RARITY_NAME))).orElse(TreasureRarities.UNKNOWN.get());
 //        }
 
-        this.rarity = Optional.ofNullable(tag.getString(RARITY_NAME))
+        this.rarity = tag.getString(RARITY_NAME)
                 .flatMap(ModUtil::asLocation)
                 .flatMap(TreasureRarities::getRarityByName)
                 .orElse(TreasureRarities.UNKNOWN.get());
@@ -140,21 +136,15 @@ public class TreasureChestCacheData {
 //        if (tag.contains(LOOT_TABLE_NAME)) {
 //            this.lootTableName = ModUtil.asLocation(tag.getString(LOOT_TABLE_NAME));
 //        }
-        this.lootTableName = Optional.ofNullable(tag.getString(LOOT_TABLE_NAME))
+        this.lootTableName = tag.getString(LOOT_TABLE_NAME)
                 .flatMap(ModUtil::asLocation)
                 .orElse(null);
 
-        if (tag.contains(DISCOVERED)) {
-            this.discovered = tag.getBoolean(DISCOVERED);
-        }
+        this.discovered = tag.getBooleanOr(DISCOVERED, this.discovered);
 
-        if (tag.contains(CHARTED_FROM)) {
-            this.chartedFrom = Coords.EMPTY.load(tag.getCompound(CHARTED_FROM));
-        }
+        tag.getCompound(CHARTED_FROM).ifPresent(coordsTag -> this.chartedFrom = Coords.EMPTY.load(coordsTag));
 
-        if (tag.contains(COORDS)) {
-            this.coords = Coords.EMPTY.load(tag.getCompound(COORDS));
-        }
+        tag.getCompound(COORDS).ifPresent(coordsTag -> this.coords = Coords.EMPTY.load(coordsTag));
     }
 
     @Override
@@ -172,19 +162,19 @@ public class TreasureChestCacheData {
                 '}';
     }
 
-    public ResourceLocation getBiomeName() {
+    public Identifier getBiomeName() {
         return biomeName;
     }
 
-    public void setBiomeName(ResourceLocation biomeName) {
+    public void setBiomeName(Identifier biomeName) {
         this.biomeName = biomeName;
     }
 
-    public ResourceLocation getChestName() {
+    public Identifier getChestName() {
         return chestName;
     }
 
-    public void setChestName(ResourceLocation chestName) {
+    public void setChestName(Identifier chestName) {
         this.chestName = chestName;
     }
 
@@ -196,11 +186,11 @@ public class TreasureChestCacheData {
         this.coords = coords;
     }
 
-    public ResourceLocation getDimensionName() {
+    public Identifier getDimensionName() {
         return dimensionName;
     }
 
-    public void setDimensionName(ResourceLocation dimensionName) {
+    public void setDimensionName(Identifier dimensionName) {
         this.dimensionName = dimensionName;
     }
 
@@ -240,11 +230,11 @@ public class TreasureChestCacheData {
         this.rarity = rarity;
     }
 
-    public ResourceLocation getLootTableName() {
+    public Identifier getLootTableName() {
         return lootTableName;
     }
 
-    public void setLootTableName(ResourceLocation lootTableName) {
+    public void setLootTableName(Identifier lootTableName) {
         this.lootTableName = lootTableName;
     }
 }

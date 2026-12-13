@@ -38,7 +38,7 @@ import java.util.Objects;
 /**
  * @author Mark Gottschling May 26, 2023
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = Treasure.MODID)
 public class PlayerEventHandler {
 
     @SubscribeEvent

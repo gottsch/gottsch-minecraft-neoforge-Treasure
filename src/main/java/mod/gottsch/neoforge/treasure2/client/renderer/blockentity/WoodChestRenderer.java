@@ -19,11 +19,7 @@ package mod.gottsch.neoforge.treasure2.client.renderer.blockentity;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.StandardChestModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
 
 /**
@@ -32,12 +28,11 @@ import net.neoforged.api.distmarker.OnlyIn;
  *
  */
 // NOTE @OnlyIn extremely important! add to all Renderers
-@OnlyIn(Dist.CLIENT)
 public class WoodChestRenderer extends AbstractChestBlockEntityRenderer {//implements BlockEntityRenderer<WoodChestBlockEntity>/*extends AbstractChestTileEntityRenderer*/ {
 	/*
 	 * NOTE when defining a resource location for the Atlas, you don't need to specify the /textures/ parent folder nor, the .png extension
 	 */
-	public static final ResourceLocation WOOD_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/wood_chest");
+	public static final Identifier WOOD_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/wood_chest");
 
 
 	/**
@@ -45,7 +40,6 @@ public class WoodChestRenderer extends AbstractChestBlockEntityRenderer {//imple
 	 * @param context
 	 */
 	public WoodChestRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new StandardChestModel(context.bakeLayer(StandardChestModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, WOOD_CHEST_RENDERER_ATLAS_TEXTURE));
+		super(context, new StandardChestModel(context.bakeLayer(StandardChestModel.LAYER_LOCATION)), WOOD_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 }

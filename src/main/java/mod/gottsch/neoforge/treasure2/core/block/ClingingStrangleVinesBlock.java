@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.mojang.serialization.MapCodec;
 import mod.gottsch.neoforge.treasure2.core.particle.TreasureParticles;
 import net.minecraft.core.BlockPos;
@@ -26,12 +27,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.MultifaceSpreadeableBlock;
 import net.minecraft.world.level.block.MultifaceSpreader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Strangle Vines: a tangle of strangle vine clinging flat to the faces of the blocks around it, any of
@@ -43,11 +42,11 @@ import net.neoforged.api.distmarker.OnlyIn;
  *
  * @author Mark Gottschling on 10/19/2026
  */
-public class ClingingStrangleVinesBlock extends MultifaceBlock implements ITreasureBlock {
+public class ClingingStrangleVinesBlock extends MultifaceSpreadeableBlock implements ITreasureBlock {
 	public static final MapCodec<ClingingStrangleVinesBlock> CODEC = simpleCodec(ClingingStrangleVinesBlock::new);
 
 	@Override
-	protected MapCodec<? extends MultifaceBlock> codec() {
+	public MapCodec<? extends MultifaceSpreadeableBlock> codec() {
 		return CODEC;
 	}
 
@@ -63,23 +62,24 @@ public class ClingingStrangleVinesBlock extends MultifaceBlock implements ITreas
 	}
 
 	@Override
-	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
 		if (!(entity instanceof LivingEntity) || entity instanceof Monster) {
 			return;
 		}
 		entity.makeStuckInBlock(state, new Vec3(0.85F, 0.9D, 0.85F));
-		if (!level.isClientSide && (entity.xOld != entity.getX() || entity.zOld != entity.getZ())) {
-			double dx = Math.abs(entity.getX() - entity.xOld);
-			double dz = Math.abs(entity.getZ() - entity.zOld);
+		if (level instanceof ServerLevel serverLevel) {
+			// a player moves on their own client, so the server only knows how they moved from that
+			Vec3 movement = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
+			double dx = Math.abs(movement.x);
+			double dz = Math.abs(movement.z);
 			if (dx >= 0.003F || dz >= 0.003F) {
-				entity.hurt(level.damageSources().sweetBerryBush(), 1.0F);
+				entity.hurtServer(serverLevel, level.damageSources().sweetBerryBush(), 1.0F);
 			}
 		}
 	}
 
 	/** now and then a black spore drifts off it */
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
 		if (random.nextInt(40) != 0) {
 			return;

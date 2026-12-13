@@ -15,6 +15,11 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neo.gottschcore.block.entity.AbstractProximityBlockEntity;
 import mod.gottsch.neo.gottschcore.random.RandomHelper;
 import mod.gottsch.neo.gottschcore.size.IntegerRange;
@@ -23,12 +28,10 @@ import mod.gottsch.neo.gottschcore.spatial.ICoords;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.util.ModUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -52,7 +55,7 @@ public class TreasureProximityMultiSpawnerBlockEntity extends AbstractProximityB
     private static final String MIN_MOBS = "minMobs";
     private static final String MAX_MOBS = "maxMobs";
 
-    private List<ResourceLocation> mobNames;
+    private List<Identifier> mobNames;
     private IntegerRange mobSizeRange;
 
     /**
@@ -68,15 +71,13 @@ public class TreasureProximityMultiSpawnerBlockEntity extends AbstractProximityB
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
 
         try {
-            if (tag.contains(MOB_NAMES)) {
-                ListTag names = tag.getList(MOB_NAMES, Tag.TAG_STRING);
-                names.forEach(name -> {
-                    getMobNames().add(ModUtil.asLocation(((StringTag) name).getAsString()));
-                });
+            Optional<ValueInput.TypedInputList<String>> names = tag.list(MOB_NAMES, Codec.STRING);
+            if (names.isPresent()) {
+                names.get().forEach(name -> getMobNames().add(ModUtil.asLocation(name)));
             } else {
                 EntityType<?> entityType = MonsterRoomHooks.getRandomMonsterRoomMob(this.level.getRandom());
                 if (entityType != null) {
@@ -87,14 +88,8 @@ public class TreasureProximityMultiSpawnerBlockEntity extends AbstractProximityB
                 }
             }
 
-            int min = 1;
-            int max = 1;
-            if (tag.contains(MIN_MOBS)) {
-                min = tag.getInt(MIN_MOBS);
-            }
-            if (tag.contains(MAX_MOBS)) {
-                max = tag.getInt(MAX_MOBS);
-            }
+            int min = tag.getIntOr(MIN_MOBS, 1);
+            int max = tag.getIntOr(MAX_MOBS, 1);
             this.mobSizeRange = new IntegerRange(min, max);
 
         } catch (Exception e) {
@@ -103,25 +98,21 @@ public class TreasureProximityMultiSpawnerBlockEntity extends AbstractProximityB
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if (getMobNames().isEmpty()) {
             this.defaultMobSpawnerSettings();
         }
 
-        ListTag names = new ListTag();
-        getMobNames().forEach(name -> {
-            StringTag nameTag = StringTag.valueOf(name.toString());
-            names.add(nameTag);
-        });
-        tag.put(MOB_NAMES, names);
+        ValueOutput.TypedOutputList<String> names = tag.list(MOB_NAMES, Codec.STRING);
+        getMobNames().forEach(name -> names.add(name.toString()));
 
         tag.putInt(MIN_MOBS, this.getMobSizeRange().getMin());
         tag.putInt(MAX_MOBS, this.getMobSizeRange().getMax());
     }
 
     private void defaultMobSpawnerSettings() {
-        getMobNames().add(ResourceLocation.fromNamespaceAndPath("minecraft", "zombie"));
+        getMobNames().add(Identifier.fromNamespaceAndPath("minecraft", "zombie"));
         this.setMobSizeRange(new IntegerRange(1, 1));
         this.setProximity(5.0);
     }
@@ -165,13 +156,13 @@ public class TreasureProximityMultiSpawnerBlockEntity extends AbstractProximityB
             // for the number of mobs
             for (int x = 0; x < numberOfMobs; ++x) {
                 // randomly select a mob from the list
-                ResourceLocation mobName = getMobNames().get(random.nextInt(getMobNames().size()));
-                Optional<EntityType<?>> entityType = EntityType.byString(mobName.toString());
+                Identifier mobName = getMobNames().get(random.nextInt(getMobNames().size()));
+                Optional<EntityType<?>> entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(mobName);
                 if (entityType.isEmpty()) {
                     Treasure.LOGGER.debug("unable to get entityType -> {}", mobName);
                     continue;
                 }
-                Entity mob = entityType.get().create(level);
+                Entity mob = entityType.get().create(level, EntitySpawnReason.SPAWNER);
                 ModUtil.SpawnEntityHelper.spawn(level, random, entityType.get(), mob, blockCoords);
             }
             this.selfDestruct();
@@ -185,14 +176,14 @@ public class TreasureProximityMultiSpawnerBlockEntity extends AbstractProximityB
         this.getLevel().removeBlockEntity(this.getBlockPos());
     }
 
-    public List<ResourceLocation> getMobNames() {
+    public List<Identifier> getMobNames() {
         if (mobNames == null) {
             mobNames = new ArrayList<>();
         }
         return mobNames;
     }
 
-    public void setMobNames(List<ResourceLocation> mobNames) {
+    public void setMobNames(List<Identifier> mobNames) {
         this.mobNames = mobNames;
     }
 

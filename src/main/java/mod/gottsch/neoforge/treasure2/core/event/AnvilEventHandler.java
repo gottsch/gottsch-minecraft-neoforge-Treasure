@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
  *
  * @author Mark Gottschling on Sep 6, 2020
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = Treasure.MODID)
 public class AnvilEventHandler {
 
 	private static final int MAX_DURABILITY = 100;
@@ -52,7 +52,7 @@ public class AnvilEventHandler {
 				&& leftStack.isDamageableItem()
 				&& rightStack.isDamageableItem()) {
 
-			event.setCost(1);
+			event.setXpCost(1);
 
 			int leftDurability = leftStack.getMaxDamage();
 			int rightDurability = rightStack.getMaxDamage();

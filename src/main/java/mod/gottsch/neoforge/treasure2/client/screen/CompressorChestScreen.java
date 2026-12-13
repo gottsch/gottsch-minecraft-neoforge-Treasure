@@ -18,17 +18,15 @@ package mod.gottsch.neoforge.treasure2.client.screen;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.inventory.CompressorChestContainerMenu;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class CompressorChestScreen extends AbstractChestScreen<CompressorChestContainerMenu> {
 
-	private static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/compressor_chest.png");
+	private static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/compressor_chest.png");
 
 	public CompressorChestScreen(CompressorChestContainerMenu screenContainer, Inventory playerInventory, Component title) {
-		super(screenContainer, playerInventory, title);
-		imageWidth = 247;
-		imageHeight = 184;
+		super(screenContainer, playerInventory, title, 247, 184);
 		this.inventoryLabelY = this.imageHeight - 93;
 		setBgTexture(BG_TEXTURE);
 	}

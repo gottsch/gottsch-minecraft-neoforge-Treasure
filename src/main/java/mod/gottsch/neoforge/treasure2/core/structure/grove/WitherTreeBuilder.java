@@ -33,7 +33,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -407,13 +407,13 @@ public final class WitherTreeBuilder {
 		Map<Long, Integer> heights = new HashMap<>();
 		blueprint.structure().forEach((pos, state) -> {
 			if (state.is(log)) {
-				heights.merge(ChunkPos.asLong(pos.getX(), pos.getZ()), pos.getY(), Math::max);
+				heights.merge(ChunkPos.pack(pos.getX(), pos.getZ()), pos.getY(), Math::max);
 			}
 		});
 		List<BlockPos> logs = new ArrayList<>();
 		blueprint.structure().forEach((pos, state) -> {
 			if (state.is(log) && pos.getY() >= 1
-					&& pos.getY() <= Math.max(2, heights.get(ChunkPos.asLong(pos.getX(), pos.getZ())) * FUNGUS_REACH)) {
+					&& pos.getY() <= Math.max(2, heights.get(ChunkPos.pack(pos.getX(), pos.getZ())) * FUNGUS_REACH)) {
 				logs.add(pos);
 			}
 		});
@@ -453,7 +453,7 @@ public final class WitherTreeBuilder {
 		BlockPos pos = spots.get(random.nextInt(spots.size()));
 		int links = 1 + random.nextInt(2);
 		for (int i = 1; i <= links; i++) {
-			blueprint.decorate(pos.below(i), Blocks.CHAIN.defaultBlockState());
+			blueprint.decorate(pos.below(i), Blocks.IRON_CHAIN.defaultBlockState());
 		}
 		blueprint.decorate(pos.below(links + 1), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 	}
@@ -519,7 +519,7 @@ public final class WitherTreeBuilder {
 		Map<Long, Integer> heights = new HashMap<>();
 		blueprint.structure().forEach((pos, state) -> {
 			if (state.is(log)) {
-				heights.merge(ChunkPos.asLong(pos.getX(), pos.getZ()), pos.getY(), Math::max);
+				heights.merge(ChunkPos.pack(pos.getX(), pos.getZ()), pos.getY(), Math::max);
 			}
 		});
 		blueprint.restate((pos, state) -> {
@@ -532,7 +532,7 @@ public final class WitherTreeBuilder {
 				chance = MOSS_TOP;
 			}
 			else {
-				int height = heights.getOrDefault(ChunkPos.asLong(pos.getX(), pos.getZ()), pos.getY());
+				int height = heights.getOrDefault(ChunkPos.pack(pos.getX(), pos.getZ()), pos.getY());
 				int line = Math.round(height * (MOSS_LINE_MIN + MOSS_LINE_RANGE * hash(seed, pos.getX(), 0, pos.getZ())));
 				chance = pos.getY() <= line ? MOSS_BELOW_LINE : MOSS_ABOVE_LINE;
 			}
@@ -588,8 +588,8 @@ public final class WitherTreeBuilder {
 				BlockState cover = null;
 				if (ground != Blocks.PACKED_MUD && random.nextFloat() < LEAF_LITTER_PROBABILITY) {
 					cover = TreasureBlocks.WITHERED_LEAF_LITTER.get().defaultBlockState()
-							.setValue(PinkPetalsBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
-							.setValue(PinkPetalsBlock.AMOUNT, 1 + random.nextInt(4));
+							.setValue(FlowerBedBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
+							.setValue(FlowerBedBlock.AMOUNT, 1 + random.nextInt(4));
 				}
 				blueprint.patch(x, z, ground.defaultBlockState(), cover);
 			}

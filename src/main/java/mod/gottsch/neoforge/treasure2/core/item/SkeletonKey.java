@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import java.util.function.Consumer;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import mod.gottsch.neoforge.treasure2.core.registry.RarityTagAssociationRegistry;
 import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 
 /**
  * @author Mark Gottschling on Feb 2, 2018
@@ -58,12 +58,12 @@ public class SkeletonKey extends KeyItem {
     }
 
     @Override
-    public void appendHoverSpecials(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(LangUtil.tooltip("key_lock.specials")));
+    public void appendHoverSpecials(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable(LangUtil.tooltip("key_lock.specials")));
 
         Component specials = Component.translatable(LangUtil.tooltip("key_lock.skeleton_key.specials"));
         for (String s : specials.getString().split("~")) {
-            tooltip.add(Component.literal(LangUtil.INDENT2)
+            tooltip.accept(Component.literal(LangUtil.INDENT2)
                     .append(Component.literal(s).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC)));
         }
     }

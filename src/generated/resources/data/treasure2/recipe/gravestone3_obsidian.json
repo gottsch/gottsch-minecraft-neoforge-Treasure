@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "s": {
-      "item": "minecraft:obsidian"
-    },
-    "t": {
-      "item": "treasure2:treasure_tool"
-    }
+    "s": "minecraft:obsidian",
+    "t": "treasure2:treasure_tool"
   },
   "pattern": [
     " st",
@@ -15,7 +11,6 @@
     " s "
   ],
   "result": {
-    "count": 1,
     "id": "treasure2:gravestone3_obsidian"
   }
 }

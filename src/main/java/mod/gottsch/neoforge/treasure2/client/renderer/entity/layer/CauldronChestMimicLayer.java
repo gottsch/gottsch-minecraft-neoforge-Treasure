@@ -15,21 +15,19 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity.layer;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.MimicRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.CauldronChestMimicModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
-public class CauldronChestMimicLayer<T extends Entity, M extends CauldronChestMimicModel<T>> extends EyesLayer<T, M> {
-    private static final RenderType EYES = RenderType.eyes(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/cauldron_chest_mimic_eyes.png"));
+public class CauldronChestMimicLayer extends EyesLayer<MimicRenderState, CauldronChestMimicModel> {
+    private static final RenderType EYES = RenderTypes.eyes(Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/cauldron_chest_mimic_eyes.png"));
 
-    public CauldronChestMimicLayer(RenderLayerParent<T, M> layer) {
+    public CauldronChestMimicLayer(RenderLayerParent<MimicRenderState, CauldronChestMimicModel> layer) {
         super(layer);
     }
 

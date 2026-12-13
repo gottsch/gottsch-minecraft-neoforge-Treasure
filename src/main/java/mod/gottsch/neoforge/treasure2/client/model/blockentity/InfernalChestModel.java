@@ -15,16 +15,15 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;// Made with Blockbench 4.12.6
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.Mth;
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  *
@@ -32,7 +31,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class InfernalChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "infernal_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "infernal_chest"), "main");
 
 	private final ModelPart chest;
 	private final ModelPart trunk;
@@ -73,7 +72,7 @@ public class InfernalChestModel extends AbstractTreasureChestModel {
 	private final ModelPart rightWingMedius;
 
 	public InfernalChestModel(ModelPart root) {
-		super(root, RenderType::entityCutout);
+		super(root, RenderTypes::entityCutout);
 
 		this.chest = root.getChild("chest");
 		this.trunk = this.chest.getChild("trunk");
@@ -266,10 +265,6 @@ public class InfernalChestModel extends AbstractTreasureChestModel {
 		return lid;
 	}
 
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		chest.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 
 	public ModelPart getRightWing() {
 		return rightWing;
@@ -277,5 +272,16 @@ public class InfernalChestModel extends AbstractTreasureChestModel {
 
 	public ModelPart getLeftWing() {
 		return leftWing;
+	}
+
+	/** the chest flaps its wings slowly, open or shut */
+	@Override
+	public void setupAnim(TreasureChestRenderState state) {
+		super.setupAnim(state);
+		float amplitude = 7.0F;
+		float frequency = 0.25F;
+		float flap = amplitude * Mth.sin(state.ageInTicks * frequency) * Mth.DEG_TO_RAD;
+		rightWing.yRot = flap;
+		leftWing.yRot = -flap;
 	}
 }

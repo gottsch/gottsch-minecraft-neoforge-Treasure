@@ -3,15 +3,9 @@
   "category": "building",
   "ingredients": [
     [
-      {
-        "item": "treasure2:witherwood_log"
-      },
-      {
-        "item": "treasure2:witherwood_wood"
-      },
-      {
-        "item": "treasure2:strangled_witherwood_log"
-      }
+      "treasure2:witherwood_log",
+      "treasure2:witherwood_wood",
+      "treasure2:strangled_witherwood_log"
     ]
   ],
   "result": {

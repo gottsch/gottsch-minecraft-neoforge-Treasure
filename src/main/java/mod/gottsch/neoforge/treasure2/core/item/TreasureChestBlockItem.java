@@ -15,6 +15,9 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.gottschcore.spatial.Coords;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.core.block.AbstractTreasureChestBlock;
@@ -62,17 +65,9 @@ public class TreasureChestBlockItem extends BlockItem {
 		super(block, properties);
 	}
 
-	public static final ICapabilityProvider<ItemStack, Void, IItemHandler> ITEM_HANDLER_PROVIDER =
-			(stack, v) -> new ComponentItemHandler(
-					stack,
-					TreasureComponents.ITEM_INVENTORY.get(),
-					27 // the size of your inventory
-					// TODO need the size of the chest OR just an all-encompassing large inventory
-			);
-
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-		super.appendHoverText(stack, context, tooltip, flagIn);
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+		super.appendHoverText(stack, context, display, tooltip, flagIn);
 		// get the block
 		AbstractTreasureChestBlock block = (AbstractTreasureChestBlock) getBlock();
 
@@ -83,10 +78,10 @@ public class TreasureChestBlockItem extends BlockItem {
 				.anyMatch(lockState -> lockState.getLock().isPresent()); // 4. Check for any non-null lock (short-circuit)
 
 		if (isLocked) {
-			tooltip.add(Component.translatable(LangUtil.tooltip("chest.locked")).withStyle(ChatFormatting.RED));
+			tooltip.accept(Component.translatable(LangUtil.tooltip("chest.locked")).withStyle(ChatFormatting.RED));
 			// usage
-			tooltip.add(Component.translatable(LangUtil.tooltip("chest.usage")).withStyle(ChatFormatting.GOLD));
-			tooltip.add(Component.literal(LangUtil.NEWLINE));
+			tooltip.accept(Component.translatable(LangUtil.tooltip("chest.usage")).withStyle(ChatFormatting.GOLD));
+			tooltip.accept(Component.literal(LangUtil.NEWLINE));
 		}
 
 		// chest info
@@ -94,11 +89,11 @@ public class TreasureChestBlockItem extends BlockItem {
 		// instead, we get the provider from the Minecraft client instance's network connection.
 		HolderLookup.Provider registries = Minecraft.getInstance().getConnection().registryAccess();
 
-		tooltip.add(Component.translatable(LangUtil.tooltip("chest.rarity"), ChatFormatting.BLUE + block.getRarity(registries).getDisplayName().toUpperCase()));
-		tooltip.add(Component.translatable(LangUtil.tooltip("chest.max_locks"), ChatFormatting.BLUE + String.valueOf(block.getLockLayout().getMaxLocks())));
+		tooltip.accept(Component.translatable(LangUtil.tooltip("chest.rarity"), ChatFormatting.BLUE + block.getRarity(registries).getDisplayName().toUpperCase()));
+		tooltip.accept(Component.translatable(LangUtil.tooltip("chest.max_locks"), ChatFormatting.BLUE + String.valueOf(block.getLockLayout().getMaxLocks())));
 //		int size = block.getBlockEntityInstance() != null ? block.getBlockEntityInstance().getInventorySize() : ChestInventorySize.getSizeOf(block);
 		int size = block.getInventorySize();
-		tooltip.add(Component.translatable(LangUtil.tooltip("chest.container_size"), ChatFormatting.DARK_GREEN + String.valueOf(size)));
+		tooltip.accept(Component.translatable(LangUtil.tooltip("chest.container_size"), ChatFormatting.DARK_GREEN + String.valueOf(size)));
 
 		// NOTE this won't work as tag is always null when building the creative menu
 //		CompoundTag blockEntityTag = stack.getTagElement(BlockItem.BLOCK_ENTITY_TAG);
@@ -108,7 +103,7 @@ public class TreasureChestBlockItem extends BlockItem {
 //
 //			// The size of the ListTag is the number of slots in the inventory
 //			int inventorySize = itemsTag.size();
-//			tooltip.add(Component.translatable(LangUtil.tooltip("chest.container_size"), ChatFormatting.DARK_GREEN + String.valueOf(inventorySize)));
+//			tooltip.accept(Component.translatable(LangUtil.tooltip("chest.container_size"), ChatFormatting.DARK_GREEN + String.valueOf(inventorySize)));
 //
 //		}
 	}
@@ -186,7 +181,7 @@ public class TreasureChestBlockItem extends BlockItem {
 
 			// call lightning
 			ModUtil.SpawnEntityHelper.spawn((ServerLevel) level, level.getRandom(), EntityType.LIGHTNING_BOLT,
-					EntityType.LIGHTNING_BOLT.create(level), new Coords(entity.blockPosition()));
+					EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED), new Coords(entity.blockPosition()));
 
 			explode(level, entity, wishingWellPosList.get(0));
 
@@ -219,7 +214,7 @@ public class TreasureChestBlockItem extends BlockItem {
 						count++;
 						posList.add(pos.offset(x, 0, z));
 					}
-					if (itemEntity.blockPosition().below().getY() > itemEntity.level().getMinBuildHeight()) {
+					if (itemEntity.blockPosition().below().getY() > itemEntity.level().getMinY()) {
 						block = itemEntity.level().getBlockState(pos.offset(x, -1, z)).getBlock();
 						if (block instanceof IWishingWellBlock) {
 							count++;

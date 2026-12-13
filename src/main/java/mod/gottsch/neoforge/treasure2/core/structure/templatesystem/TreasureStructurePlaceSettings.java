@@ -15,7 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.structure.templatesystem;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
 /**
@@ -23,13 +23,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
  */
 public class TreasureStructurePlaceSettings extends StructurePlaceSettings {
 
-    private final ResourceLocation dimension;
+    private final Identifier dimension;
 
-    public TreasureStructurePlaceSettings(ResourceLocation dimension) {
+    public TreasureStructurePlaceSettings(Identifier dimension) {
         this.dimension = dimension;
     }
 
-    public ResourceLocation getDimension() {
+    public Identifier getDimension() {
         return this.dimension;
     }
 }

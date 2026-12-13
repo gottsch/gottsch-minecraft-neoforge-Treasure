@@ -21,7 +21,6 @@ import mod.gottsch.neoforge.treasure2.core.structure.TreasureStructures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -30,7 +29,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -111,8 +110,8 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 
 	public WitherBoulderPiece(CompoundTag tag) {
 		super(TreasureStructures.WITHER_BOULDER_PIECE.get(), tag);
-		this.origin = NbtUtils.readBlockPos(tag, ORIGIN).orElseThrow();
-		this.seed = tag.getLong(SEED);
+		this.origin = tag.read(ORIGIN, BlockPos.CODEC).orElseThrow();
+		this.seed = tag.getLongOr(SEED, 0L);
 	}
 
 	private static BoundingBox bounds(BlockPos origin) {
@@ -123,7 +122,7 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 
 	@Override
 	protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-		tag.put(ORIGIN, NbtUtils.writeBlockPos(origin));
+		tag.store(ORIGIN, BlockPos.CODEC, origin);
 		tag.putLong(SEED, seed);
 	}
 
@@ -145,7 +144,7 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 				double d = Math.sqrt((dx / rx) * (dx / rx) + (dz / rz) * (dz / rz)) + (random.nextDouble() - 0.5) * 0.5;
 				if (d <= 1.0) {
 					// a round dome, not a cone: full height well out from the centre
-					heights.put(ChunkPos.asLong(dx, dz), (int) Math.round(peak * Math.sqrt(Math.max(0, 1 - d * d)) - 0.2));
+					heights.put(ChunkPos.pack(dx, dz), (int) Math.round(peak * Math.sqrt(Math.max(0, 1 - d * d)) - 0.2));
 				}
 			}
 		}
@@ -153,7 +152,7 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 		Map<Long, Column> columns = new HashMap<>();
 		for (int dx = -REACH; dx <= REACH; dx++) {
 			for (int dz = -REACH; dz <= REACH; dz++) {
-				Integer height = heights.get(ChunkPos.asLong(dx, dz));
+				Integer height = heights.get(ChunkPos.pack(dx, dz));
 				if (height == null) {
 					continue;
 				}
@@ -168,7 +167,7 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 					Direction rise = null;
 					int highest = height;
 					for (Direction d : Direction.Plane.HORIZONTAL) {
-						int neighbour = heights.getOrDefault(ChunkPos.asLong(dx + d.getStepX(), dz + d.getStepZ()), -1);
+						int neighbour = heights.getOrDefault(ChunkPos.pack(dx + d.getStepX(), dz + d.getStepZ()), -1);
 						if (neighbour > highest) {
 							highest = neighbour;
 							rise = d;
@@ -182,16 +181,16 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 					}
 					else if (random.nextFloat() < LEAF_LITTER_PROBABILITY) {
 						cover = TreasureBlocks.WITHERED_LEAF_LITTER.get().defaultBlockState()
-								.setValue(PinkPetalsBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
-								.setValue(PinkPetalsBlock.AMOUNT, 1 + random.nextInt(3));
+								.setValue(FlowerBedBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
+								.setValue(FlowerBedBlock.AMOUNT, 1 + random.nextInt(3));
 					}
 					boolean fullTop = !(cells[top].getBlock() instanceof StairBlock) && !(cells[top].getBlock() instanceof SlabBlock);
 					if (cover == null && fullTop
-							&& new XoroshiroRandomSource(seed ^ STRANGLE_VINES_SALT ^ ChunkPos.asLong(dx, dz)).nextFloat() < STRANGLE_VINES_PROBABILITY) {
+							&& new XoroshiroRandomSource(seed ^ STRANGLE_VINES_SALT ^ ChunkPos.pack(dx, dz)).nextFloat() < STRANGLE_VINES_PROBABILITY) {
 						cover = ((ClingingStrangleVinesBlock) TreasureBlocks.CLINGING_STRANGLE_VINES.get()).on(Direction.DOWN);
 					}
 				}
-				columns.put(ChunkPos.asLong(dx, dz), new Column(height, height > 0 ? cells : new BlockState[] {cells[0]}, cover));
+				columns.put(ChunkPos.pack(dx, dz), new Column(height, height > 0 ? cells : new BlockState[] {cells[0]}, cover));
 			}
 		}
 		return columns;
@@ -243,7 +242,7 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 			for (int dz = -REACH - 1; dz <= REACH + 1; dz++) {
 				int x = origin.getX() + dx;
 				int z = origin.getZ() + dz;
-				if (columns.containsKey(ChunkPos.asLong(dx, dz))
+				if (columns.containsKey(ChunkPos.pack(dx, dz))
 						|| x < chunkBox.minX() || x > chunkBox.maxX() || z < chunkBox.minZ() || z > chunkBox.maxZ()) {
 					continue;
 				}
@@ -268,7 +267,7 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 		}
 		ClingingStrangleVinesBlock vines = (ClingingStrangleVinesBlock) TreasureBlocks.CLINGING_STRANGLE_VINES.get();
 		for (Direction d : Direction.Plane.HORIZONTAL) {
-			Column neighbour = columns.get(ChunkPos.asLong(dx + d.getStepX(), dz + d.getStepZ()));
+			Column neighbour = columns.get(ChunkPos.pack(dx + d.getStepX(), dz + d.getStepZ()));
 			if (neighbour == null || neighbour.height() <= height) {
 				continue;
 			}
@@ -276,7 +275,7 @@ public class WitherBoulderPiece extends StructurePiece implements PieceBeardifie
 				// the neighbour's cell at this height: a stair or slab top has no full face to cling to
 				Block stone = neighbour.cells()[i + 1].getBlock();
 				if (stone instanceof StairBlock || stone instanceof SlabBlock
-						|| new XoroshiroRandomSource(seed ^ STRANGLE_VINES_SALT ^ ChunkPos.asLong(dx, dz) ^ ((long) i << 40) ^ ((long) d.ordinal() << 48)).nextFloat() >= SIDE_VINES_PROBABILITY) {
+						|| new XoroshiroRandomSource(seed ^ STRANGLE_VINES_SALT ^ ChunkPos.pack(dx, dz) ^ ((long) i << 40) ^ ((long) d.ordinal() << 48)).nextFloat() >= SIDE_VINES_PROBABILITY) {
 					continue;
 				}
 				BlockPos pos = ground.above(i);

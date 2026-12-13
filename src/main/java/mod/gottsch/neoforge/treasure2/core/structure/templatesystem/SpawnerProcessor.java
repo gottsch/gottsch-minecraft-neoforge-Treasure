@@ -75,22 +75,22 @@ public class SpawnerProcessor extends StructureProcessor {
 
             // process STRUCTURE_MOB_SET blocks.
             return Optional.ofNullable(current.nbt())
-                    .map(tag -> tag.getString(StructureMobSetBlockEntity.MOBSET))
+                    .map(tag -> tag.getStringOr(StructureMobSetBlockEntity.MOBSET, ""))
                     .filter(mobSet -> !mobSet.isEmpty())
                     .map(mobSet -> {
                         Treasure.LOGGER.info("found mobSet -> {}", mobSet);
                         return selectMobSet(new Random(), Lists.newArrayList(mobSet))
-                                .map(selectedMobSet -> buildOneTimeMobSetSpawner(placementSettings.getRandom(current.pos()), current.pos(), selectedMobSet, current.nbt().getInt(StructureMobSetBlockEntity.PROXIMITY)))
+                                .map(selectedMobSet -> buildOneTimeMobSetSpawner(placementSettings.getRandom(current.pos()), current.pos(), selectedMobSet, current.nbt().getIntOr(StructureMobSetBlockEntity.PROXIMITY, 0)))
                                 .orElse(null); // return null if mob set isn't found
                     })
                     .orElseGet(() -> {
                         // fallback to mobSets list if the single mobSet value is empty
                         return Optional.ofNullable(current.nbt())
-                                .map(tag -> tag.getList("mobSets", Tag.TAG_STRING))
+                                .map(tag -> tag.getListOrEmpty("mobSets"))
                                 .map(listTag -> {
-                                    List<String> mobSets = listTag.stream().map(tag -> ((StringTag) tag).getAsString()).collect(Collectors.toList());
+                                    List<String> mobSets = listTag.stream().map(tag -> tag.asString().orElse("")).collect(Collectors.toList());
                                     return selectMobSet(new Random(), mobSets)
-                                            .map(selectedMobSet -> buildOneTimeMobSetSpawner(placementSettings.getRandom(current.pos()), current.pos(), selectedMobSet, current.nbt().getInt(StructureMobSetBlockEntity.PROXIMITY)))
+                                            .map(selectedMobSet -> buildOneTimeMobSetSpawner(placementSettings.getRandom(current.pos()), current.pos(), selectedMobSet, current.nbt().getIntOr(StructureMobSetBlockEntity.PROXIMITY, 0)))
                                             .orElse(null); // return null if mob set isn't found
                                 })
                                 .orElseGet(() -> buildDefaultOneTimeSpawner(placementSettings.getRandom(current.pos()), current.pos(), new DoubleRange(1, 2), 10D));
@@ -119,7 +119,7 @@ public class SpawnerProcessor extends StructureProcessor {
     private static Optional<CompoundTag> setSpawnerNbt(String nbtString) {
         try {
             // parse the NBT string into a CompoundTag
-            return Optional.ofNullable(TagParser.parseTag(nbtString));
+            return Optional.ofNullable(TagParser.parseCompoundFully(nbtString));
         } catch (Exception e) {
             Treasure.LOGGER.warn("failed to parse NBT string for spawner: ", e);
         }

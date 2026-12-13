@@ -15,57 +15,37 @@
  */
 package mod.gottsch.neoforge.treasure2.core.material;
 
-import java.util.EnumMap;
-import java.util.List;
-
 import mod.gottsch.neoforge.treasure2.Treasure;
-import net.minecraft.Util;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+
+import java.util.Map;
 
 /**
- * 1.21 port of Forge's {@code TreasureArmorMaterial} enum. In 1.21 {@code ArmorMaterial} is a
- * record registered to the {@code ARMOR_MATERIAL} registry; durability moved off the material onto
- * the item's {@link net.minecraft.world.item.Item.Properties}.
+ * Armor materials. The layers a material draws are in {@code assets/treasure2/equipment/<name>.json}.
  *
  * @author Mark Gottschling
  */
 public class TreasureArmorMaterials {
-    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
-            DeferredRegister.create(Registries.ARMOR_MATERIAL, Treasure.MODID);
-
     /**
-     * Eye patch — a dyeable vanity helmet. Mirrors vanilla leather's two-layer (dyeable base +
-     * non-dyeable overlay) texture pattern; the layer textures already ship at
-     * {@code textures/models/armor/eye_patch_layer_{1,2}{,_overlay}.png}.
+     * Eye patch: a vanity helmet. Its look is in {@code assets/treasure2/equipment/eye_patch.json}.
      */
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> EYE_PATCH = ARMOR_MATERIALS.register("eye_patch",
-            () -> new ArmorMaterial(
-                    Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-                        map.put(ArmorItem.Type.BOOTS, 1);
-                        map.put(ArmorItem.Type.LEGGINGS, 2);
-                        map.put(ArmorItem.Type.CHESTPLATE, 3);
-                        map.put(ArmorItem.Type.HELMET, 1);
-                    }),
-                    15,
-                    SoundEvents.ARMOR_EQUIP_LEATHER,
-                    () -> Ingredient.of(Items.IRON_INGOT),
-                    List.of(
-                            new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "eye_patch"), "", true),
-                            new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "eye_patch"), "_overlay", false)
-                    ),
-                    0.0F,
-                    0.0F));
-
-    public static void register(IEventBus modEventBus) {
-        ARMOR_MATERIALS.register(modEventBus);
-    }
+    public static final ArmorMaterial EYE_PATCH = new ArmorMaterial(
+            5,
+            Map.of(
+                    ArmorType.BOOTS, 1,
+                    ArmorType.LEGGINGS, 2,
+                    ArmorType.CHESTPLATE, 3,
+                    ArmorType.HELMET, 1),
+            15,
+            SoundEvents.ARMOR_EQUIP_LEATHER,
+            0.0F,
+            0.0F,
+            ItemTags.REPAIRS_IRON_ARMOR,
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Treasure.MODID, "eye_patch")));
 }

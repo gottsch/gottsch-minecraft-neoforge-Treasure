@@ -15,7 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
-import java.util.List;
+import org.jspecify.annotations.Nullable;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
+import java.util.function.Consumer;
 
 import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.ChatFormatting;
@@ -60,14 +63,11 @@ public class OneKey extends KeyItem {
 	}
 
 	@Override
-	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-		super.inventoryTick(stack, level, entity, slotId, isSelected);
+	public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+		super.inventoryTick(stack, level, entity, slot);
 		// faithfully restore Forge's "lost on death" vanishing curse, applied lazily here (server-side)
 		// rather than via Forge's tooltip-time mutation: in 1.21 the Holder<Enchantment> is only
 		// available at runtime through the level's registry access (enchantments are a datapack registry).
-		if (level.isClientSide()) {
-			return;
-		}
 		Holder<Enchantment> vanishing = level.registryAccess()
 				.lookupOrThrow(Registries.ENCHANTMENT)
 				.getOrThrow(Enchantments.VANISHING_CURSE);
@@ -87,28 +87,28 @@ public class OneKey extends KeyItem {
 	}
 
 	@Override
-	public void appendCurse(ItemStack stack, List<Component> tooltip) {
+	public void appendCurse(ItemStack stack, Consumer<Component> tooltip) {
 		// OneKey carries Curse of Vanishing (applied at runtime in inventoryTick). Only show an
 		// informational line when the enchantment component is not present yet (creative menu /
 		// before the first server tick); once applied + synced, vanilla renders its own red curse
 		// line, so we skip ours to avoid a duplicate.
 		if (stack.getEnchantments().isEmpty()) {
-			tooltip.add(Component.translatable("enchantment.minecraft.vanishing_curse").withStyle(ChatFormatting.RED));
+			tooltip.accept(Component.translatable("enchantment.minecraft.vanishing_curse").withStyle(ChatFormatting.RED));
 		}
 	}
 
 	@Override
-	public void appendHoverSpecials(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable(LangUtil.tooltip("key_lock.specials"),
+	public void appendHoverSpecials(ItemStack stack, Level level, Consumer<Component> tooltip, TooltipFlag flag) {
+		tooltip.accept(Component.translatable(LangUtil.tooltip("key_lock.specials"),
 				ChatFormatting.GOLD + Component.translatable(LangUtil.tooltip("key_lock.one_key.specials")).getString()));
 	}
 
 	@Override
-	public void appendHoverExtras(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.literal(LangUtil.NEWLINE));
-		tooltip.add(Component.literal(LangUtil.INDENT4)
+	public void appendHoverExtras(ItemStack stack, Level level, Consumer<Component> tooltip, TooltipFlag flag) {
+		tooltip.accept(Component.literal(LangUtil.NEWLINE));
+		tooltip.accept(Component.literal(LangUtil.INDENT4)
 				.append(Component.translatable(LangUtil.tooltip("key_lock.one_key.lore"))
 						.append(Component.literal(LangUtil.INDENT4)).withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.ITALIC)));
-		tooltip.add(Component.literal(LangUtil.NEWLINE));
+		tooltip.accept(Component.literal(LangUtil.NEWLINE));
 	}
 }

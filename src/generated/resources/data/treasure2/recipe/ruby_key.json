@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "d": {
-      "item": "minecraft:glowstone_dust"
-    },
-    "k": {
-      "item": "treasure2:gold_key"
-    },
-    "r": {
-      "item": "treasure2:ruby"
-    },
-    "t": {
-      "item": "treasure2:treasure_tool"
-    }
+    "d": "minecraft:glowstone_dust",
+    "k": "treasure2:gold_key",
+    "r": "treasure2:ruby",
+    "t": "treasure2:treasure_tool"
   },
   "pattern": [
     "kt ",
@@ -21,7 +13,6 @@
     " r "
   ],
   "result": {
-    "count": 1,
     "id": "treasure2:ruby_key"
   }
 }

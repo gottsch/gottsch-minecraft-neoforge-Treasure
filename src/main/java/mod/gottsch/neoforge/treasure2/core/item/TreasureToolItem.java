@@ -15,7 +15,11 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
-import java.util.List;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemInstance;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.network.chat.Component;
@@ -35,21 +39,18 @@ public class TreasureToolItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-		super.appendHoverText(stack, context, tooltip, flag);
-		tooltip.add(Component.translatable(LangUtil.tooltip("treasure_tool")));
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+		super.appendHoverText(stack, context, display, tooltip, flag);
+		tooltip.accept(Component.translatable(LangUtil.tooltip("treasure_tool")));
 	}
 
 	/**
-	 * Required to prevent item consumption in recipes (the tool is used, not consumed).
+	 * The tool is used, not consumed: it comes back from the recipe as it was.
 	 */
 	@Override
-	public boolean hasCraftingRemainingItem(ItemStack itemStack) {
-		return true;
+	public ItemStackTemplate getCraftingRemainder(ItemInstance instance) {
+		return new ItemStackTemplate(instance.typeHolder(), 1,
+				instance instanceof ItemStack stack ? stack.getComponentsPatch() : DataComponentPatch.EMPTY);
 	}
 
-	@Override
-	public ItemStack getCraftingRemainingItem(ItemStack itemStack) {
-		return itemStack.copy();
-	}
 }

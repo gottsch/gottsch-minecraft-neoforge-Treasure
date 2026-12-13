@@ -15,29 +15,26 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  *
  * @author Mark Gottschling on 2021
  *
  */
-@OnlyIn(Dist.CLIENT)
 public class MistParticle extends AbstractMistParticle {
 
-	public MistParticle(ClientLevel level, double x, double y, double z, SpriteSet spriteSet, double velocityX, double velocityY, double velocityZ) {
-		super(level, x, y, z);
-		this.pickSprite(spriteSet);
+	public MistParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite, double velocityX, double velocityY, double velocityZ) {
+		super(level, x, y, z, sprite);
 		init();
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public static class Provider implements ParticleProvider<SimpleParticleType> {
 		/*
 		 * contains a list of textures; choose one using either
@@ -57,8 +54,8 @@ public class MistParticle extends AbstractMistParticle {
 		 *
 		 */
 		@Override
-		public Particle createParticle(SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-			MistParticle particle = new MistParticle(level, x, y, z, spriteSet, xSpeed, ySpeed, zSpeed);
+		public Particle createParticle(SimpleParticleType particleType, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+			MistParticle particle = new MistParticle(level, x, y, z, spriteSet.get(random), xSpeed, ySpeed, zSpeed);
 			return particle;
 		}
 	}

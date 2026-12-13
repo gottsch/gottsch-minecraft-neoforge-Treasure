@@ -17,11 +17,10 @@ package mod.gottsch.neoforge.treasure2.core.util;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.TooltipFlag;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -39,11 +38,11 @@ public class LangUtil {
 	 * @param tooltip
 	 * @param consumer
 	 */
-	public static void appendAdvancedHoverText(String modid, List<Component> tooltip, Consumer<List<Component>> consumer) {
-		if (!Screen.hasShiftDown()) {
-			tooltip.add(Component.literal(NEWLINE));
-			tooltip.add(Component.translatable(tooltip(modid, "hold_shift")).withStyle(ChatFormatting.GRAY));
-			tooltip.add(Component.literal(LangUtil.NEWLINE));
+	public static void appendAdvancedHoverText(String modid, Consumer<Component> tooltip, TooltipFlag flag, Consumer<Consumer<Component>> consumer) {
+		if (!flag.hasShiftDown()) {
+			tooltip.accept(Component.literal(NEWLINE));
+			tooltip.accept(Component.translatable(tooltip(modid, "hold_shift")).withStyle(ChatFormatting.GRAY));
+			tooltip.accept(Component.literal(LangUtil.NEWLINE));
 		}
 		else {
 			consumer.accept(tooltip);
@@ -77,8 +76,8 @@ public class LangUtil {
 	/**
 	 * this is Treasure's extended methods
 	 */
-	public static void appendAdvancedHoverText(List<Component> tooltip, Consumer<List<Component>> consumer) {
-		LangUtil.appendAdvancedHoverText(Treasure.MODID, tooltip, consumer);
+	public static void appendAdvancedHoverText(Consumer<Component> tooltip, TooltipFlag flag, Consumer<Consumer<Component>> consumer) {
+		LangUtil.appendAdvancedHoverText(Treasure.MODID, tooltip, flag, consumer);
 	}
 	
     public static String name(String prefix, String suffix) {

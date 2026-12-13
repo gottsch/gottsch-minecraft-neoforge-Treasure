@@ -37,7 +37,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.level.LevelReader;
@@ -65,13 +65,13 @@ import java.util.Optional;
  */
 public class VanillaChestProcessor extends ModProcessor {
 
-    protected Optional<ResourceLocation> lootTable;
+    protected Optional<Identifier> lootTable;
 
     public static final MapCodec<VanillaChestProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            ResourceLocation.CODEC.optionalFieldOf("loot_table").forGetter(VanillaChestProcessor::getLootTable)
+            Identifier.CODEC.optionalFieldOf("loot_table").forGetter(VanillaChestProcessor::getLootTable)
     ).apply(instance, VanillaChestProcessor::new));
 
-    public VanillaChestProcessor(Optional<ResourceLocation> lootTable) {
+    public VanillaChestProcessor(Optional<Identifier> lootTable) {
         this.lootTable = lootTable;
     }
 
@@ -85,14 +85,14 @@ public class VanillaChestProcessor extends ModProcessor {
 
         // if the block is a vanilla chest, process it; otherwise pass through.
         if (current.state().is(Blocks.CHEST)) {
-            ResourceLocation lootTable = getLootTable().orElse(BuiltInLootTables.SIMPLE_DUNGEON.location());
+            Identifier lootTable = getLootTable().orElse(BuiltInLootTables.SIMPLE_DUNGEON.identifier());
             return buildVanillaChest(levelReader.registryAccess(), placementSettings.getRandom(current.pos()), current.state(), current.pos(), lootTable);
         }
 
         return current;
     }
 
-    public StructureTemplate.StructureBlockInfo buildVanillaChest(HolderLookup.Provider provider, RandomSource random, BlockState state, BlockPos pos, ResourceLocation lootTable) {
+    public StructureTemplate.StructureBlockInfo buildVanillaChest(HolderLookup.Provider provider, RandomSource random, BlockState state, BlockPos pos, Identifier lootTable) {
 
         BlockState newState;
         CompoundTag tag = new CompoundTag();
@@ -127,7 +127,7 @@ public class VanillaChestProcessor extends ModProcessor {
         return new StructureTemplate.StructureBlockInfo(pos, newState, tag);
     }
 
-    public Optional<ResourceLocation> getLootTable() {
+    public Optional<Identifier> getLootTable() {
         return lootTable;
     }
 }

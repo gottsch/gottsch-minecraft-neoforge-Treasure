@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import java.util.function.Consumer;
 import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 
 /**
  *
@@ -45,8 +45,8 @@ public class MetallurgistsKey extends KeyItem {
 	}
 
 	@Override
-	public void appendHoverSpecials(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(
+	public void appendHoverSpecials(ItemStack stack, Level worldIn, Consumer<Component> tooltip, TooltipFlag flag) {
+		tooltip.accept(
 				Component.translatable(LangUtil.tooltip("key_lock.specials"),
 				ChatFormatting.GOLD + Component.translatable(LangUtil.tooltip("key_lock.metallurgists_key.specials")).getString())
 			);

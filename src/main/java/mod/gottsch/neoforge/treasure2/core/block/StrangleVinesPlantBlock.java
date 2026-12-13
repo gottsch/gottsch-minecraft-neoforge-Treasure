@@ -15,6 +15,9 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.mojang.serialization.MapCodec;
 import mod.gottsch.neo.gottschcore.random.RandomHelper;
 import mod.gottsch.neoforge.treasure2.Treasure;
@@ -86,8 +89,8 @@ public class StrangleVinesPlantBlock extends GrowingPlantBodyBlock {
         SimpleParticleType particle = ParticleTypes.SPORE_BLOSSOM_AIR;
 
         try {
-            world.addParticle(particle, false, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
-            world.addParticle(TreasureParticles.BLACK_SPORE_PARTICLE.get(), false, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
+            world.addParticle(particle, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
+            world.addParticle(TreasureParticles.BLACK_SPORE_PARTICLE.get(), xPos, yPos, zPos, velocityX, velocityY, velocityZ);
         }
         catch(Exception e) {
             Treasure.LOGGER.error("error with particle:", e);
@@ -116,15 +119,17 @@ public class StrangleVinesPlantBlock extends GrowingPlantBodyBlock {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         // monsters are immune
         if (entity instanceof Monster) return;
 
-        if (!level.isClientSide && (entity.xOld != entity.getX() || entity.zOld != entity.getZ())) {
-            double dx = Math.abs(entity.getX() - entity.xOld);
-            double dz = Math.abs(entity.getZ() - entity.zOld);
+        if (level instanceof ServerLevel serverLevel) {
+            // a player moves on their own client, so the server only knows how they moved from that
+            Vec3 movement = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
+            double dx = Math.abs(movement.x);
+            double dz = Math.abs(movement.z);
             if (dx >= 0.003F || dz >= 0.003F) {
-                entity.hurt(level.damageSources().sweetBerryBush(), 1.0F);
+                entity.hurtServer(serverLevel, level.damageSources().sweetBerryBush(), 1.0F);
             }
         }
     }

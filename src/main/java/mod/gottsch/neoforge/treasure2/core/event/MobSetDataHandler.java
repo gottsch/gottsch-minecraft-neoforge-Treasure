@@ -15,21 +15,18 @@
  */
 package mod.gottsch.neoforge.treasure2.core.event;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.FileToIdConverter;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.mobset.MobSetData;
 import mod.gottsch.neoforge.treasure2.core.mobset.MobSetDataRegistry;
 import mod.gottsch.neoforge.treasure2.core.mobset.WeightedMob;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -38,50 +35,43 @@ import java.util.stream.Collectors;
 /**
  * @author by Mark Gottschling on 9/18/2025
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
-public class MobSetDataHandler extends SimpleJsonResourceReloadListener {
-
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+@EventBusSubscriber(modid = Treasure.MODID)
+public class MobSetDataHandler extends SimpleJsonResourceReloadListener<MobSetData> {
 
     private static final String DATA_DIRECTORY = "mobsets";
 
     public MobSetDataHandler() {
-        super(GSON, DATA_DIRECTORY);
+        super(MobSetData.CODEC, FileToIdConverter.json(DATA_DIRECTORY));
     }
 
     @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(new MobSetDataHandler());
+    public static void onAddReloadListener(AddServerReloadListenersEvent event) {
+        event.addListener(Identifier.fromNamespaceAndPath(Treasure.MODID, DATA_DIRECTORY), new MobSetDataHandler());
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> jsonElementMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, MobSetData> dataMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Treasure.LOGGER.info("loading mobsets from data packs...");
 
-        jsonElementMap.forEach((location, jsonElement) ->
-                MobSetData.CODEC
-                        .parse(JsonOps.INSTANCE, jsonElement)
-                        .resultOrPartial(err -> Treasure.LOGGER.error("failed to parse mobset data JSON for {}: {}", location, err))
-                        .ifPresent(newData -> {
-                            MobSetDataRegistry.get(newData.getId())
-                                    .ifPresentOrElse(
-                                            existingData -> {
-                                                MobSetData finalData = existingData.isReplace()
-                                                        ? newData
-                                                        : mergeMobSetData(existingData, newData);
-                                                MobSetDataRegistry.register(finalData);
-                                            },
-                                            () -> MobSetDataRegistry.register(newData)
-                                    );
-                            Treasure.LOGGER.debug("registered mobset data -> {}", newData.getId());
-                        })
-        );
+        dataMap.values().forEach(newData -> {
+            MobSetDataRegistry.get(newData.getId())
+                    .ifPresentOrElse(
+                            existingData -> {
+                                MobSetData finalData = existingData.isReplace()
+                                        ? newData
+                                        : mergeMobSetData(existingData, newData);
+                                MobSetDataRegistry.register(finalData);
+                            },
+                            () -> MobSetDataRegistry.register(newData)
+                    );
+            Treasure.LOGGER.debug("registered mobset data -> {}", newData.getId());
+        });
     }
 
     private MobSetData mergeMobSetData(MobSetData existingData, MobSetData newData) {
         MobSetData result = existingData.withCount(newData.getCount());
 
-        Map<ResourceLocation, WeightedMob> mergedMobs = result.getMobs().stream()
+        Map<Identifier, WeightedMob> mergedMobs = result.getMobs().stream()
                 .collect(Collectors.toMap(
                         WeightedMob::id,
                         Function.identity(),

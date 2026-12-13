@@ -15,42 +15,35 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.blockentity;
 
+import mod.gottsch.neoforge.treasure2.client.model.blockentity.AbstractTreasureChestModel;
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.client.model.blockentity.ITreasureChestModel;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.SkullChestModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
 public class SkullChestRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation SKULL_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/skull_chest");
-	public static final ResourceLocation GOLD_SKULL_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/gold_skull_chest");
-	public static final ResourceLocation CRYSTAL_SKULL_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/crystal_skull_chest");
+	public static final Identifier SKULL_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/skull_chest");
+	public static final Identifier GOLD_SKULL_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/gold_skull_chest");
+	public static final Identifier CRYSTAL_SKULL_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/crystal_skull_chest");
 
 	public static SkullChestRenderer createGoldSkull(BlockEntityRendererProvider.Context context) {
 		return new SkullChestRenderer(context,
 				new SkullChestModel(context.bakeLayer(SkullChestModel.LAYER_LOCATION)),
-				new Material(TextureAtlas.LOCATION_BLOCKS, GOLD_SKULL_CHEST_RENDERER_ATLAS_TEXTURE));
+				GOLD_SKULL_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 
 	public static SkullChestRenderer createCrystalSkull(BlockEntityRendererProvider.Context context) {
 		return new SkullChestRenderer(context,
 				new SkullChestModel(context.bakeLayer(SkullChestModel.LAYER_LOCATION)),
-				new Material(TextureAtlas.LOCATION_BLOCKS, CRYSTAL_SKULL_CHEST_RENDERER_ATLAS_TEXTURE));
+				CRYSTAL_SKULL_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 
 	public SkullChestRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new SkullChestModel(context.bakeLayer(SkullChestModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, SKULL_CHEST_RENDERER_ATLAS_TEXTURE));
+		super(context, new SkullChestModel(context.bakeLayer(SkullChestModel.LAYER_LOCATION)), SKULL_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 
-	public SkullChestRenderer(BlockEntityRendererProvider.Context context, ITreasureChestModel model, Material material) {
-		setModel(model);
-		setMaterial(material);
+	public SkullChestRenderer(BlockEntityRendererProvider.Context context, AbstractTreasureChestModel model, Identifier texture) {
+		super(context, model, texture);
 	}
 
 	@Override

@@ -15,32 +15,18 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.WoodChestMimicModel;
 import mod.gottsch.neoforge.treasure2.client.renderer.entity.layer.WoodChestMimicLayer;
 import mod.gottsch.neoforge.treasure2.core.entity.monster.WoodChestMimic;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class WoodChestMimicRenderer extends MobRenderer<WoodChestMimic, WoodChestMimicModel<WoodChestMimic>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/wood_chest_mimic.png");
-    private final float scale;
+public class WoodChestMimicRenderer extends MimicRenderer<WoodChestMimic, WoodChestMimicModel> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/wood_chest_mimic.png");
 
     public WoodChestMimicRenderer(EntityRendererProvider.Context context) {
-        super(context, new WoodChestMimicModel<>(context.bakeLayer(WoodChestMimicModel.LAYER_LOCATION)), 0.5F);
-        this.addLayer(new WoodChestMimicLayer<>(this));
-        this.scale = 1.0F;
-    }
-
-    @Override
-    protected void scale(WoodChestMimic mimic, PoseStack pose, float scale) {
-        pose.scale(this.scale, this.scale, this.scale);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(WoodChestMimic entity) {
-        return TEXTURE;
+        super(context, new WoodChestMimicModel(context.bakeLayer(WoodChestMimicModel.LAYER_LOCATION)), TEXTURE);
+        this.addLayer(new WoodChestMimicLayer(this));
     }
 }

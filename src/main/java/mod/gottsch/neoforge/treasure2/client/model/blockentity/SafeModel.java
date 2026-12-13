@@ -15,11 +15,11 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import mod.gottsch.neoforge.treasure2.Treasure;
+import net.minecraft.util.Mth;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
+import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.entity.SafeBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -29,14 +29,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * @author Mark Gottschling on Feb 19, 2018
  *
  */
 public class SafeModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "safe"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "safe"), "main");
 	private final ModelPart safe;
 	private final ModelPart lid;
 	private final ModelPart handle;
@@ -69,27 +69,19 @@ public class SafeModel extends AbstractTreasureChestModel {
 	}
 
 	@Override
-	public void updateModelLidRotation(AbstractTreasureChestBlockEntity blockEntity, float partialTicks) {
+	public void extractAngles(AbstractTreasureChestBlockEntity blockEntity, TreasureChestRenderState state, float partialTicks) {
+		super.extractAngles(blockEntity, state, partialTicks);
 		SafeBlockEntity be = (SafeBlockEntity) blockEntity;
+		state.extraAngle = Mth.lerp(partialTicks, be.prevHandleAngle, be.handleAngle);
+	}
 
-		if (be.isLidClosed) {
-			float handleRotation = be.prevHandleAngle + (be.handleAngle - be.prevHandleAngle) * partialTicks;
-			handleRotation = 1.0F - handleRotation;
-			handleRotation = 1.0F - handleRotation * handleRotation * handleRotation;
-			getHandle().zRot = (handleRotation * (float)Math.PI / getAngleModifier());
-		}
-
-		float lidRotation = be.prevLidAngle + (be.lidAngle - be.prevLidAngle) * partialTicks;
-		lidRotation = 1.0F - lidRotation;
-		lidRotation = 1.0F - lidRotation * lidRotation * lidRotation;
-		getLid().yRot = (lidRotation * (float)Math.PI / getAngleModifier());
+	@Override
+	public void setupAnim(TreasureChestRenderState state) {
+		resetPose();
+		getHandle().zRot = turn(state.extraAngle);
+		getLid().yRot = turn(state.lidAngle);
 	}
 	
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		safe.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 	
 	@Override
 	public ModelPart getLid() {

@@ -21,7 +21,7 @@ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import mod.gottsch.neoforge.treasure2.core.block.SkeletonBlock;
 import mod.gottsch.neoforge.treasure2.core.block.TreasureBlocks;
 import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
-import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
@@ -76,15 +76,15 @@ public class TreasureBlockLootTables extends BlockLootSubProvider {
 
         // wither grove
         // one leaf per leaf, like pink petals; withered grass drops dirt unless silk touched, like grass
-        this.add(TreasureBlocks.WITHERED_LEAF_LITTER.get(), this::createPetalsDrops);
+        this.add(TreasureBlocks.WITHERED_LEAF_LITTER.get(), this::createSegmentedBlockDrops);
         this.add(TreasureBlocks.WITHERED_GRASS_BLOCK.get(), block -> createSingleItemTableWithSilkTouch(block, Items.DIRT));
         this.dropSelf(TreasureBlocks.HOLLOW_WITHERWOOD_LOG.get());
         // like glow lichen: one per face, with shears only
-        this.add(TreasureBlocks.CLINGING_STRANGLE_VINES.get(), block -> createMultifaceBlockDrops(block, HAS_SHEARS));
+        this.add(TreasureBlocks.CLINGING_STRANGLE_VINES.get(), block -> createMultifaceBlockDrops(block, hasShears()));
         // the vine tears off: a plain log, unless silk touched
         this.add(TreasureBlocks.STRANGLED_WITHERWOOD_LOG.get(), block -> createSingleItemTableWithSilkTouch(block, TreasureItems.WITHERWOOD_LOG_ITEM.get()));
         // only shears take the thorns whole, as with dead bushes
-        this.add(TreasureBlocks.GRAVE_THORNS.get(), BlockLootSubProvider::createShearsOnlyDrop);
+        this.add(TreasureBlocks.GRAVE_THORNS.get(), this::createShearsOnlyDrop);
         // one per bracket, like pink petals
         this.add(TreasureBlocks.BRACKET_FUNGUS.get(), block -> LootTable.lootTable().withPool(LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0F)).add(applyExplosionDecay(block, LootItem.lootTableItem(block)

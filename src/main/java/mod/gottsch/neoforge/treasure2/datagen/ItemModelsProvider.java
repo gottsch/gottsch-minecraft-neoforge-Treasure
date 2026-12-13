@@ -15,19 +15,18 @@
  */
 package mod.gottsch.neoforge.treasure2.datagen;
 
-import mod.gottsch.neoforge.treasure2.Treasure;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /**
  * @author Mark Gottschling on Sep 9, 2022
  */
-public class ItemModelsProvider extends ItemModelProvider {
+public class ItemModelsProvider extends ModelFilesProvider {
 
-    public ItemModelsProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-        super(output, Treasure.MODID, existingFileHelper);
+    public ItemModelsProvider(PackOutput output) {
+        super(output);
     }
 
     @Override
@@ -185,7 +184,7 @@ public class ItemModelsProvider extends ItemModelProvider {
                 mcLoc("item/generated"), "layer0", modLoc("item/clover"));
 
         // falling blocks (item models point at their block model)
-        withExistingParent(TreasureItems.FALLING_GRASS.getId().getPath(), modLoc("block/falling_grass"));
+        fallingGrass();
         withExistingParent(TreasureItems.FALLING_SAND.getId().getPath(), modLoc("block/falling_sand"));
         withExistingParent(TreasureItems.FALLING_RED_SAND.getId().getPath(), modLoc("block/falling_red_sand"));
 
@@ -264,19 +263,19 @@ public class ItemModelsProvider extends ItemModelProvider {
         singleTexture(TreasureItems.WITHERWOOD_HANGING_SIGN_ITEM.getId().getPath(),
                 mcLoc("item/generated"), "layer0", modLoc("item/witherwood_hanging_sign"));
 
-        // spawn eggs — all share vanilla's template_spawn_egg model (tints come from the item)
-        withExistingParent(TreasureItems.BOUND_SOUL_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.WITHERWOOD_GOLEM_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.WOOD_CHEST_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.PIRATE_CHEST_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.VIKING_CHEST_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.CAULDRON_CHEST_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.CRATE_CHEST_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.MOLDY_CRATE_CHEST_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.CARDBOARD_BOX_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.MILK_CRATE_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.BARREL_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
-        withExistingParent(TreasureItems.VANILLA_CHEST_MIMIC_EGG.getId().getPath(), mcLoc("item/template_spawn_egg"));
+        // spawn eggs — one egg in two colours: the shell, then the spots
+        withExistingParent(TreasureItems.BOUND_SOUL_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x000000, 0x2b2b2b);
+        withExistingParent(TreasureItems.WITHERWOOD_GOLEM_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x121110, 0x201e1a);
+        withExistingParent(TreasureItems.WOOD_CHEST_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x9f844d, 0x54442c);
+        withExistingParent(TreasureItems.PIRATE_CHEST_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x010101, 0x3b3b3b);
+        withExistingParent(TreasureItems.VIKING_CHEST_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x642e1e, 0x753c27);
+        withExistingParent(TreasureItems.CAULDRON_CHEST_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x6e5c30, 0x4a4a4a);
+        withExistingParent(TreasureItems.CRATE_CHEST_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x6e5c60, 0x434343);
+        withExistingParent(TreasureItems.MOLDY_CRATE_CHEST_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x635360, 0x464646);
+        withExistingParent(TreasureItems.CARDBOARD_BOX_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x6f5e60, 0x404040);
+        withExistingParent(TreasureItems.MILK_CRATE_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x965738, 0x773e28);
+        withExistingParent(TreasureItems.BARREL_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x9f854d, 0x54452c);
+        withExistingParent(TreasureItems.VANILLA_CHEST_MIMIC_EGG.getId().getPath(), modLoc("item/spawn_egg"), 0x8f691d, 0xab792d);
 
         // weapons — short swords
         singleTexture(TreasureItems.COPPER_SHORT_SWORD.getId().getPath(), modLoc("item/short_sword"), "layer0", modLoc("item/weapon/copper_short_sword"));
@@ -366,5 +365,23 @@ public class ItemModelsProvider extends ItemModelProvider {
         withExistingParent(TreasureItems.WISHING_WELL_STONE_BRICKS_ITEM.getId().getPath(), modLoc("block/wishing_well_stone_bricks_block"));
         withExistingParent(TreasureItems.WISHING_WELL_MOSSY_STONE_BRICKS_ITEM.getId().getPath(), modLoc("block/wishing_well_mossy_stone_bricks_block"));
         withExistingParent(TreasureItems.DESERT_WISHING_WELL_ITEM.getId().getPath(), modLoc("block/desert_wishing_well_block"));
+    }
+
+    /** coloured like grass in a mild climate */
+    private void fallingGrass() {
+        JsonObject tint = new JsonObject();
+        tint.addProperty("type", "minecraft:grass");
+        tint.addProperty("temperature", 0.5F);
+        tint.addProperty("downfall", 1.0F);
+        JsonArray tints = new JsonArray();
+        tints.add(tint);
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", modLoc("block/falling_grass").toString());
+        item(TreasureItems.FALLING_GRASS.getId().getPath(), model, tints);
+    }
+
+    @Override
+    public String getName() {
+        return "Treasure2 item models";
     }
 }

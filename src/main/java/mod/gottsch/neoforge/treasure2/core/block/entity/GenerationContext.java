@@ -1,5 +1,6 @@
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
@@ -18,10 +19,11 @@ import net.minecraft.network.codec.StreamCodec;
 public class GenerationContext {
     public static final GenerationContext DEFAULT = new GenerationContext();
 
-    public static final Codec<GenerationContext> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<GenerationContext> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             IRarity.CODEC.fieldOf("lootRarity").forGetter(GenerationContext::getLootRarity),
             IFeatureType.CODEC.fieldOf("featureType").forGetter(GenerationContext::getFeatureType)
     ).apply(instance, GenerationContext::new));
+    public static final Codec<GenerationContext> CODEC = MAP_CODEC.codec();
 
     public static final StreamCodec<RegistryFriendlyByteBuf, GenerationContext> STREAM_CODEC = StreamCodec.composite(
             IRarity.STREAM_CODEC,

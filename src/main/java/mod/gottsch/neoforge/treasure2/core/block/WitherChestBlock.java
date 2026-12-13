@@ -21,6 +21,7 @@ import mod.gottsch.neoforge.treasure2.core.lock.LockLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Explosion;
@@ -68,13 +69,13 @@ public class WitherChestBlock extends StandardChestBlock {
 	}
 
 	@Override
-	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
 		BlockPos upPos = pos.above();
 		Block topBlock = level.getBlockState(upPos).getBlock();
 		if (topBlock == TreasureBlocks.WITHER_CHEST_TOP.get()) {
 			Block.updateOrDestroy(level.getBlockState(upPos), Blocks.AIR.defaultBlockState(), level, upPos, 3);
 		}
-		return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+		return super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
 	}
 
 	@Override
@@ -83,7 +84,7 @@ public class WitherChestBlock extends StandardChestBlock {
 	}
 
 	@Override
-	public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
+	public void onBlockExploded(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion) {
 		BlockPos upPos = pos.above();
 		Block topBlock = level.getBlockState(upPos).getBlock();
 		if (topBlock == TreasureBlocks.WITHER_CHEST_TOP.get()) {

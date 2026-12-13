@@ -26,7 +26,7 @@ import mod.gottsch.neoforge.treasure2.core.world.feature.IFeatureType;
 import mod.gottsch.neoforge.treasure2.core.wishable.IWishableHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.LevelReader;
@@ -111,7 +111,7 @@ public class TreasureApi {
 	 * core functionality. don't move to data setup. ie don't want players to be able to change
 	 * a mimic from its respective chest.
 	 */
-	public static void registerMimic(ResourceLocation chestName, ResourceLocation mimicName) {
+	public static void registerMimic(Identifier chestName, Identifier mimicName) {
 		MimicRegistry.register(chestName, mimicName);
 	}
 
@@ -162,7 +162,7 @@ public class TreasureApi {
 	 */
 	public static StructureTemplate.StructureBlockInfo generateChest(LevelReader level, BlockPos pos,
 			RandomSource random, Direction facing, IFeatureType featureType,
-			Optional<IRarity> rarity, Optional<ResourceLocation> lootTable) {
+			Optional<IRarity> rarity, Optional<Identifier> lootTable) {
 
 		return ChestGeneration.generate(level, pos, random, facing, featureType, rarity, lootTable);
 	}
@@ -180,8 +180,8 @@ public class TreasureApi {
 	 */
 	public static StructureTemplate.StructureBlockInfo generateChest(LevelReader level, BlockPos pos,
 			RandomSource random, Direction facing, IFeatureType featureType,
-			Optional<IRarity> rarity, Optional<ResourceLocation> lootTable,
-			Optional<ResourceLocation> supplementalLootTable) {
+			Optional<IRarity> rarity, Optional<Identifier> lootTable,
+			Optional<Identifier> supplementalLootTable) {
 
 		return ChestGeneration.generate(level, pos, random, facing, featureType, rarity, lootTable,
 				supplementalLootTable);

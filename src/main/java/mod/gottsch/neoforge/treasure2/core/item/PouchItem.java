@@ -15,6 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.core.item;
 
+import mod.gottsch.neoforge.treasure2.core.inventory.TreasureInventory;
+import mod.gottsch.neoforge.treasure2.core.inventory.ItemInventory;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.core.component.TreasureComponents;
 import mod.gottsch.neoforge.treasure2.core.inventory.PouchContainerMenu;
@@ -22,7 +26,7 @@ import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -31,10 +35,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.ComponentItemHandler;
-import net.neoforged.neoforge.items.IItemHandler;
 
-import java.util.List;
 
 /**
  * @author Mark Gottschling on May 13, 2020
@@ -56,16 +57,16 @@ public class PouchItem extends Item implements MenuProvider {
 	 *
 	 */
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-		super.appendHoverText(stack, context, tooltip, flagIn);
-		tooltip.add(Component.translatable(LangUtil.tooltip("pouch")).withStyle(ChatFormatting.GOLD));
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+		super.appendHoverText(stack, context, display, tooltip, flagIn);
+		tooltip.accept(Component.translatable(LangUtil.tooltip("pouch")).withStyle(ChatFormatting.GOLD));
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level worldIn, Player player, InteractionHand hand) {
+	public InteractionResult use(Level worldIn, Player player, InteractionHand hand) {
 		// exit if on the client
 		if (WorldInfo.isClientSide(worldIn)) {
-			return InteractionResultHolder.fail(player.getItemInHand(hand));
+			return InteractionResult.FAIL;
 		}
 
 		ItemStack stack = player.getItemInHand(hand);
@@ -73,7 +74,7 @@ public class PouchItem extends Item implements MenuProvider {
 		// open the pouch
 		player.openMenu(this, buf -> ItemStack.STREAM_CODEC.encode(buf, stack));
 
-		return InteractionResultHolder.pass(stack);
+		return InteractionResult.PASS;
 	}
 
 	@Override
@@ -88,7 +89,7 @@ public class PouchItem extends Item implements MenuProvider {
 		}
 
 		// create inventory from the component-backed handler
-		IItemHandler inventory = new ComponentItemHandler(heldItem, TreasureComponents.POUCH_INVENTORY.get(), INVENTORY_SIZE);
+		TreasureInventory inventory = new ItemInventory(heldItem, TreasureComponents.POUCH_INVENTORY.get(), INVENTORY_SIZE);
 
 		// open the container
 		return new PouchContainerMenu(windowId, playerInventory, inventory);
@@ -96,6 +97,6 @@ public class PouchItem extends Item implements MenuProvider {
 
 	@Override
 	public Component getDisplayName() {
-		return getDescription();
+		return Component.translatable(getDescriptionId());
 	}
 }

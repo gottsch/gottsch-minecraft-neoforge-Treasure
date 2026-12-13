@@ -15,23 +15,20 @@
  */
 package mod.gottsch.neoforge.treasure2.core.event;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.FileToIdConverter;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.rarity.RarityWeightSet;
 import mod.gottsch.neoforge.treasure2.core.rarity.RarityWeightsManager;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -41,45 +38,38 @@ import java.util.Map;
  * Handles loading custom rarity weight data from data packs.
  * @author by Mark Gottschling on 8/26/2025
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
-public class RarityWeightDataHandler extends SimpleJsonResourceReloadListener {
-
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+@EventBusSubscriber(modid = Treasure.MODID)
+public class RarityWeightDataHandler extends SimpleJsonResourceReloadListener<RarityWeightSet> {
 
     private static final String DATA_DIRECTORY = "rarity_weight_sets";
 
     private final HolderLookup.Provider registries;
 
     public RarityWeightDataHandler(HolderLookup.Provider registries) {
-        super(GSON, DATA_DIRECTORY);
+        super(RarityWeightSet.CODEC, FileToIdConverter.json(DATA_DIRECTORY));
         this.registries = registries;
     }
 
     @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(new RarityWeightDataHandler(event.getRegistryAccess()));
+    public static void onAddReloadListener(AddServerReloadListenersEvent event) {
+        event.addListener(Identifier.fromNamespaceAndPath(Treasure.MODID, DATA_DIRECTORY), new RarityWeightDataHandler(event.getRegistryAccess()));
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> jsonElementMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, RarityWeightSet> dataMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Treasure.LOGGER.info("loading rarity weights from data packs...");
 
         RarityWeightsManager.clear();
 
-        jsonElementMap.forEach((location, jsonElement) ->
-                RarityWeightSet.CODEC
-                        .parse(JsonOps.INSTANCE, jsonElement)
-                        .resultOrPartial(err -> Treasure.LOGGER.error("failed to parse rarity weight JSON for {}: {}", location, err))
-                        .ifPresent(rarityWeightSet -> {
-                            Path path = Paths.get(location.getPath());
-                            String parentKey = path.getName(0).toString().trim().toLowerCase();
-                            TreasureFeatureTypes.getFeatureTypeByName(
-                                        ResourceLocation.fromNamespaceAndPath(Treasure.MODID, parentKey))
-                                    .ifPresent(featureType -> rarityWeightSet.rarityWeights().stream()
-                                            .filter(rw -> !rw.getRarity().equals(TreasureRarities.WITHER.getId()))
-                                            .forEach(rw -> RarityWeightsManager.register(featureType, rw, registries)));
-                        })
-        );
-        Treasure.LOGGER.info("loaded {} rarity weight sets.", jsonElementMap.size());
+        dataMap.forEach((location, rarityWeightSet) -> {
+            Path path = Paths.get(location.getPath());
+            String parentKey = path.getName(0).toString().trim().toLowerCase();
+            TreasureFeatureTypes.getFeatureTypeByName(
+                        Identifier.fromNamespaceAndPath(Treasure.MODID, parentKey))
+                    .ifPresent(featureType -> rarityWeightSet.rarityWeights().stream()
+                            .filter(rw -> !rw.getRarity().equals(TreasureRarities.WITHER.getId()))
+                            .forEach(rw -> RarityWeightsManager.register(featureType, rw, registries)));
+        });
+        Treasure.LOGGER.info("loaded {} rarity weight sets.", dataMap.size());
     }
 }

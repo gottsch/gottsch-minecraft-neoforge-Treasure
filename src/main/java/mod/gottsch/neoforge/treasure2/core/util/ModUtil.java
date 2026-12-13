@@ -19,7 +19,7 @@ import mod.gottsch.neo.gottschcore.spatial.Coords;
 import mod.gottsch.neo.gottschcore.spatial.ICoords;
 import mod.gottsch.neo.gottschcore.world.WorldInfo;
 import mod.gottsch.neoforge.treasure2.Treasure;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -38,13 +38,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ModUtil {
 
 	/**
-	 * Resolves a string to a ResourceLocation, defaulting to the Treasure2 namespace when the
+	 * Resolves a string to a Identifier, defaulting to the Treasure2 namespace when the
 	 * string has no explicit domain.
 	 */
-	public static ResourceLocation asLocation(String name) {
+	public static Identifier asLocation(String name) {
 		return hasDomain(name)
-				? ResourceLocation.parse(name)
-				: ResourceLocation.fromNamespaceAndPath(Treasure.MODID, name);
+				? Identifier.parse(name)
+				: Identifier.fromNamespaceAndPath(Treasure.MODID, name);
 	}
 
 	public static boolean hasDomain(String name) {
@@ -54,14 +54,14 @@ public class ModUtil {
 	/**
 	 * @return the registry id of the given block.
 	 */
-	public static ResourceLocation getName(net.minecraft.world.level.block.Block block) {
+	public static Identifier getName(net.minecraft.world.level.block.Block block) {
 		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
 	}
 
 	/**
 	 * @return the registry id of the given item.
 	 */
-	public static ResourceLocation getName(net.minecraft.world.item.Item item) {
+	public static Identifier getName(net.minecraft.world.item.Item item) {
 		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
 	}
 

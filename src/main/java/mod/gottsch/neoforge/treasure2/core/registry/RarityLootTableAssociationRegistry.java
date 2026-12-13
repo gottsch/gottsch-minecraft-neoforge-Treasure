@@ -22,7 +22,7 @@ import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
 import mod.gottsch.neoforge.treasure2.core.rarity.RarityLootTableAssociation;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Optional;
@@ -54,7 +54,7 @@ public enum RarityLootTableAssociationRegistry {
      * @param rarity
      * @return
      */
-    public static synchronized Optional<ResourceLocation> getLootTableId(ILootTableTypes type, IRarity rarity, HolderLookup.Provider registries) {
+    public static synchronized Optional<Identifier> getLootTableId(ILootTableTypes type, IRarity rarity, HolderLookup.Provider registries) {
         return RarityLootTableAssociationRegistry.getAssociations().stream()
                 // transform association's rarityId into a RarityEntry class and compare
                 .filter(association -> TreasureRarities.getRarityByName(association.rarityId(), registries)

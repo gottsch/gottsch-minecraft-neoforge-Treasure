@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.inventory;
 
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import mod.gottsch.neoforge.treasure2.core.block.entity.ITreasureChestBlockEntity;
@@ -25,10 +26,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 /**
  * 
@@ -43,10 +40,8 @@ public abstract class AbstractTreasureContainerMenu extends AbstractContainerMen
 	// original player's inventory
 	protected Inventory playerInventory;
 	
-	// the player's item handler wrapper
-	protected IItemHandler playerItemHandler;
 	// the chest inventory
-	protected IItemHandler itemHandler;
+	protected TreasureInventory itemHandler;
 
 	///////////////
 	protected final int HOTBAR_SLOT_COUNT = 9;
@@ -83,7 +78,6 @@ public abstract class AbstractTreasureContainerMenu extends AbstractContainerMen
 
 		this.playerEntity =  player;
 		this.playerInventory = playerInventory;
-		this.playerItemHandler = new InvWrapper(playerInventory);
 
 		// get the block entity
 		if (player.level().getBlockEntity(pos) instanceof AbstractTreasureChestBlockEntity be) {
@@ -104,23 +98,22 @@ public abstract class AbstractTreasureContainerMenu extends AbstractContainerMen
 	 * @param playerInventory
 	 * @param itemHandler
 	 */
-	public AbstractTreasureContainerMenu(int containerId, MenuType<?> type, Inventory playerInventory, IItemHandler itemHandler) {
+	public AbstractTreasureContainerMenu(int containerId, MenuType<?> type, Inventory playerInventory, TreasureInventory itemHandler) {
 		super(type, containerId);
 		
 		this.playerInventory = playerInventory;
-		this.playerItemHandler = new InvWrapper(playerInventory);
 		this.itemHandler = itemHandler;
 	}
 
 	public void buildContainer() {
-		buildContainer(this.playerItemHandler);
+		buildContainer(this.playerInventory);
 	}
 	
 	/**
 	 * 
 	 * @param playerInventory
 	 */
-	private void buildContainer(IItemHandler playerInventory) {
+	private void buildContainer(Inventory playerInventory) {
 		// build inventories
 		buildHotbar(playerInventory);
 		buildPlayerInventory(playerInventory);
@@ -131,16 +124,16 @@ public abstract class AbstractTreasureContainerMenu extends AbstractContainerMen
 	 * 
 	 */
 	//	@Override
-	public void buildHotbar(IItemHandler inventory) {
+	public void buildHotbar(Inventory inventory) {
 		for (int slotNumber = 0; slotNumber < HOTBAR_SLOT_COUNT; slotNumber++) {
-			addSlot(new SlotItemHandler(inventory, slotNumber, getHotbarXPos() + getSlotXSpacing() * slotNumber, getHotbarYPos()));
+			addSlot(new Slot(inventory, slotNumber, getHotbarXPos() + getSlotXSpacing() * slotNumber, getHotbarYPos()));
 		}
 	}
 
 	/**
 	 * 
 	 */
-	public void buildPlayerInventory(IItemHandler inventory) {
+	public void buildPlayerInventory(Inventory inventory) {
 		/*
 		 *  Add the rest of the players inventory to the gui
 		 */
@@ -149,7 +142,7 @@ public abstract class AbstractTreasureContainerMenu extends AbstractContainerMen
 				int slotNumber = HOTBAR_SLOT_COUNT + y * PLAYER_INVENTORY_COLUMN_COUNT + x;
 				int xpos = getPlayerInventoryXPos() + x * getSlotXSpacing();
 				int ypos = getPlayerInventoryYPos() + y * getSlotYSpacing();
-				addSlot(new SlotItemHandler(inventory, slotNumber,  xpos, ypos));
+				addSlot(new Slot(inventory, slotNumber,  xpos, ypos));
 			}
 		}
 	}	
@@ -160,7 +153,7 @@ public abstract class AbstractTreasureContainerMenu extends AbstractContainerMen
 	public void buildContainerInventory() {		
 		if (itemHandler == null ) {
 			Treasure.LOGGER.warn("chest menu item handler was null; using a placeholder for the client menu");
-			itemHandler = new ItemStackHandler(getMenuInventorySlotCount());
+			itemHandler = new TreasureInventory(getMenuInventorySlotCount());
 		}
 
 		// build slots for display inventory
@@ -169,7 +162,7 @@ public abstract class AbstractTreasureContainerMenu extends AbstractContainerMen
 				int slotNumber = (y * getMenuInventoryColumnCount()) + x;
 				int xpos = getMenuInventoryXPos() + x * getSlotXSpacing();
 				int ypos = getMenuInventoryYPos() + y * getSlotYSpacing();
-				addSlot(new SlotItemHandler(this.itemHandler, slotNumber, xpos, ypos));
+				addSlot(new ResourceHandlerSlot(this.itemHandler, this.itemHandler::set, slotNumber, xpos, ypos));
 			}
 		}
 	}

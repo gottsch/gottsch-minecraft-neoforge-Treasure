@@ -16,7 +16,7 @@
 package mod.gottsch.neoforge.treasure2.core.mobset;
 
 import com.google.common.collect.Maps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Map;
 import java.util.Optional;
@@ -27,13 +27,13 @@ import java.util.Optional;
 public enum MobSetDataRegistry {
     INSTANCE;
 
-    private static Map<ResourceLocation, MobSetData> REGISTRY = Maps.newHashMap();
+    private static Map<Identifier, MobSetData> REGISTRY = Maps.newHashMap();
 
     public static Optional<MobSetData> register(MobSetData data) {
         return Optional.ofNullable(REGISTRY.put(data.getId(), data));
     }
 
-    public static Optional<MobSetData> get(ResourceLocation id) {
+    public static Optional<MobSetData> get(Identifier id) {
         return Optional.ofNullable(REGISTRY.get(id));
     }
 

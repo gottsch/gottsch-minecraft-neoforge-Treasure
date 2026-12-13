@@ -15,23 +15,20 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.HumanlikeRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 
-public class WitherwoodGolemModel<T extends Entity> extends EntityModel<T> implements IHumanlikeModel {
+public class WitherwoodGolemModel extends EntityModel<HumanlikeRenderState> implements IHumanlikeModel {
 
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "witherwood_golem"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "witherwood_golem"), "main");
 
-    private final ModelPart root;
     private final ModelPart head;
     private final ModelPart neck;
     private final ModelPart torso;
@@ -49,7 +46,7 @@ public class WitherwoodGolemModel<T extends Entity> extends EntityModel<T> imple
     private float rightArmX;
 
     public WitherwoodGolemModel(ModelPart root) {
-        this.root = root;
+        super(root);
         this.head = root.getChild("head");
         this.neck = head.getChild("neck");
         this.torso = root.getChild("torso");
@@ -116,24 +113,25 @@ public class WitherwoodGolemModel<T extends Entity> extends EntityModel<T> imple
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.yRot = netHeadYaw * ((float)Math.PI / 180F);
-        this.head.xRot = headPitch * ((float)Math.PI / 180F);
+    public void setupAnim(HumanlikeRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * ((float)Math.PI / 180F);
+        this.head.xRot = state.xRot * ((float)Math.PI / 180F);
 
         float armSpeed = 0.25F;
         float radians = 0.5235988F;
-        this.rightArm.xRot = -0.3926991F + Mth.cos(limbSwing * armSpeed) * radians * 1.4F * limbSwingAmount;
-        this.leftArm.xRot = -0.3926991F + Mth.cos(limbSwing * armSpeed + (float)Math.PI) * radians * 1.4F * limbSwingAmount;
+        this.rightArm.xRot = -0.3926991F + Mth.cos(state.walkAnimationPos * armSpeed) * radians * 1.4F * state.walkAnimationSpeed;
+        this.leftArm.xRot = -0.3926991F + Mth.cos(state.walkAnimationPos * armSpeed + (float)Math.PI) * radians * 1.4F * state.walkAnimationSpeed;
 
-        this.rightLeg.xRot = -1.5F * Mth.triangleWave(limbSwing, 13.0F) * limbSwingAmount;
-        this.leftLeg.xRot = 1.5F * Mth.triangleWave(limbSwing, 13.0F) * limbSwingAmount;
+        this.rightLeg.xRot = -1.5F * Mth.triangleWave(state.walkAnimationPos, 13.0F) * state.walkAnimationSpeed;
+        this.leftLeg.xRot = 1.5F * Mth.triangleWave(state.walkAnimationPos, 13.0F) * state.walkAnimationSpeed;
         this.rightLeg.yRot = 0.0F;
         this.leftLeg.yRot = 0.0F;
 
-        setupAttackAnimation(entity, ageInTicks);
+        setupAttackAnimation(state);
     }
 
-    public void resetSwing(T entity, ModelPart body, ModelPart rightArm, ModelPart leftArm) {
+    public void resetSwing(ModelPart body, ModelPart rightArm, ModelPart leftArm) {
         body.yRot = 0;
         rightArm.x = rightArmX;
         rightArm.xRot = -0.3926991F;
@@ -149,11 +147,11 @@ public class WitherwoodGolemModel<T extends Entity> extends EntityModel<T> imple
         return getRightArm();
     }
 
-    protected void setupAttackAnimation(T entity, float age) {
-        resetSwing(entity, getBody(), getRightArm(), getLeftArm());
-        if (!(this.attackTime <= 0.0F)) {
+    protected void setupAttackAnimation(HumanlikeRenderState state) {
+        resetSwing(getBody(), getRightArm(), getLeftArm());
+        if (!(state.attackTime <= 0.0F)) {
             ModelPart attackArm = getAttackArm();
-            float f = this.attackTime;
+            float f = state.attackTime;
             getBody().yRot = Mth.sin(Mth.sqrt(f) * ((float)Math.PI * 2F)) * 0.2F;
             if (attackArm == getLeftArm()) {
                 getBody().yRot *= -1.0F;
@@ -167,24 +165,18 @@ public class WitherwoodGolemModel<T extends Entity> extends EntityModel<T> imple
             getLeftArm().yRot += getBody().yRot;
             getLeftArm().xRot += getBody().yRot;
 
-            f = 1.0F - this.attackTime;
+            f = 1.0F - state.attackTime;
             f *= f;
             f *= f;
             f = 1.0F - f;
             float f1 = Mth.sin(f * (float)Math.PI);
-            float f2 = Mth.sin(this.attackTime * (float)Math.PI) * -(getHead().xRot - 0.7F) * 0.75F;
+            float f2 = Mth.sin(state.attackTime * (float)Math.PI) * -(getHead().xRot - 0.7F) * 0.75F;
             attackArm.xRot = (float)((double)attackArm.xRot - ((double)f1 * 1.2D + (double)f2));
             attackArm.yRot += getBody().yRot * 2.0F;
-            attackArm.zRot += Mth.sin(this.attackTime * (float)Math.PI) * -0.4F;
+            attackArm.zRot += Mth.sin(state.attackTime * (float)Math.PI) * -0.4F;
         }
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        head.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        torso.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        legs.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
 
     @Override
     public ModelPart getHead() { return this.head; }

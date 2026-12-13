@@ -15,23 +15,21 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.MimicRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 
 /**
  * @author Mark Gottschling on Jun 8, 2023
  */
-public class CauldronChestMimicModel<T extends Entity> extends MimicModel<T> {
+public class CauldronChestMimicModel extends MimicModel {
 
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "cauldron_chest_mimic"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "cauldron_chest_mimic"), "main");
 
     private final ModelPart body;
     private final ModelPart lid;
@@ -56,6 +54,7 @@ public class CauldronChestMimicModel<T extends Entity> extends MimicModel<T> {
     private final ModelPart spike3;
 
     public CauldronChestMimicModel(ModelPart root) {
+        super(root);
         this.body = root.getChild("body");
         this.lid = body.getChild("lid");
         this.base = body.getChild("base");
@@ -144,11 +143,6 @@ public class CauldronChestMimicModel<T extends Entity> extends MimicModel<T> {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        legs.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
 
     public void bobXRot(ModelPart part, float age, float radians, int direction) {
         part.xRot += direction * (Mth.sin(age * 0.05F) * radians + 0.05F);
@@ -160,8 +154,8 @@ public class CauldronChestMimicModel<T extends Entity> extends MimicModel<T> {
     }
 
     @Override
-    public void activeAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.activeAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+    public void activeAnim(MimicRenderState state) {
+        super.activeAnim(state);
 
         frontLeg1.xRot = body.xRot;
         frontLeg2.xRot = body.xRot;
@@ -179,18 +173,18 @@ public class CauldronChestMimicModel<T extends Entity> extends MimicModel<T> {
         eye3.xRot = eye1.xRot;
         tongue.xRot = -0.174533F;
 
-        frontSwing1.xRot = Mth.cos(limbSwing * 0.349066f) * 1.4F * limbSwingAmount;
-        backSwing1.xRot = Mth.cos(limbSwing * 0.349066f + (float) Math.PI) * 1.4F * limbSwingAmount;
+        frontSwing1.xRot = Mth.cos(state.walkAnimationPos * 0.349066f) * 1.4F * state.walkAnimationSpeed;
+        backSwing1.xRot = Mth.cos(state.walkAnimationPos * 0.349066f + (float) Math.PI) * 1.4F * state.walkAnimationSpeed;
         frontSwing2.xRot = backSwing1.xRot;
         backSwing2.xRot = frontSwing1.xRot;
 
-        bobXRot(spike1, ageInTicks, 0.26f, -1);
-        bobXRot(spike2, ageInTicks, 0.26f, -1);
-        bobXRot(spike3, ageInTicks, 0.26f, -1);
+        bobXRot(spike1, state.ageInTicks, 0.26f, -1);
+        bobXRot(spike2, state.ageInTicks, 0.26f, -1);
+        bobXRot(spike3, state.ageInTicks, 0.26f, -1);
     }
 
     @Override
-    public void openAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float timeSlice) {
+    public void openAnim(MimicRenderState state, float timeSlice) {
         body.xRot = timeSlice * 0.2618F;
         frontLeg1.xRot = body.xRot;
         frontLeg2.xRot = body.xRot;

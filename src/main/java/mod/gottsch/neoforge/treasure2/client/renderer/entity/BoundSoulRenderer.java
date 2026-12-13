@@ -15,31 +15,37 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.HumanlikeRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.BoundSoulModel;
 import mod.gottsch.neoforge.treasure2.client.renderer.entity.layer.BoundSoulLayer;
 import mod.gottsch.neoforge.treasure2.core.entity.monster.BoundSoul;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class BoundSoulRenderer extends MobRenderer<BoundSoul, BoundSoulModel<BoundSoul>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/bound_soul.png");
+public class BoundSoulRenderer extends MobRenderer<BoundSoul, HumanlikeRenderState, BoundSoulModel> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/bound_soul.png");
 
     public BoundSoulRenderer(EntityRendererProvider.Context context) {
-        super(context, new BoundSoulModel<>(context.bakeLayer(BoundSoulModel.LAYER_LOCATION)), 0.0F);
-        this.addLayer(new BoundSoulLayer<>(this));
+        super(context, new BoundSoulModel(context.bakeLayer(BoundSoulModel.LAYER_LOCATION)), 0.0F);
+        this.addLayer(new BoundSoulLayer(this));
+    }
+
+
+    @Override
+    public HumanlikeRenderState createRenderState() {
+        return new HumanlikeRenderState();
     }
 
     @Override
-    public void render(BoundSoul entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    public void extractRenderState(BoundSoul entity, HumanlikeRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.attackTime = entity.getAttackAnim(partialTicks);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(BoundSoul entity) {
+    public Identifier getTextureLocation(HumanlikeRenderState state) {
         return TEXTURE;
     }
 }

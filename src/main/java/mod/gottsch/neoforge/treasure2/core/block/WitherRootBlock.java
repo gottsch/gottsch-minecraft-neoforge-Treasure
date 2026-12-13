@@ -108,7 +108,7 @@ public class WitherRootBlock extends FacingBlock implements ITreasureBlock, IMis
 		CollidingParticleType mistType = TreasureParticles.WITHER_MIST_PARTICLE.get();
 
 		try {
-			world.addParticle(mistType, false, xPos, yPos, zPos, 0, 0, 0);
+			world.addParticle(mistType, xPos, yPos, zPos, 0, 0, 0);
 		}
 		catch(Exception e) {
 			Treasure.LOGGER.error("error with particle:", e);

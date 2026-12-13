@@ -15,50 +15,52 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.entity;
 
-import mod.gottsch.neoforge.treasure2.core.entity.monster.Mimic;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.MimicRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 
 /**
  * @author Mark Gottschling on Aug 6, 2024
  */
-public abstract class MimicModel<T extends Entity> extends EntityModel<T> {
+public abstract class MimicModel extends EntityModel<MimicRenderState> {
     protected final float MAX_OPEN_RADIANS = -0.3926991F;
     protected final float BODY_RADIANS = 0.2618F;
     protected final float ONE_SECOND_IN_TICKS = 20F;
 
+    protected MimicModel(ModelPart root) {
+        super(root);
+    }
+
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        // reset
+    public void setupAnim(MimicRenderState state) {
+        super.setupAnim(state);
         getLid().xRot = 0f;
 
         // the opening animation runs for the first second the client sees the mimic. ACTIVE is server-owned
         // (it drives the ambient sound), so the model only reads the entity's age and never writes ACTIVE.
-        float timeSlice = getTimeSlice(ageInTicks);
+        float timeSlice = getTimeSlice(state.ageInTicks);
         if (timeSlice <= 1F) {
-            openAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, timeSlice);
+            openAnim(state, timeSlice);
         } else {
-            activeAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+            activeAnim(state);
         }
     }
 
-    public void activeAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        Mimic mimic = (Mimic) entity;
+    public void activeAnim(MimicRenderState state) {
 
         getBody().xRot = BODY_RADIANS;
 
-        if (mimic.hasTarget()) {
-            bobMouth(getLid(), 22.5f, 22.5f, ageInTicks);
+        if (state.hasTarget) {
+            bobMouth(getLid(), 22.5f, 22.5f, state.ageInTicks);
         } else {
-            bobMouth(getLid(), 22.5f, 3f, ageInTicks);
+            bobMouth(getLid(), 22.5f, 3f, state.ageInTicks);
         }
 
-        bob(getBody(), getBodyY(), ageInTicks);
+        bob(getBody(), getBodyY(), state.ageInTicks);
     }
 
-    public abstract void openAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float timeSlice);
+    public abstract void openAnim(MimicRenderState state, float timeSlice);
 
     public abstract ModelPart getBody();
     public abstract float getBodyY();

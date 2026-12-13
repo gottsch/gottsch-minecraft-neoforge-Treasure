@@ -15,9 +15,10 @@
  */
 package mod.gottsch.neoforge.treasure2.core.entity.monster;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -48,11 +49,11 @@ public class BoundSoul extends Monster {
 
     public BoundSoul(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
-        this.restrictTo(BlockPos.ZERO, 12);
+        this.setHomeTo(BlockPos.ZERO, 12);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt(HOME_POS_KEY + "X", this.getHomePos().getX());
         compound.putInt(HOME_POS_KEY + "Y", this.getHomePos().getY());
@@ -60,10 +61,10 @@ public class BoundSoul extends Monster {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        int i = compound.getInt(HOME_POS_KEY + "X");
-        int j = compound.getInt(HOME_POS_KEY + "Y");
-        int k = compound.getInt(HOME_POS_KEY + "Z");
+    public void readAdditionalSaveData(ValueInput compound) {
+        int i = compound.getIntOr(HOME_POS_KEY + "X", 0);
+        int j = compound.getIntOr(HOME_POS_KEY + "Y", 0);
+        int k = compound.getIntOr(HOME_POS_KEY + "Z", 0);
         this.setHomePos(new BlockPos(i, j, k));
         super.readAdditionalSaveData(compound);
     }
@@ -100,12 +101,8 @@ public class BoundSoul extends Monster {
 
     @Override
     public void aiStep() {
-        boolean flag = this.isSunBurnTick();
-        if (flag) {
-            this.igniteForSeconds(8);
-        }
-
-        if (hasHome()) {
+        // it burns in daylight because it is in the burn_in_daylight tag
+        if (hasHomePos()) {
             BlockEntity homeBlockEntity = this.level().getBlockEntity(getHomePos());
             // TODO: restore GravestoneProximitySpawnerBlockEntity check when class is ported
             if (homeBlockEntity == null) {
@@ -120,7 +117,7 @@ public class BoundSoul extends Monster {
         super.aiStep();
     }
 
-    public boolean hasHome() {
+    public boolean hasHomePos() {
         return getHomePos() != null && !getHomePos().equals(BlockPos.ZERO);
     }
 

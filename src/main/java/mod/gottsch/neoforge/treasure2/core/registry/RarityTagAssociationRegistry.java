@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.registry;
 
+import net.minecraft.core.HolderSet;
 import com.google.common.collect.Maps;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.rarity.IRarity;
@@ -89,8 +90,8 @@ public enum RarityTagAssociationRegistry {
 
         return getChestTagKey(rarity, registries)
                 .map(tagKey -> {
-                    var a = BuiltInRegistries.BLOCK.getOrCreateTag(tagKey)
-                            .stream()
+                    var a = BuiltInRegistries.BLOCK.get(tagKey)
+                            .stream().flatMap(HolderSet::stream)
                             .map(holder -> holder.value())
                             .toList();
                     Treasure.LOGGER.debug("list of chests by rarity {} -> {}", rarity, a);
@@ -157,8 +158,8 @@ public enum RarityTagAssociationRegistry {
 //                .stream().map(Holder::value).toList();
 
         return getKeysTagKey(rarity, registries)
-                .map(tagKey -> BuiltInRegistries.ITEM.getOrCreateTag(tagKey)
-                        .stream().map(Holder::value).toList())
+                .map(tagKey -> BuiltInRegistries.ITEM.get(tagKey)
+                        .stream().flatMap(HolderSet::stream).map(Holder::value).toList())
                 .orElse(Collections.emptyList());
     }
 
@@ -221,8 +222,8 @@ public enum RarityTagAssociationRegistry {
 //        List<Item> items = tag.stream().toList();
 
         return getLocksTagKey(rarity, registries)
-                .map(tagKey -> BuiltInRegistries.ITEM.getOrCreateTag(tagKey)
-                        .stream().map(Holder::value).toList())
+                .map(tagKey -> BuiltInRegistries.ITEM.get(tagKey)
+                        .stream().flatMap(HolderSet::stream).map(Holder::value).toList())
                 .orElse(Collections.emptyList());
     }
 

@@ -15,6 +15,9 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -30,7 +33,6 @@ import mod.gottsch.neoforge.treasure2.core.block.entity.ITreasureChestBlockEntit
 import mod.gottsch.neoforge.treasure2.core.cache.TreasureChestCache;
 import mod.gottsch.neoforge.treasure2.core.component.*;
 import mod.gottsch.neoforge.treasure2.core.entity.monster.Mimic;
-import mod.gottsch.neoforge.treasure2.core.inventory.InventoryHelper;
 import mod.gottsch.neoforge.treasure2.core.lock.LockLayout;
 import mod.gottsch.neoforge.treasure2.core.lock.LockSlot;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
@@ -46,7 +48,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -298,7 +300,7 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 	 */
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
-		return RenderShape.ENTITYBLOCK_ANIMATED;
+		return RenderShape.MODEL;
 	}
 
 	/**
@@ -326,7 +328,7 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 				// TODO this should update the IItemHandler, NOT the Attachment. the OnChange method of the handler will update the Attachment
 				// TODO OR setInventory should be updating the IITemHandler
 				chestBlockEntity.setInventory(inventory);
-				InventoryHelper.loadContentsIntoHandler(inventory, chestBlockEntity.itemHandler);
+				chestBlockEntity.itemHandler.setContents(inventory);
 			});
 
 			// restore a sealed chest's loot data (re-placing a mined chest that was never opened)
@@ -386,7 +388,7 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 
 		AbstractTreasureChestBlockEntity blockEntity = (AbstractTreasureChestBlockEntity) level.getBlockEntity(pos);
 		if (blockEntity != null) {
-			// check for mimic — empty ResourceLocation (default) means no mimic
+			// check for mimic — empty Identifier (default) means no mimic
 			if (blockEntity.getMimic() != null && !blockEntity.getMimic().getPath().isEmpty()) {
 				spawnMimic(level, level.getRandom(), state, pos, player);
 			}
@@ -423,7 +425,7 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 	 */
 	protected void spawnMimic(Level level, RandomSource random, BlockState state, BlockPos pos, Player player) {
 		AbstractTreasureChestBlockEntity blockEntity = (AbstractTreasureChestBlockEntity) level.getBlockEntity(pos);
-		EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(blockEntity.getMimic());
+		EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(blockEntity.getMimic());
 
 		// remove the block entity
 		level.removeBlock(pos, true);
@@ -442,7 +444,7 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 			// a mimic sprung from a chest is awake from the start
 			mimic.setActive(true);
 			// give the spawned mimic the chest's loot table so killing it drops the chest's loot
-			ResourceLocation lootTable = blockEntity.getLootTable();
+			Identifier lootTable = blockEntity.getLootTable();
 			if (lootTable != null && !lootTable.getPath().isEmpty()) {
 				mimic.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, lootTable));
 			}
@@ -469,7 +471,7 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 		// a waterlogged chest leaves water behind when it is removed, so an empty-block check would fail
 		// and the chest would vanish without its mimic.
 		if (!WorldInfo.isClientSide(level)) {
-			Entity entity = entityType.create(level);
+			Entity entity = entityType.create(level, EntitySpawnReason.TRIGGERED);
 			if (entity instanceof Mob mob) {
 				mob.setPos(spawnX, spawnY, spawnZ);
 				mob.setTarget(target);
@@ -528,10 +530,10 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 		// mark this chest as discovered in the persistent cache. NOTE: the cache is still the static
 		// TreasureChestCache (slated to migrate to a data Attachment per TreasureChestCacheData); this
 		// marking may need a light touch-up if/when that migration lands. The dimension filter matches
-		// what the chest processors store at generation time (dimensionType().effectsLocation()).
+		// what the chest processors store at generation time (dimension().identifier()).
 		TreasureChestCache.getCache().stream()
 				// if matching on dimension and pos, doesn't require to match on biome
-				.filter(chest -> level.dimensionType().effectsLocation().equals(chest.getDimensionName()))
+				.filter(chest -> level.dimension().identifier().equals(chest.getDimensionName()))
 				.filter(chest -> chest.getCoords().equals(Coords.of(pos)))
 				.findFirst().ifPresent(chest -> {
 					Treasure.LOGGER.debug("marking chest at pos {} as discovered", pos.toShortString());
@@ -547,27 +549,23 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 	 * 
 	 */
 	@Override
-	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest,
-			FluidState fluid) {
+	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack,
+			boolean willHarvest, FluidState fluid) {
 
 		if (WorldInfo.isClientSide(level)) {
-			return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+			return super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
 		}	
 		Treasure.LOGGER.debug("chest destroyed by player....!");
 		breakChest(state, level, pos, player);
 
-		return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+		return super.onDestroyedByPlayer(state, level, pos, player, toolStack, willHarvest, fluid);
 	}
 
 	/**
 	 * 
 	 */
 	@Override
-	public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
-		if (WorldInfo.isClientSide(level)) {
-			super.onBlockExploded(state, level, pos, explosion);
-			return;
-		}
+	public void onBlockExploded(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion) {
 		Treasure.LOGGER.debug("chest exploded....!");
 		breakChest(state, level ,pos, null);
 
@@ -647,7 +645,7 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 			return;
 		}
 		chestItem.set(TreasureComponents.SEALED, new SealedComponent(true));
-		ResourceLocation lootTable = be.getLootTable();
+		Identifier lootTable = be.getLootTable();
 		if (lootTable != null && !lootTable.getPath().isEmpty()) {
 			chestItem.set(TreasureComponents.LOOT_TABLE, lootTable);
 		}
@@ -747,11 +745,11 @@ public abstract class AbstractTreasureChestBlock extends BaseEntityBlock impleme
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction direction, BlockState newState, LevelAccessor levelAccessor, BlockPos pos, BlockPos p_56930_) {
+	public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos p_56930_, BlockState newState, RandomSource random) {
 		if (state.getValue(WATERLOGGED)) {
-			levelAccessor.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+			ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
 		}
-		return super.updateShape(state, direction, newState, levelAccessor, pos, p_56930_);
+		return super.updateShape(state, levelAccessor, ticks, pos, direction, p_56930_, newState, random);
 	}
 	
 	@Override

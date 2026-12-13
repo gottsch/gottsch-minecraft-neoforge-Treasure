@@ -46,12 +46,12 @@ import mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -118,15 +118,15 @@ public class SpawnChestCommand {
                     .filter(x -> !x.equalsIgnoreCase("UP") && !x.equalsIgnoreCase("DOWN")), builder);
 
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_MIMIC = (source, builder) ->
-            SharedSuggestionProvider.suggest(MimicRegistry.getMimics().stream().map(ResourceLocation::toString), builder);
+            SharedSuggestionProvider.suggest(MimicRegistry.getMimics().stream().map(Identifier::toString), builder);
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> baseCommand = Commands.literal(T2)
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal(CHEST)
                         .then(Commands.argument(POS, BlockPosArgument.blockPos())
                                 .executes(context -> spawn(context, false, false, false))
-                                .then(Commands.argument(NAME, ResourceLocationArgument.id())
+                                .then(Commands.argument(NAME, IdentifierArgument.id())
                                         .suggests(SUGGEST_CHEST)
                                         .executes(context -> spawn(context, false, false, false))
                                         .then(Commands.argument(RARITY, StringArgumentType.string())
@@ -189,7 +189,7 @@ public class SpawnChestCommand {
             String rarityName = TreasureRarities.UNKNOWN.get().getName();
             String directionName = Heading.SOUTH.name();
 
-            try { chestName = ResourceLocationArgument.getId(context, NAME).toString(); } catch (IllegalArgumentException ignored) {}
+            try { chestName = IdentifierArgument.getId(context, NAME).toString(); } catch (IllegalArgumentException ignored) {}
             try { rarityName = StringArgumentType.getString(context, RARITY); } catch (IllegalArgumentException ignored) {}
             try { directionName = StringArgumentType.getString(context, DIRECTION); } catch (IllegalArgumentException ignored) {}
 
@@ -246,8 +246,8 @@ public class SpawnChestCommand {
                     chestEntity.setGenerationContext(new GenerationContext(rarity, TreasureFeatureTypes.TERRANEAN.get()));
                 }
                 if (mimic) {
-                    ResourceLocation chestKey = BuiltInRegistries.BLOCK.getKey(chest);
-                    java.util.Optional<ResourceLocation> mimicName = MimicRegistry.getMimic(chestKey);
+                    Identifier chestKey = BuiltInRegistries.BLOCK.getKey(chest);
+                    java.util.Optional<Identifier> mimicName = MimicRegistry.getMimic(chestKey);
                     if (mimicName.isPresent()) {
                         chestEntity.setMimic(mimicName.get());
                         Treasure.LOGGER.debug("set mimic {} on chest {}", mimicName.get(), chestKey);
@@ -264,7 +264,7 @@ public class SpawnChestCommand {
                     LockLayout layout = chest.getLockLayout();
                     Rotate rotate = Heading.NORTH.getRotation(heading);
 
-                    List<ResourceLocation> lockRarityIds = ChestSubprocessorDataRegistry
+                    List<Identifier> lockRarityIds = ChestSubprocessorDataRegistry
                             .getAssociation(TreasureFeatureTypes.TERRANEAN.get(), rarity)
                             .map(ChestSubprocessorData::getLockRarities)
                             .filter(ids -> !ids.isEmpty())
@@ -304,7 +304,7 @@ public class SpawnChestCommand {
         }
     }
 
-    private static ResourceLocation asLocation(String name) {
-        return name.contains(":") ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath(Treasure.MODID, name);
+    private static Identifier asLocation(String name) {
+        return name.contains(":") ? Identifier.parse(name) : Identifier.fromNamespaceAndPath(Treasure.MODID, name);
     }
 }

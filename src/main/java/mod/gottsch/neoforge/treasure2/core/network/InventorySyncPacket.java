@@ -1,7 +1,7 @@
 package mod.gottsch.neoforge.treasure2.core.network;
 
 import mod.gottsch.neoforge.treasure2.core.attachment.TreasureAttachments;
-import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -39,14 +39,15 @@ public record InventorySyncPacket(BlockPos pos, ItemContainerContents contents) 
             context.enqueueWork(() -> {
                 // We use the static class 'Attachments' (which you have been working on)
                 // to get the INVENTORY AttachmentType.
-                BlockEntity blockEntity = Minecraft.getInstance().level.getBlockEntity(payload.pos());
+                Level level = context.player().level();
+                BlockEntity blockEntity = level.getBlockEntity(payload.pos());
 
                 if (blockEntity != null) {
                     // Attach the new (synced) data to the client-side BlockEntity
                     blockEntity.setData(TreasureAttachments.INVENTORY, payload.contents());
 
                     // Rerender the block for immediate GUI update
-                    Minecraft.getInstance().level.sendBlockUpdated(
+                    level.sendBlockUpdated(
                             payload.pos(),
                             blockEntity.getBlockState(),
                             blockEntity.getBlockState(),

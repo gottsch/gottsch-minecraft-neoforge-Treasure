@@ -48,7 +48,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -113,7 +113,7 @@ public interface IChestSubprocessor {
 
         CompoundTag genData = new CompoundTag();
         RegistryOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
-        genData.putString(AbstractTreasureChestBlockEntity.LOOT_TABLE_TAG, BuiltInLootTables.SIMPLE_DUNGEON.location().toString());
+        genData.putString(AbstractTreasureChestBlockEntity.LOOT_TABLE_TAG, BuiltInLootTables.SIMPLE_DUNGEON.identifier().toString());
         genData.putBoolean(AbstractTreasureChestBlockEntity.SEALED_TAG, true);
         putLockStates(genData, ops, buildLocks(placeSettings.getRandom(pos), chest.getLockLayout(), rarity, rotate, provider));
         putGenerationContext(genData, ops, new GenerationContext(rarity, getFeatureType()));
@@ -145,7 +145,7 @@ public interface IChestSubprocessor {
         RegistryOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
 
         // the loot table (name only — loot rolls on first open)
-        ResourceLocation lootTable = selectLootTable(random, rarity);
+        Identifier lootTable = selectLootTable(random, rarity);
         if (lootTable != null) {
             genData.putString(AbstractTreasureChestBlockEntity.LOOT_TABLE_TAG, lootTable.toString());
         }
@@ -221,20 +221,20 @@ public interface IChestSubprocessor {
      * loot tables / loot-table-rarity weights, falling back to the rarity-based registry list and
      * finally to the vanilla simple-dungeon table.
      */
-    default ResourceLocation selectLootTable(RandomSource random, IRarity defaultRarity) {
+    default Identifier selectLootTable(RandomSource random, IRarity defaultRarity) {
         IRarity rarity;
 
         // safely select a loot table rarity from the data association list, with a fallback
         List<RarityWeight> rarityWeights = getData().getLootTableRarities();
         if (!rarityWeights.isEmpty()) {
-            WeightedCollection<Integer, ResourceLocation> weightedCollection = new WeightedCollection<>();
+            WeightedCollection<Integer, Identifier> weightedCollection = new WeightedCollection<>();
             rarityWeights.forEach(rarityWeight -> weightedCollection.add(rarityWeight.getWeight(), rarityWeight.getRarity()));
             rarity = TreasureRarities.getRarityByName(weightedCollection.next()).orElse(TreasureRarities.COMMON.get());
         } else {
             rarity = defaultRarity;
         }
 
-        List<ResourceLocation> lootTables;
+        List<Identifier> lootTables;
         if (!getData().getLootTables().isEmpty()) {
             lootTables = getData().getLootTables();
         } else {
@@ -243,15 +243,15 @@ public interface IChestSubprocessor {
 
         if (lootTables.isEmpty()) {
             Treasure.LOGGER.warn("unable to locate loot tables by rarity {}", rarity);
-            return BuiltInLootTables.SIMPLE_DUNGEON.location();
+            return BuiltInLootTables.SIMPLE_DUNGEON.identifier();
         }
 
-        ResourceLocation lootTable = lootTables.get(random.nextInt(lootTables.size()));
+        Identifier lootTable = lootTables.get(random.nextInt(lootTables.size()));
         Treasure.LOGGER.debug("using loot table -> {}", lootTable);
         return lootTable;
     }
 
-    default Optional<ResourceLocation> selectMimic(RandomSource random, AbstractTreasureChestBlock chest) {
+    default Optional<Identifier> selectMimic(RandomSource random, AbstractTreasureChestBlock chest) {
         // check against config if mimic should be used
         if (Config.SERVER.mobs.enableMimics.get() && random.nextDouble() < getData().getMimicProbability()) {
             return MimicRegistry.getMimic(ModUtil.getName(chest));

@@ -15,18 +15,18 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * 
  * @author Mark Gottschling on May 30, 2023
  *
  */
-public class CoinParticle extends TextureSheetParticle {
+public class CoinParticle extends SingleQuadParticle {
 	private final SpriteSet sprites;
 	
 	/**
@@ -43,7 +43,7 @@ public class CoinParticle extends TextureSheetParticle {
 	protected CoinParticle(ClientLevel level, double x, double y, double z,
                            SpriteSet spriteSet, double xd, double yd, double zd) {
 		
-		super(level, x, y, z, xd, yd, zd);
+		super(level, x, y, z, xd, yd, zd, spriteSet.first());
 		this.sprites = spriteSet;
 		
 		this.friction = 0.8F;
@@ -85,11 +85,10 @@ public class CoinParticle extends TextureSheetParticle {
 	}
 	
 	@Override
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+	public SingleQuadParticle.Layer getLayer() {
+		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
 
-	@OnlyIn(Dist.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
@@ -99,7 +98,7 @@ public class CoinParticle extends TextureSheetParticle {
 
         public Particle createParticle(SimpleParticleType particleType, ClientLevel level,
                                        double x, double y, double z,
-                                       double dx, double dy, double dz) {
+                                       double dx, double dy, double dz, RandomSource random) {
             return new CoinParticle(level, x, y, z, this.sprites, dx, dy, dz);
         }
     }

@@ -6,7 +6,7 @@ import mod.gottsch.neoforge.treasure2.core.component.LockStatesComponent;
 import mod.gottsch.neoforge.treasure2.core.component.SealedComponent;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -42,19 +42,19 @@ public class AttachmentHelper {
         return blockEntity.getData(TreasureAttachments.SEALED);
     }
 
-    public static ResourceLocation lootTable(BlockEntity blockEntity) {
+    public static Identifier lootTable(BlockEntity blockEntity) {
         return blockEntity.getData(TreasureAttachments.LOOT_TABLE);
     }
 
-    public static ResourceLocation altLootTable(BlockEntity blockEntity) {
+    public static Identifier altLootTable(BlockEntity blockEntity) {
         return blockEntity.getData(TreasureAttachments.ALT_LOOT_TABLE);
     }
 
-    public static ResourceLocation supplementalLootTable(BlockEntity blockEntity) {
+    public static Identifier supplementalLootTable(BlockEntity blockEntity) {
         return blockEntity.getData(TreasureAttachments.SUPPLEMENTAL_LOOT_TABLE);
     }
 
-    public static ResourceLocation mimic(BlockEntity blockEntity) {
+    public static Identifier mimic(BlockEntity blockEntity) {
         return blockEntity.getData(TreasureAttachments.MIMIC);
     }
 
@@ -101,19 +101,19 @@ public class AttachmentHelper {
         return setSealed(blockEntity, new SealedComponent(sealed));
     }
 
-    public static ResourceLocation setLootTable(BlockEntity blockEntity, ResourceLocation lootTable) {
+    public static Identifier setLootTable(BlockEntity blockEntity, Identifier lootTable) {
         return blockEntity.setData(TreasureAttachments.LOOT_TABLE, lootTable);
     }
 
-    public static ResourceLocation setAltLootTable(BlockEntity blockEntity, ResourceLocation altLootTable) {
+    public static Identifier setAltLootTable(BlockEntity blockEntity, Identifier altLootTable) {
         return blockEntity.setData(TreasureAttachments.ALT_LOOT_TABLE, altLootTable);
     }
 
-    public static ResourceLocation setSupplementalLootTable(BlockEntity blockEntity, ResourceLocation supplementalLootTable) {
+    public static Identifier setSupplementalLootTable(BlockEntity blockEntity, Identifier supplementalLootTable) {
         return blockEntity.setData(TreasureAttachments.SUPPLEMENTAL_LOOT_TABLE, supplementalLootTable);
     }
 
-    public static ResourceLocation setMimic(BlockEntity blockEntity, ResourceLocation mimic) {
+    public static Identifier setMimic(BlockEntity blockEntity, Identifier mimic) {
         return blockEntity.setData(TreasureAttachments.MIMIC, mimic);
     }
 

@@ -25,7 +25,7 @@ import mod.gottsch.neoforge.treasure2.core.world.feature.IFeatureType;
 import mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -55,7 +55,7 @@ public class ModJigsawStructure extends Structure {
     public static final MapCodec<ModJigsawStructure> CODEC = RecordCodecBuilder.<ModJigsawStructure>mapCodec((instance) -> {
         return instance.group(settingsCodec(instance), StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((structure) -> {
             return structure.startPool;
-        }), ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter((structure) -> {
+        }), Identifier.CODEC.optionalFieldOf("start_jigsaw_name").forGetter((structure) -> {
             return structure.startJigsawName;
         }), Codec.intRange(0, 7).fieldOf("size").forGetter((structure) -> {
             return structure.maxDepth;
@@ -76,7 +76,7 @@ public class ModJigsawStructure extends Structure {
     }).validate(ModJigsawStructure::verifyRange);
 
     protected final Holder<StructureTemplatePool> startPool;
-    protected final Optional<ResourceLocation> startJigsawName;
+    protected final Optional<Identifier> startJigsawName;
     protected final int maxDepth;
     protected final HeightProvider startHeight;
     protected final boolean useExpansionHack;
@@ -107,7 +107,7 @@ public class ModJigsawStructure extends Structure {
         }) : DataResult.success(structure);
     }
 
-    public ModJigsawStructure(Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> templatePoolHolder, Optional<ResourceLocation> location, int maxDepth, HeightProvider heightProvider, boolean useExpansionHack,
+    public ModJigsawStructure(Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> templatePoolHolder, Optional<Identifier> location, int maxDepth, HeightProvider heightProvider, boolean useExpansionHack,
                               Optional<Heightmap.Types> projectStartToHeightmap, int maxDistanceFromCenter,
                               IFeatureType featureType, Double probability) {
         super(structureSettings);
@@ -152,7 +152,7 @@ public class ModJigsawStructure extends Structure {
                 blockpos,
                 this.useExpansionHack,
                 this.projectStartToHeightmap,
-                this.maxDistanceFromCenter,
+                new JigsawStructure.MaxDistance(this.maxDistanceFromCenter),
                 PoolAliasLookup.EMPTY,
                 JigsawStructure.DEFAULT_DIMENSION_PADDING,
                 JigsawStructure.DEFAULT_LIQUID_SETTINGS);

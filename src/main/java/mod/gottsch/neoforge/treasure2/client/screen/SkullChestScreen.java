@@ -21,17 +21,17 @@ import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.core.chest.SkullChestType;
 import mod.gottsch.neoforge.treasure2.core.config.Config;
 import mod.gottsch.neoforge.treasure2.core.inventory.SkullChestContainerMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class SkullChestScreen extends AbstractChestScreen<SkullChestContainerMenu> {
 
-	private static final ResourceLocation VANILLA_BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/vanilla_skull_chest.png");
-	private static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/skull_chest.png");
-	private static final ResourceLocation GOLD_BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/gold_skull_chest.png");
-	private static final ResourceLocation CRYSTAL_BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/crystal_skull_chest.png");
+	private static final Identifier VANILLA_BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/vanilla_skull_chest.png");
+	private static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/skull_chest.png");
+	private static final Identifier GOLD_BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/gold_skull_chest.png");
+	private static final Identifier CRYSTAL_BG_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/gui/screen/crystal_skull_chest.png");
 
 	private static final Color LIGHT_BONE = new Color(224, 209, 194);
 	private static final Color DARK_BONE = new Color(87, 79, 66);
@@ -45,8 +45,6 @@ public class SkullChestScreen extends AbstractChestScreen<SkullChestContainerMen
 	public SkullChestScreen(SkullChestContainerMenu menu, Inventory playerInventory, Component title) {
 		super(menu, playerInventory, title);
 
-		imageWidth = 176;
-		imageHeight = 167;
 		if (Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
 			if (menu.getSkullType() == SkullChestType.GOLD_SKULL) {
 				setBgTexture(GOLD_BG_TEXTURE);
@@ -64,12 +62,12 @@ public class SkullChestScreen extends AbstractChestScreen<SkullChestContainerMen
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphics matrixStack, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 		if (Config.CLIENT.gui.enableCustomChestInventoryGui.get()) {
-			renderCustomLabels(matrixStack, mouseX, mouseY);
+			extractCustomLabels(guiGraphics, mouseX, mouseY);
 		}
 		else {
-			super.renderLabels(matrixStack, mouseX, mouseY);
+			super.extractLabels(guiGraphics, mouseX, mouseY);
 		}
 	}
 

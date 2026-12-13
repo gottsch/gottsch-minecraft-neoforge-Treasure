@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": {
-      "item": "minecraft:chain"
-    },
-    "w": {
-      "item": "treasure2:stripped_witherwood_log"
-    }
+    "#": "minecraft:iron_chain",
+    "w": "treasure2:stripped_witherwood_log"
   },
   "pattern": [
     "# #",

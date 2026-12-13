@@ -15,14 +15,14 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import mod.gottsch.neoforge.treasure2.core.chest.ChestInventorySize;
 import mod.gottsch.neoforge.treasure2.core.chest.ISkullChestType;
 import mod.gottsch.neoforge.treasure2.core.chest.SkullChestType;
 import mod.gottsch.neoforge.treasure2.core.inventory.SkullChestContainerMenu;
 import mod.gottsch.neoforge.treasure2.core.util.LangUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -49,21 +49,17 @@ public class SkullChestBlockEntity extends AbstractTreasureChestBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if (skullType != null) {
             tag.putString("skullType", getSkullType().getName());
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains("skullType")) {
-            setSkullType(SkullChestType.valueOf(tag.getString("skullType")));
-        } else {
-            setSkullType(SkullChestType.SKULL);
-        }
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        setSkullType(SkullChestType.valueOf(tag.getStringOr("skullType", SkullChestType.SKULL.getName())));
     }
 
     @Override

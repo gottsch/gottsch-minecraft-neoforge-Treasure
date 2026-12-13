@@ -1,7 +1,7 @@
 package mod.gottsch.neoforge.treasure2.core.network;
 
 import mod.gottsch.neoforge.treasure2.Treasure;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * @author by Mark Gottschling on 11/30/2025
  */
 public class TreasureNetworking {
-    public static final ResourceLocation CHANNEL_ID = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "main_channel");
+    public static final Identifier CHANNEL_ID = Identifier.fromNamespaceAndPath(Treasure.MODID, "main_channel");
 
     // The modern approach uses an instance of the registrar (PayloadRegistrar)
     // passed during the registration event, not a static ChannelBuilder instance.

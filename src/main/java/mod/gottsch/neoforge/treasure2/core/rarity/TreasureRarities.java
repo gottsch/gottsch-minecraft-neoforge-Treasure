@@ -20,7 +20,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.neoforged.bus.api.IEventBus;
@@ -39,7 +39,7 @@ public class TreasureRarities {
     // a unique identifier for your new registry.
     // this is what you will reference in data packs.
     public static final ResourceKey<Registry<IRarity>> RARITIES_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "rarities"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Treasure.MODID, "rarities"));
 
     // this is the DeferredRegister instance for your custom registry.
     public static final DeferredRegister<IRarity> RARITY_REGISTRY =
@@ -123,16 +123,16 @@ public class TreasureRarities {
     }
 
     /**
-     * retrieves a custom IRarityEntry from the registry using its ResourceLocation (name).
+     * retrieves a custom IRarityEntry from the registry using its Identifier (name).
       *
-     * @param name the ResourceLocation identifier of the rarity entry.
+     * @param name the Identifier identifier of the rarity entry.
      * @param lookupProvider the HolderLookup.Provider, typically obtained from the world (level.registryAccess()) or Minecraft client.
      * @return an Optional containing the IRarityEntry if found, otherwise empty.
      */
     @Deprecated
-    public static Optional<IRarity> getRarityByName(ResourceLocation name, HolderLookup.Provider lookupProvider) {
+    public static Optional<IRarity> getRarityByName(Identifier name, HolderLookup.Provider lookupProvider) {
         // 1. get the Optional of the registry lookup object.
-        Optional<HolderLookup.RegistryLookup<IRarity>> rarityLookup = lookupProvider.lookup(RARITIES_REGISTRY_KEY);
+        Optional<? extends HolderLookup.RegistryLookup<IRarity>> rarityLookup = lookupProvider.lookup(RARITIES_REGISTRY_KEY);
 
         if (rarityLookup.isPresent()) {
             // 2. create the ResourceKey for the specific entry using the registry key and the name.
@@ -148,26 +148,25 @@ public class TreasureRarities {
         return Optional.empty();
     }
 
-    public static Optional<IRarity> getRarityByName(ResourceLocation name) {
-        Optional<IRarity> rarity = Optional.ofNullable(RARITY_REGISTRY.getRegistry().get().get(name));
-        return rarity;
+    public static Optional<IRarity> getRarityByName(Identifier name) {
+        return RARITY_REGISTRY.getRegistry().get().getOptional(name);
     }
 
     // server convenience method
-    public static Optional<IRarity> getRarityByName(ResourceLocation name, ServerLevel level) {
+    public static Optional<IRarity> getRarityByName(Identifier name, ServerLevel level) {
         return getRarityByName(name, level.registryAccess());
     }
 
     /**
-     * retrieves the ResourceLocation (ID) of a given IRarityEntry instance.
+     * retrieves the Identifier (ID) of a given IRarityEntry instance.
      * this requires a runtime context (HolderLookup.Provider).
      *
      * @param rarity the specific IRarityEntry instance to check.
      * @param lookupProvider the world/client registry access provider.
-     * @return an Optional containing the ResourceLocation if found.
+     * @return an Optional containing the Identifier if found.
      */
-    public static Optional<ResourceLocation> getKey(IRarity rarity, HolderLookup.Provider lookupProvider) {
-        Optional<HolderLookup.RegistryLookup<IRarity>> rarityLookup = lookupProvider.lookup(RARITIES_REGISTRY_KEY);
+    public static Optional<Identifier> getKey(IRarity rarity, HolderLookup.Provider lookupProvider) {
+        Optional<? extends HolderLookup.RegistryLookup<IRarity>> rarityLookup = lookupProvider.lookup(RARITIES_REGISTRY_KEY);
 
         if (rarityLookup.isEmpty()) {
             return Optional.empty();
@@ -180,8 +179,8 @@ public class TreasureRarities {
                 // 3. extract the ResourceKey from the matching Holder
                 .map(holder -> ((Holder.Reference<IRarity>) holder).getKey())
                 .filter(Objects::nonNull)
-                // 4. convert the ResourceKey to the ResourceLocation.
-                .map(ResourceKey::location)
+                // 4. convert the ResourceKey to the Identifier.
+                .map(ResourceKey::identifier)
                 // 5. take the first (and only) result.
                 .findFirst();
     }
@@ -206,7 +205,7 @@ public class TreasureRarities {
      * @return a List of TagKey<IRarity> that the entry is a member of.
      */
     public static List<TagKey<IRarity>> getTagsByRarity(IRarity rarity, HolderLookup.Provider lookupProvider) {
-        Optional<ResourceLocation> key = getKey(rarity, lookupProvider);
+        Optional<Identifier> key = getKey(rarity, lookupProvider);
 
         if (key.isEmpty()) {
             return List.of();
@@ -223,10 +222,10 @@ public class TreasureRarities {
          * @param lookupProvider the world/client registry access provider.
          * @return a List of TagKey<IRarity> that the entry is a member of.
          */
-    public static List<TagKey<IRarity>> getTagsByRarity(ResourceLocation rarityId, HolderLookup.Provider lookupProvider) {
+    public static List<TagKey<IRarity>> getTagsByRarity(Identifier rarityId, HolderLookup.Provider lookupProvider) {
 
         // 1. get the specific registry lookup from the provider.
-        Optional<HolderLookup.RegistryLookup<IRarity>> rarityLookup = lookupProvider.lookup(RARITIES_REGISTRY_KEY);
+        Optional<? extends HolderLookup.RegistryLookup<IRarity>> rarityLookup = lookupProvider.lookup(RARITIES_REGISTRY_KEY);
 
         if (rarityLookup.isEmpty()) {
             return List.of();

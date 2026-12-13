@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "treasure2:item/witherwood_golem_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 1184016
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 2104858
+      }
+    ]
+  }
+}

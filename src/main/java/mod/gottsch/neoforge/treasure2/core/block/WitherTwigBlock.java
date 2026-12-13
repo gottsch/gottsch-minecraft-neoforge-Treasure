@@ -51,7 +51,7 @@ public class WitherTwigBlock extends FacingBlock implements ITreasureBlock {
 	 *
 	 */
 	public WitherTwigBlock(Properties properties) {
-		super(properties.strength(0.6F).noCollission().instabreak().sound(SoundType.WOOD));
+		super(properties.strength(0.6F).noCollision().instabreak().sound(SoundType.WOOD));
 	}
 
 	@Override
@@ -82,7 +82,7 @@ public class WitherTwigBlock extends FacingBlock implements ITreasureBlock {
 		SimpleParticleType particle = TreasureParticles.BLACK_SPORE_PARTICLE.get();
 
 		try {
-			world.addParticle(particle, false, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
+			world.addParticle(particle, xPos, yPos, zPos, velocityX, velocityY, velocityZ);
 		}
 		catch(Exception e) {
 			Treasure.LOGGER.error("error with particle:", e);

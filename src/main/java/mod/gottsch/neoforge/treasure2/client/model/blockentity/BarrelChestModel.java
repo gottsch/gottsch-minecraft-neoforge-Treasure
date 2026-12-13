@@ -15,15 +15,13 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.blockentity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import mod.gottsch.neoforge.treasure2.client.renderer.blockentity.TreasureChestRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
-import mod.gottsch.neoforge.treasure2.core.block.entity.AbstractTreasureChestBlockEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  *
@@ -31,7 +29,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  */
 public class BarrelChestModel extends AbstractTreasureChestModel {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "barrel_chest"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "barrel_chest"), "main");
 	private final ModelPart base;
 	private final ModelPart lid;
 
@@ -53,22 +51,12 @@ public class BarrelChestModel extends AbstractTreasureChestModel {
 	}
 
 	@Override
-	public void updateModelLidRotation(AbstractTreasureChestBlockEntity blockEntity, float partialTicks) {
-
-		float lidRotation = blockEntity.prevLidAngle + (blockEntity.lidAngle - blockEntity.prevLidAngle) * partialTicks;
-		lidRotation = 1.0F - lidRotation;
-		lidRotation = 1.0F - lidRotation * lidRotation * lidRotation;
-		// NOTE door swings in the opposite of Safe
-		getLid().yRot = (lidRotation * (float)Math.PI / getAngleModifier());
+	public void setupAnim(TreasureChestRenderState state) {
+		resetPose();
+		getLid().yRot = turn(state.lidAngle);
 	}
 
 
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay,
-							   float red, float green, float blue, float alpha, AbstractTreasureChestBlockEntity blockEntity) {
-		base.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-		lid.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-	}
 
 	@Override
 	public ModelPart getLid() {

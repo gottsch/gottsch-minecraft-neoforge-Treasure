@@ -22,9 +22,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -42,7 +41,7 @@ public class RarityDataProvider extends DatapackBuiltinEntriesProvider {
         builder.add(TreasureRarities.RARITIES_REGISTRY_KEY, context -> {
         // these entries mirror the hardcoded defaults from ModRarities.java
         context.register(
-                ResourceKey.create(TreasureRarities.RARITIES_REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "common")),
+                ResourceKey.create(TreasureRarities.RARITIES_REGISTRY_KEY, Identifier.fromNamespaceAndPath(Treasure.MODID, "common")),
                 new Rarity("common", 0)
         );
 
@@ -51,7 +50,7 @@ public class RarityDataProvider extends DatapackBuiltinEntriesProvider {
     }
 
     // The constructor sets up the provider.
-    public RarityDataProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper existingFileHelper) {
+    public RarityDataProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         // Corrected for NeoForge 1.21.1:
         // We now use the constructor overload that accepts the RegistrySetBuilder directly.
         // This Builder defines the "built-in" entries that will be generated and synchronized.

@@ -21,7 +21,7 @@ import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
 
@@ -48,8 +48,8 @@ public class Rarity implements IRarity {
     public static final IRarity NONE = new Rarity("none", 0);
 
     // registry ID. all concrete implementation of IRarity must be registered to Treasure2 custom registry RARITY_REGISTRY,
-    // so using the Treasure.MODID namespace for the ID ResourceLocation is safe.
-    private final ResourceLocation ID;
+    // so using the Treasure.MODID namespace for the ID Identifier is safe.
+    private final Identifier ID;
 
     // the name of the rarity, used for display.
     private final String name;
@@ -62,7 +62,7 @@ public class Rarity implements IRarity {
     public Rarity(String name, int order) {
         this.name = name.trim().toLowerCase();
         this.order = order;
-        ID = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, name);
+        ID = Identifier.fromNamespaceAndPath(Treasure.MODID, name);
     }
 
     @Override
@@ -76,7 +76,7 @@ public class Rarity implements IRarity {
     }
 
     @Override
-    public ResourceLocation getRegistryId() {
+    public Identifier getRegistryId() {
         return ID;
     }
 

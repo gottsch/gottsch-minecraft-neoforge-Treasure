@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  *
  * @author Mark Gottschling May 25, 2023
  */
-@EventBusSubscriber(modid = Treasure.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = Treasure.MODID)
 public class LivingEventHandler {
 
 	@SubscribeEvent

@@ -34,7 +34,7 @@ import mod.gottsch.neoforge.treasure2.core.util.ModUtil;
 import mod.gottsch.neoforge.treasure2.core.world.feature.IFeatureType;
 import mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -51,8 +51,8 @@ public class WitherChestProcessor extends TreasureChestProcessor {
 
     public static final MapCodec<WitherChestProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             IFeatureType.BY_NAME_CODEC.fieldOf("feature_type").forGetter(TreasureChestProcessor::getFeatureType),
-            ResourceLocation.CODEC.optionalFieldOf("dimension", ModUtil.asLocation("minecraft:overworld")).forGetter(TreasureChestProcessor::getDimension),
-            ResourceLocation.CODEC.optionalFieldOf("loot_table").forGetter(VanillaChestProcessor::getLootTable)
+            Identifier.CODEC.optionalFieldOf("dimension", ModUtil.asLocation("minecraft:overworld")).forGetter(TreasureChestProcessor::getDimension),
+            Identifier.CODEC.optionalFieldOf("loot_table").forGetter(VanillaChestProcessor::getLootTable)
     ).apply(instance, WitherChestProcessor::new));
 
 
@@ -60,7 +60,7 @@ public class WitherChestProcessor extends TreasureChestProcessor {
         super(featureType);
     }
 
-    public WitherChestProcessor(IFeatureType featureType, ResourceLocation dimension, Optional<ResourceLocation> lootTable) {
+    public WitherChestProcessor(IFeatureType featureType, Identifier dimension, Optional<Identifier> lootTable) {
         super(featureType, dimension, lootTable);
     }
 

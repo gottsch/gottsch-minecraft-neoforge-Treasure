@@ -15,6 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -60,17 +62,17 @@ public class WitherChestTopBlock extends Block implements ITreasureChestBlockPro
 	}
 
 	@Override
-	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+	public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
 		BlockPos downPos = pos.below();
 		Block downBlock = level.getBlockState(downPos).getBlock();
 		if (downBlock == TreasureBlocks.WITHER_CHEST.get()) {
-			downBlock.onDestroyedByPlayer(level.getBlockState(downPos), level, downPos, player, willHarvest, fluid);
+			downBlock.onDestroyedByPlayer(level.getBlockState(downPos), level, downPos, player, toolStack, willHarvest, fluid);
 		}
 		return true;
 	}
 
 	@Override
-	public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
+	public void onBlockExploded(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion) {
 		BlockPos downPos = pos.below();
 		Block downBlock = level.getBlockState(downPos).getBlock();
 		if (downBlock == TreasureBlocks.WITHER_CHEST.get()) {

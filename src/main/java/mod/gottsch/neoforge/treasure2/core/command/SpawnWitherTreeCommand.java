@@ -36,7 +36,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -66,14 +66,14 @@ public class SpawnWitherTreeCommand {
 	private static final String SCALE = "scale";
 
 	private static final ResourceKey<Structure> GROVE = ResourceKey.create(Registries.STRUCTURE,
-			ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "wither_tree/wither_tree"));
+			Identifier.fromNamespaceAndPath(Treasure.MODID, "wither_tree/wither_tree"));
 
 	private static final SuggestionProvider<CommandSourceStack> SUGGEST_TYPE = (source, builder) ->
 			SharedSuggestionProvider.suggest(Arrays.stream(WitherTreeArchetype.values()).map(a -> a.name().toLowerCase(Locale.ROOT)), builder);
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal(T2)
-				.requires(source -> source.hasPermission(2))
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal(WITHER_TREE)
 						.then(Commands.argument(POS, BlockPosArgument.blockPos())
 								.executes(context -> spawnTree(context, WitherTreeArchetype.WITHER, null, 1F))
@@ -105,15 +105,15 @@ public class SpawnWitherTreeCommand {
 		// the clearing and vines read heightmaps, which an unloaded chunk reports as the world's floor
 		ChunkPos.rangeClosed(new ChunkPos(SectionPos.blockToSectionCoord(box.minX()), SectionPos.blockToSectionCoord(box.minZ())),
 				new ChunkPos(SectionPos.blockToSectionCoord(box.maxX()), SectionPos.blockToSectionCoord(box.maxZ())))
-				.forEach(c -> level.getChunk(c.x, c.z));
-		blueprint.place(level, origin, new BoundingBox(box.minX(), level.getMinBuildHeight(), box.minZ(), box.maxX(), level.getMaxBuildHeight(), box.maxZ()));
+				.forEach(c -> level.getChunk(c.x(), c.z()));
+		blueprint.place(level, origin, new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY() + 1, box.maxZ()));
 		context.getSource().sendSuccess(() -> Component.literal(String.format("Grew a %s wither tree at %d, %d, %d (seed %d)",
 				archetype.name().toLowerCase(Locale.ROOT), pos.getX(), pos.getY(), pos.getZ(), treeSeed)), true);
 		return 1;
 	}
 
 	private static int spawnGrove(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		Holder.Reference<Structure> grove = context.getSource().registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(GROVE);
+		Holder.Reference<Structure> grove = context.getSource().registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(GROVE);
 		return PlaceCommand.placeStructure(context.getSource(), grove, BlockPosArgument.getLoadedBlockPos(context, POS));
 	}
 }

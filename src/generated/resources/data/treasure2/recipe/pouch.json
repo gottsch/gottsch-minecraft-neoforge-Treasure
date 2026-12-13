@@ -3,29 +3,18 @@
   "category": "equipment",
   "key": {
     "c": [
-      {
-        "item": "treasure2:copper_coin"
-      },
-      {
-        "item": "treasure2:silver_coin"
-      },
-      {
-        "item": "treasure2:gold_coin"
-      }
+      "treasure2:copper_coin",
+      "treasure2:silver_coin",
+      "treasure2:gold_coin"
     ],
-    "t": {
-      "item": "treasure2:treasure_tool"
-    },
-    "x": {
-      "item": "minecraft:leather"
-    }
+    "t": "treasure2:treasure_tool",
+    "x": "minecraft:leather"
   },
   "pattern": [
     " ct",
     " x "
   ],
   "result": {
-    "count": 1,
     "id": "treasure2:pouch"
   }
 }

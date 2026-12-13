@@ -18,18 +18,12 @@ package mod.gottsch.neoforge.treasure2.client.renderer.blockentity;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.blockentity.WitherChestModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-@OnlyIn(Dist.CLIENT)
 public class WitherChestRenderer extends AbstractChestBlockEntityRenderer {
-	public static final ResourceLocation WITHER_CHEST_RENDERER_ATLAS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "entity/chest/wither_chest");
+	public static final Identifier WITHER_CHEST_RENDERER_ATLAS_TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "entity/chest/wither_chest");
 
 	public WitherChestRenderer(BlockEntityRendererProvider.Context context) {
-		setModel(new WitherChestModel(context.bakeLayer(WitherChestModel.LAYER_LOCATION)));
-		setMaterial(new Material(TextureAtlas.LOCATION_BLOCKS, WITHER_CHEST_RENDERER_ATLAS_TEXTURE));
+		super(context, new WitherChestModel(context.bakeLayer(WitherChestModel.LAYER_LOCATION)), WITHER_CHEST_RENDERER_ATLAS_TEXTURE);
 	}
 }

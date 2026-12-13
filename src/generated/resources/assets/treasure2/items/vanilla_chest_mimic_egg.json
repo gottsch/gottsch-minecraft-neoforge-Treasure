@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "treasure2:item/vanilla_chest_mimic_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 9398557
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 11237677
+      }
+    ]
+  }
+}

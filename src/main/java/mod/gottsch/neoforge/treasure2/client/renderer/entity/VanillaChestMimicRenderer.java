@@ -15,32 +15,18 @@
  */
 package mod.gottsch.neoforge.treasure2.client.renderer.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import mod.gottsch.neoforge.treasure2.client.model.entity.VanillaChestMimicModel;
 import mod.gottsch.neoforge.treasure2.client.renderer.entity.layer.VanillaChestMimicLayer;
 import mod.gottsch.neoforge.treasure2.core.entity.monster.VanillaChestMimic;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public class VanillaChestMimicRenderer extends MobRenderer<VanillaChestMimic, VanillaChestMimicModel<VanillaChestMimic>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/vanilla_chest_mimic.png");
-    private final float scale;
+public class VanillaChestMimicRenderer extends MimicRenderer<VanillaChestMimic, VanillaChestMimicModel> {
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Treasure.MODID, "textures/entity/mob/vanilla_chest_mimic.png");
 
     public VanillaChestMimicRenderer(EntityRendererProvider.Context context) {
-        super(context, new VanillaChestMimicModel<>(context.bakeLayer(VanillaChestMimicModel.LAYER_LOCATION)), 0.5F);
-        this.addLayer(new VanillaChestMimicLayer<>(this));
-        this.scale = 1.0F;
-    }
-
-    @Override
-    protected void scale(VanillaChestMimic mimic, PoseStack pose, float scale) {
-        pose.scale(this.scale, this.scale, this.scale);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(VanillaChestMimic entity) {
-        return TEXTURE;
+        super(context, new VanillaChestMimicModel(context.bakeLayer(VanillaChestMimicModel.LAYER_LOCATION)), TEXTURE);
+        this.addLayer(new VanillaChestMimicLayer(this));
     }
 }

@@ -14,7 +14,6 @@ import mod.gottsch.neoforge.treasure2.core.inventory.TreasureContainers;
 import mod.gottsch.neoforge.treasure2.core.loot.TreasureLootTableTypes;
 import mod.gottsch.neoforge.treasure2.core.loot.modifier.TreasureLootModifiers;
 import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
-import mod.gottsch.neoforge.treasure2.core.material.TreasureArmorMaterials;
 import mod.gottsch.neoforge.treasure2.core.network.TreasureNetworking;
 import mod.gottsch.neoforge.treasure2.core.particle.TreasureParticles;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
@@ -34,7 +33,8 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,7 +64,6 @@ public class Treasure {
         TreasureAttachments.register(modEventBus);
         TreasureComponents.register(modEventBus);
         TreasureBlocks.register(modEventBus);
-        TreasureArmorMaterials.register(modEventBus);
         TreasureItems.register(modEventBus);
         TreasureBlockEntities.register(modEventBus);
         TreasureContainers.register(modEventBus);
@@ -113,7 +112,7 @@ public class Treasure {
 
         // --- define the common accessor logic once ---
         // this lambda checks the type and calls the shared getInventoryHandler() method.
-        final ICapabilityProvider<BlockEntity, Direction, IItemHandler> handlerAccessor = (BlockEntity blockEntity, Direction direction) -> {
+        final ICapabilityProvider<BlockEntity, Direction, ResourceHandler<ItemResource>> handlerAccessor = (BlockEntity blockEntity, Direction direction) -> {
             if (blockEntity instanceof AbstractTreasureChestBlockEntity chestBlockEntity) {
                 return chestBlockEntity.getInventoryHandler();
             }
@@ -147,29 +146,29 @@ public class Treasure {
         event.registerBlockEntity(TreasureCapabilities.ITEM_HANDLER_BLOCK, TreasureBlockEntities.INFERNAL_CHEST.get(), handlerAccessor);
 
         // register standard NeoForge ItemHandler capability for hopper support
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.WOOD_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.BARREL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.CRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.MOLDY_CRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.IRONBOUND_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.PIRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.SAFE_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.IRON_STRONGBOX_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.GOLD_STRONGBOX_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.DREAD_PIRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.COMPRESSOR_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.SKULL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.GOLD_SKULL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.CRYSTAL_SKULL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.CAULDRON_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.SPIDER_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.VIKING_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.CARDBOARD_BOX_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.MILK_CRATE_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.VANILLA_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.WITHER_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.BONE_CHEST.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.CELESTIAL_CHEST.get(), handlerAccessor);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TreasureBlockEntities.INFERNAL_CHEST.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.WOOD_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.BARREL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.CRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.MOLDY_CRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.IRONBOUND_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.PIRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.SAFE_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.IRON_STRONGBOX_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.GOLD_STRONGBOX_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.DREAD_PIRATE_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.COMPRESSOR_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.SKULL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.GOLD_SKULL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.CRYSTAL_SKULL_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.CAULDRON_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.SPIDER_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.VIKING_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.CARDBOARD_BOX_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.MILK_CRATE_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.VANILLA_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.WITHER_CHEST_BLOCK_ENTITY_TYPE.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.BONE_CHEST.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.CELESTIAL_CHEST.get(), handlerAccessor);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TreasureBlockEntities.INFERNAL_CHEST.get(), handlerAccessor);
     }
 }

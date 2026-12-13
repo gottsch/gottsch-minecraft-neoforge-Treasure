@@ -15,19 +15,17 @@
  */
 package mod.gottsch.neoforge.treasure2.client.model.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import mod.gottsch.neoforge.treasure2.client.renderer.entity.state.MimicRenderState;
 import mod.gottsch.neoforge.treasure2.Treasure;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.Identifier;
 
-public class CrateChestMimicModel<T extends Entity> extends MimicModel<T> {
+public class CrateChestMimicModel extends MimicModel {
 
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Treasure.MODID, "crate_chest_mimic"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Treasure.MODID, "crate_chest_mimic"), "main");
 
     private final ModelPart body;
     private final ModelPart lid;
@@ -40,6 +38,7 @@ public class CrateChestMimicModel<T extends Entity> extends MimicModel<T> {
     private float bodyY;
 
     public CrateChestMimicModel(ModelPart root) {
+        super(root);
         this.body = root.getChild("body");
         this.lid = body.getChild("lid");
         this.base = body.getChild("base");
@@ -118,14 +117,10 @@ public class CrateChestMimicModel<T extends Entity> extends MimicModel<T> {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
 
     @Override
-    public void activeAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.activeAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+    public void activeAnim(MimicRenderState state) {
+        super.activeAnim(state);
         eye1.xRot = -1.003564F;
         eyeSocket.xRot = -0.174533F;
         tongue.xRot = -0.174533F;
@@ -133,7 +128,7 @@ public class CrateChestMimicModel<T extends Entity> extends MimicModel<T> {
     }
 
     @Override
-    public void openAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float timeSlice) {
+    public void openAnim(MimicRenderState state, float timeSlice) {
         body.xRot = timeSlice * 0.2618F;
         lid.xRot = timeSlice * getMaxOpenAngle();
         eye1.xRot = timeSlice * -1.003564F;

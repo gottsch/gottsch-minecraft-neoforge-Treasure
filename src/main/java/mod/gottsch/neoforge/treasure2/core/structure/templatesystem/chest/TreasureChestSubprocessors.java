@@ -16,7 +16,7 @@
 package mod.gottsch.neoforge.treasure2.core.structure.templatesystem.chest;
 
 import mod.gottsch.neoforge.treasure2.core.util.ModUtil;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,14 +36,14 @@ import java.util.function.Supplier;
  */
 public class TreasureChestSubprocessors {
 
-    private static final Map<ResourceLocation, Supplier<IChestSubprocessor>> REGISTRY = new HashMap<>();
+    private static final Map<Identifier, Supplier<IChestSubprocessor>> REGISTRY = new HashMap<>();
 
-    public static final ResourceLocation STANDARD = ModUtil.asLocation("standard");
-    public static final ResourceLocation HIGH_TIER_RARITY = ModUtil.asLocation("high_tier_rarity");
-    public static final ResourceLocation BONE_CHEST = ModUtil.asLocation("bone_chest");
-    public static final ResourceLocation WITHER_CHEST = ModUtil.asLocation("wither_chest");
-    public static final ResourceLocation LEGENDARY_CHEST = ModUtil.asLocation("legendary_chest");
-    public static final ResourceLocation MYTHICAL_CHEST = ModUtil.asLocation("mythical_chest");
+    public static final Identifier STANDARD = ModUtil.asLocation("standard");
+    public static final Identifier HIGH_TIER_RARITY = ModUtil.asLocation("high_tier_rarity");
+    public static final Identifier BONE_CHEST = ModUtil.asLocation("bone_chest");
+    public static final Identifier WITHER_CHEST = ModUtil.asLocation("wither_chest");
+    public static final Identifier LEGENDARY_CHEST = ModUtil.asLocation("legendary_chest");
+    public static final Identifier MYTHICAL_CHEST = ModUtil.asLocation("mythical_chest");
 
     static {
         REGISTRY.put(STANDARD, StandardChestSubprocessor::new);
@@ -60,7 +60,7 @@ public class TreasureChestSubprocessors {
     /**
      * @return a fresh subprocessor instance for the given type, or empty if the type is unregistered.
      */
-    public static Optional<IChestSubprocessor> getChestSubprocessor(ResourceLocation name) {
+    public static Optional<IChestSubprocessor> getChestSubprocessor(Identifier name) {
         return Optional.ofNullable(REGISTRY.get(name)).map(Supplier::get);
     }
 

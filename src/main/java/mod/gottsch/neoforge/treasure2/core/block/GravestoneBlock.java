@@ -15,6 +15,8 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.mojang.serialization.MapCodec;
 import mod.gottsch.neo.gottschcore.block.FacingBlock;
 import mod.gottsch.neo.gottschcore.random.RandomHelper;
@@ -28,7 +30,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -91,7 +92,6 @@ public class GravestoneBlock extends FacingBlock implements ITreasureBlock, IMis
         double yPos = y + 0.1D;
         double zPos = (z + 0.5D) + (random.nextFloat() * 3.0) - 1.5D;
 
-        final boolean IGNORE_RANGE_CHECK = false; // if true, always render particle regardless of how far away the player is
 
         // create particle
         SimpleParticleType mistParticle;
@@ -102,7 +102,7 @@ public class GravestoneBlock extends FacingBlock implements ITreasureBlock, IMis
         }
 
         try {
-            world.addParticle(mistParticle, IGNORE_RANGE_CHECK, xPos, yPos, zPos, 0, 0, 0);
+            world.addParticle(mistParticle, xPos, yPos, zPos, 0, 0, 0);
         }
         catch(Exception e) {
             Treasure.LOGGER.error("error with particle:", e);
@@ -134,11 +134,11 @@ public class GravestoneBlock extends FacingBlock implements ITreasureBlock, IMis
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState newState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState newState, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
-        return super.updateShape(state, direction, newState, level, pos, neighborPos);
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, newState, random);
     }
 
     @Override

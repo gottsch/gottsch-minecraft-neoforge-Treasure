@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import mod.gottsch.neo.gottschcore.spatial.ICoords;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.player.Player;
@@ -39,8 +40,8 @@ public abstract class AbstractCollidingMistParticle extends AbstractMistParticle
 	 * @param z
 	 * @param coords
 	 */
-	public AbstractCollidingMistParticle(ClientLevel level, double x, double y, double z, ICoords coords) {
-		super(level, x, y, z);
+	public AbstractCollidingMistParticle(ClientLevel level, double x, double y, double z, ICoords coords, TextureAtlasSprite sprite) {
+		super(level, x, y, z, sprite);
 		setSourceCoords(coords);
 	}
 

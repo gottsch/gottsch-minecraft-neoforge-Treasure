@@ -15,6 +15,7 @@
  */
 package mod.gottsch.neoforge.treasure2.core.block;
 
+import net.minecraft.server.level.ServerLevel;
 import javax.annotation.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -88,17 +89,16 @@ public class SkeletonBlock extends GravestoneBlock {
             boolean isWaterAtOther = otherFluidState.getType() == Fluids.WATER;
 
             level.setBlock(blockPos, state.setValue(PART, SkeletonBlock.EnumPartType.TOP).setValue(WATERLOGGED, isWaterAtOther), 3);
-            level.blockUpdated(pos, Blocks.AIR);
+            level.updateNeighborsAt(pos, Blocks.AIR);
             state.updateNeighbourShapes(level, pos, 3);
         }
     }
 
     /**
-     * Called before the Block is set to air in the world. Called regardless of if
-     * the player's tool can actually collect this block
+     * Removes the other half once this one is gone.
      */
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         Direction facing = state.getValue(FACING);
         if (state.getValue(PART) == SkeletonBlock.EnumPartType.BOTTOM) {
             ICoords coords = new Coords(pos);
