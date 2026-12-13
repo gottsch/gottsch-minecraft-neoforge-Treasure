@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [5.2.1] (Minecraft 26.1.2) - Unreleased
+## [5.2.1] (Minecraft 26.1.2) - 2026-12-12
 
 ### ⚙️ Changed
 - **Minecraft's own chests now hold Treasure2 loot.** This was always meant to happen, but the wrong names were used, so it only worked in one kind of chest. About 1 in 5 chests in Minecraft's structures (temples, mineshafts, strongholds, bastions, shipwrecks and so on) and 1 in 10 in villages now have something from Treasure2. Set `enableVanillaLootModifiers` to `false` in the config to turn it off.
