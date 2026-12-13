@@ -27,6 +27,8 @@ import mod.gottsch.neoforge.treasure2.core.cache.data.TreasureChestCacheData;
 import mod.gottsch.neoforge.treasure2.core.component.TreasureComponents;
 import mod.gottsch.neoforge.treasure2.core.entity.TreasureEntities;
 import mod.gottsch.neoforge.treasure2.core.entity.monster.Mimic;
+import mod.gottsch.neoforge.treasure2.core.generator.chest.ChestGenerationHelper;
+import mod.gottsch.neoforge.treasure2.core.item.KeyItem;
 import mod.gottsch.neoforge.treasure2.core.item.KeyRingItem;
 import mod.gottsch.neoforge.treasure2.core.item.LockItem;
 import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
@@ -108,6 +110,7 @@ public class TreasureGameTests {
         tests.add(test("a_bare_mob_set_spawner_is_harmless", TreasureGameTests::bareSpawner));
         tests.add(test("a_hanging_sign_is_a_hanging_sign", TreasureGameTests::hangingSign));
         tests.add(test("desert_wells_have_rooms", TreasureGameTests::desertWells));
+        tests.add(test("keys_do_not_stack_in_chests", TreasureGameTests::stackLimits));
         return tests;
     }
 
@@ -322,5 +325,36 @@ public class TreasureGameTests {
 
     private static void check(GameTestHelper h, boolean ok, String message) {
         h.assertTrue(ok, message);
+    }
+
+    private static void stackLimits(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        java.util.Set<String> tooBig = new java.util.TreeSet<>();
+        int keys = 0;
+        for (var rarity : List.of(TreasureRarities.COMMON.get(), TreasureRarities.UNCOMMON.get(), TreasureRarities.SCARCE.get(),
+                TreasureRarities.RARE.get(), TreasureRarities.EPIC.get(), TreasureRarities.LEGENDARY.get(), TreasureRarities.MYTHICAL.get())) {
+            for (int i = 0; i < 150; i++) {
+                h.setBlock(POS, Blocks.AIR);
+                AbstractTreasureChestBlockEntity chest = placeChest(h);
+                ChestGenerationHelper.fillChest(level, level.getRandom(), chest, rarity, player);
+                for (int slot = 0; slot < chest.itemHandler.getSlots(); slot++) {
+                    ItemStack stack = chest.itemHandler.getStackInSlot(slot);
+                    if (stack.getItem() instanceof KeyItem) {
+                        keys++;
+                    }
+                    if (stack.getCount() > stack.getMaxStackSize()) {
+                        tooBig.add(stack.toString());
+                    }
+                }
+            }
+        }
+        // nothing is lost, only split
+        List<ItemStack> pieces = new ArrayList<>();
+        ChestGenerationHelper.splitToStackLimit(new ItemStack(TreasureItems.WOOD_KEY.get(), 3), pieces::add);
+        Treasure.LOGGER.info("TEST {} keys in chests; over the limit: {}", keys, tooBig);
+        check(h, keys > 0, "no keys in any chest");
+        check(h, tooBig.isEmpty(), "over the stack limit: " + tooBig);
+        check(h, pieces.size() == 3 && pieces.stream().allMatch(piece -> piece.getCount() == 1), "keys went missing");
     }
 }
