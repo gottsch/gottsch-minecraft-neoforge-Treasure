@@ -35,6 +35,7 @@ import mod.gottsch.neoforge.treasure2.core.item.TreasureItems;
 import mod.gottsch.neoforge.treasure2.core.lock.LockState;
 import mod.gottsch.neoforge.treasure2.core.persistence.TreasureSavedData;
 import mod.gottsch.neoforge.treasure2.core.rarity.TreasureRarities;
+import mod.gottsch.neoforge.treasure2.core.wishable.TreasureWishableHandlers;
 import mod.gottsch.neoforge.treasure2.core.world.feature.TreasureFeatureTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,6 +50,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -111,6 +113,7 @@ public class TreasureGameTests {
         tests.add(test("a_hanging_sign_is_a_hanging_sign", TreasureGameTests::hangingSign));
         tests.add(test("desert_wells_have_rooms", TreasureGameTests::desertWells));
         tests.add(test("keys_do_not_stack_in_chests", TreasureGameTests::stackLimits));
+        tests.add(test("keys_do_not_stack_from_wells", TreasureGameTests::wellStackLimits));
         return tests;
     }
 
@@ -356,5 +359,32 @@ public class TreasureGameTests {
         check(h, keys > 0, "no keys in any chest");
         check(h, tooBig.isEmpty(), "over the stack limit: " + tooBig);
         check(h, pieces.size() == 3 && pieces.stream().allMatch(piece -> piece.getCount() == 1), "keys went missing");
+    }
+
+    /** A well drops the loot stack it picked, so a stack of two keys has to come up as two keys. */
+    private static void wellStackLimits(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos pos = h.absolutePos(POS);
+        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(pos).inflate(3);
+        java.util.Set<String> tooBig = new java.util.TreeSet<>();
+        int keys = 0;
+        for (int i = 0; i < 40; i++) {
+            ItemEntity coins = new ItemEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
+                    new ItemStack(TreasureItems.COPPER_COIN.get(), 64));
+            TreasureWishableHandlers.DEFAULT_WISHABLE_HANDLER.doWishable(coins);
+            for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, area)) {
+                ItemStack stack = drop.getItem();
+                if (stack.getItem() instanceof KeyItem) {
+                    keys += stack.getCount();
+                }
+                if (stack.getCount() > stack.getMaxStackSize()) {
+                    tooBig.add(stack.toString());
+                }
+                drop.discard();
+            }
+        }
+        Treasure.LOGGER.info("TEST {} keys from wells; over the limit: {}", keys, tooBig);
+        check(h, keys > 0, "no keys from any well");
+        check(h, tooBig.isEmpty(), "over the stack limit: " + tooBig);
     }
 }
