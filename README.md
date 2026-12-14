@@ -90,9 +90,9 @@ A mimic looks just like a treasure chest until you open it. Kill it to get the l
 
 | Minecraft | Loader | Treasure2 | GottschCore | Branch |
 |---|---|---|---|---|
-| 26.1.2 | NeoForge 26.1.2.130+ | 5.2.1 | 2.10.0+ | `26.1.2-main` |
-| 1.21.1 | NeoForge 21.1.117+ | 5.2.1 | 2.6.0+ | `1.21.1-main` |
-| 1.20.1 | Forge 47+ | 4.2.2 | 2.5.1+ | [`1.20.1-main`](https://github.com/gottsch/gottsch-minecraft-Treasure/tree/1.20.1-main) |
+| 26.1.2 | NeoForge 26.1.2.130+ | 5.2.2 | 2.10.0+ | `26.1.2-main` |
+| 1.21.1 | NeoForge 21.1.117+ | 5.2.2 | 2.6.0+ | `1.21.1-main` |
+| 1.20.1 | Forge 47+ | 4.2.3 | 2.5.1+ | [`1.20.1-main`](https://github.com/gottsch/gottsch-minecraft-Treasure/tree/1.20.1-main) |
 
 This repository holds the NeoForge versions. For Forge 1.20.1 and older, see [gottsch-minecraft-Treasure](https://github.com/gottsch/gottsch-minecraft-Treasure).
 
