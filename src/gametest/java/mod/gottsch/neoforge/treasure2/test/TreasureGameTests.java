@@ -132,6 +132,9 @@ public final class TreasureGameTests {
         TESTS.put("keys_do_not_stack_in_chests", TreasureGameTests::stackLimits);
         TESTS.put("keys_do_not_stack_from_wells", TreasureGameTests::wellStackLimits);
         TESTS.put("chests_are_drawn_once", TreasureGameTests::chestModels);
+        TESTS.put("clovers_grow_at_wells", TreasureGameTests::clovers);
+        TESTS.put("treasure_maps_tell_the_truth", TreasureGameTests::treasureMaps);
+        TESTS.put("loot_folders_match_their_rarity", TreasureGameTests::lootFolders);
     }
 
     private TreasureGameTests() {}
@@ -639,5 +642,143 @@ public final class TreasureGameTests {
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
+    }
+
+    /** Each flower around a wishing well has a small chance of being a clover (cloverProbability, 5%). */
+    private static void clovers(GameTestHelper h) {
+        h.setBlock(POS, Blocks.GRASS_BLOCK);
+        BlockPos pos = h.absolutePos(POS.above());
+        var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRandom(h.getLevel().getRandom());
+        var marker = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(pos, Blocks.END_ROD.defaultBlockState(), null);
+        var processor = new mod.gottsch.neoforge.treasure2.core.structure.templatesystem.WellFlowerProcessor();
+        int clovers = 0;
+        for (int i = 0; i < 2000; i++) {
+            var plant = processor.processBlock(h.getLevel(), pos, pos, marker, marker, settings);
+            check(h, plant != null, "nothing grew");
+            if (plant.state().is(TreasureBlocks.CLOVER.get())) {
+                clovers++;
+            }
+        }
+        Treasure.LOGGER.info("TEST {} clovers in 2000 flowers", clovers);
+        check(h, clovers > 50 && clovers < 160, clovers + " clovers in 2000 flowers");
+
+        // and around real wells, on the test world's own grass
+        ServerLevel level = h.getLevel();
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        Holder.Reference<Structure> well = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, id("well/wishing_well")));
+        int wells = 0;
+        int flowers = 0;
+        int grown = 0;
+        for (int i = 0; i < 40; i++) {
+            StructureStart start = place(level, well, new ChunkPos(2_000 + i * 8, 2_000), generator);
+            if (start == null) {
+                continue;
+            }
+            wells++;
+            BoundingBox box = bounds(start);
+            for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY() - 1, box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                Block block = level.getBlockState(p).getBlock();
+                if (block == TreasureBlocks.CLOVER.get()) {
+                    grown++;
+                } else if (mod.gottsch.neoforge.treasure2.core.structure.templatesystem.WellFlowerProcessor.FLOWERS.contains(block) || mod.gottsch.neoforge.treasure2.core.structure.templatesystem.WellFlowerProcessor.TALL_PLANTS.contains(block)) {
+                    flowers++;
+                }
+            }
+        }
+        Treasure.LOGGER.info("TEST {} wells with {} flowers and {} clovers", wells, flowers, grown);
+        check(h, grown > 0, "no clovers around " + wells + " wells");
+    }
+
+    /** A map leads to a chest of a better rarity when there is one, and its name is always that chest's rarity. */
+    private static void treasureMaps(GameTestHelper h) {
+        var inventory = placeChest(h).itemHandler;
+        BlockPos sourcePos = h.absolutePos(POS);
+        List<TreasureChestCacheData> before = TreasureChestCache.getCache();
+        try {
+            var rarities = List.of(TreasureRarities.COMMON.get(), TreasureRarities.UNCOMMON.get(), TreasureRarities.SCARCE.get(),
+                    TreasureRarities.RARE.get(), TreasureRarities.EPIC.get(), TreasureRarities.LEGENDARY.get(), TreasureRarities.MYTHICAL.get());
+            int maps = 0;
+            for (int i = 0; i < 300; i++) {
+                TreasureChestCache.clear();
+                rarities.forEach(rarity -> cacheChest(h, new BlockPos(1000 + rarities.indexOf(rarity) * 100, 64, 1000), rarity));
+                TreasureChestCacheData source = cacheChest(h, sourcePos, TreasureRarities.COMMON.get());
+                TreasureChestCacheData target = map(h, inventory, sourcePos);
+                if (target == null) {
+                    continue;
+                }
+                maps++;
+                int rarity = rarities.indexOf(target.getRarity());
+                check(h, rarity >= 1 && rarity <= 3, "a map in a Common chest led to " + target.getRarity().getName());
+                check(h, source.isDiscovered(), "the chest that held the map isn't marked as found");
+                check(h, TreasureChestCache.getCache().stream().filter(TreasureChestCacheData::isDiscovered).count() == 1, "another chest is marked as found");
+            }
+            Treasure.LOGGER.info("TEST {} maps from 300 chests", maps);
+            check(h, maps > 25, "only " + maps + " maps");
+
+            // no chest of a suitable rarity: any other chest will do, but the name has to say what it is
+            int others = 0;
+            for (int i = 0; i < 100; i++) {
+                TreasureChestCache.clear();
+                cacheChest(h, sourcePos, TreasureRarities.COMMON.get());
+                cacheChest(h, new BlockPos(1000, 64, 1000), TreasureRarities.MYTHICAL.get());
+                others += map(h, inventory, sourcePos) != null ? 1 : 0;
+            }
+            check(h, others > 5, "only " + others + " maps to the one chest there is");
+
+            // a map never leads to the chest it's in
+            for (int i = 0; i < 100; i++) {
+                TreasureChestCache.clear();
+                cacheChest(h, sourcePos, TreasureRarities.UNCOMMON.get());
+                check(h, map(h, inventory, sourcePos) == null, "a map to its own chest");
+            }
+        } finally {
+            TreasureChestCache.clear();
+            before.forEach(TreasureChestCache::cache);
+        }
+    }
+
+    private static TreasureChestCacheData cacheChest(GameTestHelper h, BlockPos pos, mod.gottsch.neoforge.treasure2.core.rarity.IRarity rarity) {
+        TreasureChestCacheData data = new TreasureChestCacheData();
+        data.setChestName(id("wood_chest"));
+        data.setDimensionName(h.getLevel().dimension().identifier());
+        data.setCoords(Coords.of(pos));
+        data.setFeatureType(TreasureFeatureTypes.TERRANEAN.get());
+        data.setRarity(rarity);
+        TreasureChestCache.cache(data);
+        return data;
+    }
+
+    /** Tries to add a map. Returns the chest it leads to, having checked the map's name, or null if there's no map. */
+    private static TreasureChestCacheData map(GameTestHelper h, mod.gottsch.neoforge.treasure2.core.inventory.TreasureInventory inventory, BlockPos pos) {
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            inventory.setStackInSlot(slot, ItemStack.EMPTY);
+        }
+        ChestGenerationHelper.addTreasureMap(h.getLevel(), h.getLevel().getRandom(), inventory, Coords.of(pos), TreasureRarities.COMMON.get());
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (!stack.isEmpty()) {
+                TreasureChestCacheData target = TreasureChestCache.getCache().stream().filter(TreasureChestCacheData::isCharted).findFirst().orElseThrow();
+                String rarity = target.getRarity().getName();
+                String wanted = rarity.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + rarity.substring(1) + " Treasure Map";
+                check(h, stack.getHoverName().getString().equals(wanted), "a map to a " + rarity + " chest is called " + stack.getHoverName().getString());
+                return target;
+            }
+        }
+        return null;
+    }
+
+    /** Every folder of loot tables belongs to the rarity it is named after. */
+    private static void lootFolders(GameTestHelper h) {
+        java.util.Set<String> wrong = new java.util.TreeSet<>();
+        var associations = mod.gottsch.neoforge.treasure2.core.registry.RarityLootTableAssociationRegistry.getAssociations();
+        associations.forEach(association -> {
+            String path = association.lootTableId().getPath();
+            if (!path.substring(path.lastIndexOf('/') + 1).equals(association.rarityId().getPath())) {
+                wrong.add(path + " is " + association.rarityId());
+            }
+        });
+        Treasure.LOGGER.info("TEST {} loot folders, wrong: {}", associations.size(), wrong);
+        check(h, !associations.isEmpty() && wrong.isEmpty(), "wrong rarity: " + wrong);
     }
 }
